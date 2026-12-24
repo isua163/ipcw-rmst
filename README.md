@@ -1,0 +1,140 @@
+# Bias in inverse-probability-weighted restricted mean lifetime under condition-based replacement
+
+Code, archived results, and figure source data for the paper of the same title. The paper studies bias in inverse-probability-of-censoring-weighted (IPCW) estimates of net restricted mean lifetime when preventive replacement depends on condition, using MATR battery cells, XJTU-SY bearings, and two simulation studies.
+
+Table, figure, and section numbers refer to the manuscript and its Supporting Information (prefix S).
+
+## Contents
+
+| Folder | Content |
+| --- | --- |
+| `code/` | analysis scripts, `reproduce.py`, shared modules in `code/src/`, tests in `code/tests/` |
+| `results/` | derived trajectories, run-level results, and summaries |
+| `figure_source_data/` | one CSV file per figure or panel group |
+| `figures/` | Figures 1-5 as PDF |
+| `validation/` | report of the MATR cohort reconstruction |
+| `MANIFEST.sha256` | SHA-256 checksums of all files in `results/`, `figure_source_data/`, and `validation/` |
+
+## Installation
+
+```
+conda env create -f environment.yml
+conda activate ipcw-rmst
+```
+
+or, with Python 3.11, `pip install -r requirements.txt`. All commands are run from the repository root and work on Windows, macOS, and Linux.
+
+## Quick start (no raw data)
+
+```
+python code/reproduce.py check      # tests, summary tables recomputed from run-level results, checksums (about 1 min)
+python code/reproduce.py figures    # figure source data and Figures 1-5
+```
+
+`python code/reproduce.py <mode> --dry-run` prints the commands of a mode; `--only NAME` runs the steps whose name contains NAME.
+
+| Mode | Needs | Runs |
+| --- | --- | --- |
+| `check`, `figures` | archived results | see above |
+| `simulation` | nothing | Simulation Studies 1 and 2 |
+| `matr-derived` | `results/derived_trajectories.npz` | MATR analyses based on the derived signals |
+| `xjtu-derived` | `results/derived_trajectories.npz` | XJTU-SY policies on scaled signals |
+| `matr-raw` | MATR files | cohort reconstruction and the MATR analyses that read the raw files |
+| `bootstrap` | MATR files | cell bootstrap, 4,000 x 32 replications (long; can be split, see `matr_bootstrap_run.py`) |
+| `xjtu-raw` | XJTU-SY files | XJTU-SY leave-one-unit-out analyses |
+| `export` | both | rebuilds `results/derived_trajectories.npz` |
+
+A run writes to the archived locations in `results/`. Work in a copy of the repository to keep the archived files, or run `python code/reproduce.py manifest` afterwards to rewrite the checksums.
+
+## Data
+
+The raw data are public and are not redistributed.
+
+* **MATR** (Severson et al., 2019, https://data.matr.io/1/): one folder with the four files `2017-05-12_batchdata_updated_struct_errorcorrect.mat`, `2017-06-30_...`, `2018-04-12_...`, and `2019-01-24_...`. The last file is used only in Table S6.
+* **XJTU-SY** (Wang et al., 2020): the dataset root, either with `bearing1.mat` ... `bearing15.mat` or with one CSV file per record in condition and bearing folders.
+
+`results/derived_trajectories.npz` holds, per unit, the end-of-life time, the batch or condition, and the derived signals (log IR ratio, IR, Tmax, horizontal RMS). It contains no raw records. Load it with `numpy.load(path, allow_pickle=True)`.
+
+## From tables and figures to scripts, files, and seeds
+
+Files are in `results/`. "Raw" marks scripts that read the public raw data.
+
+### Main manuscript
+
+| Item | Script | Files | Seed |
+| --- | --- | --- | --- |
+| Table 1 | `matr_data.py`, `matr_endpoint_reconstruction.py`, `matr_primary_analysis.py`, `matr_policy_checks.py` (raw) | `matr_cohort/`, `matr_primary/policy_design.json`, `matr_policy_checks/replacement_fractions.csv` | folds 20261001 |
+| Table 4, Figures 1D and 2 | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/`, `matr_insample_fits/matr_insample_replicates.csv` | 20261002 (200 paired replications), 20261219 (20,000 known-weight replications) |
+| Table 5 | `matr_horizon_covariates.py`, `matr_insample_specification.py`; Panel C: `run_mechanism_checks.py` | `matr_horizon_covariates/june_horizon_*`, `matr_insample_specification/june_horizon_*`, `mechanism_checks/matr_riskset_vs_odds.csv` | 20261002, 20261219 |
+| Table 6 | `matr_estimators.py`, `matr_insample_specification.py` | `matr_estimators/estimator_summary.csv` (arms `noise_*`, `lag10_*`, `inspect25_*`), `matr_insample_specification/measurement_error_*` | 20261002 |
+| Table 7, Figure 5B | `matr_primary_analysis.py` (raw) | `matr_primary/restricted_time_estimands.csv`, `matr_estimators/paired_differences.csv` | exact values |
+| Figure 3A-B | `matr_horizon_covariates.py`, `matr_insample_specification.py` | `*/covariate_omission_*` | 20261002 |
+| Figure 3C-D | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/estimator_summary.csv` | 20261002 |
+| Figure 4A | `simulation_benchmark.py --design comparison` | `simulation/` | 20260811-20260813 |
+| Figure 4B-C | `simulation_supplement.py` | `simulation_supplement/sim_corner_diagnostics_summary.csv` | 20261219-20261223 |
+| Figure 5A | `matr_replacement_intensity.py`, `matr_replacement_intensity_insample.py` | `matr_replacement_intensity/intensity_summary.csv` | 20261002 |
+
+### Supporting Information
+
+| Item | Script | Files | Seed |
+| --- | --- | --- | --- |
+| Section S2.3 | `matr_policy_checks.py` (raw) | `matr_policy_checks/calibration_check.csv` | 20261218 |
+| Section S2.3, synthetic paths | `tests/test_oracle_calibration.py` | none | in the test |
+| Tables S2, S14, S15 | `simulation_supplement.py` | `simulation_supplement/` | 20261217-20261222 |
+| Table S3 | `matr_ridge_caps.py` (raw); `matr_estimators.py` | `matr_ridge_caps/bias_approximation.csv`, `matr_estimators/known_probability_precise.csv` | 20261002, 20261219 |
+| Table S4 | `matr_bootstrap_*.py` (raw) | `matr_bootstrap/redesign_summary.csv`, `cell_composition.csv` | 20261201, 20261211, 20261221 |
+| Table S5 | Panel A: `matr_horizon_covariates.py`, `matr_insample_specification.py`; Panel B: `matr_ridge_grid.py`, `matr_covariate_omission.py` (raw) | `*/covariate_omission_*`; `matr_ridge_grid/` | 20261002; 20260724 |
+| Table S6 | `matr_tmax_units.py`, `matr_tmax_policy.py` (raw) | `matr_tmax_policy/` | 20260725 |
+| Table S7 | `matr_estimators.py`, `matr_insample_fits.py`, `matr_ridge_caps.py` (raw) | `matr_estimators/`, `matr_insample_fits/`, `matr_ridge_caps/` | 20261002 |
+| Table S8 | `matr_ridge_grid.py` (raw) | `matr_ridge_grid/` | 20261002 |
+| Table S9 | `matr_nested_ridge.py` (raw) | `matr_nested_ridge/` | 20260725 |
+| Table S10, Section S5.6 | `matr_fold_rescaling.py` (raw) | `matr_fold_rescaling/scores_and_positivity.csv`, `log_weight_caps/` | 20261002 |
+| Table S11 | `matr_baseline_policy_checks.py` | `matr_baseline_policy_checks/matr_tv_baseline_and_inference.csv` | 20261002 |
+| Table S12 | `simulation_benchmark.py --design comparison` | `simulation/comparison_summary.csv`, `simulation/`, `simulation_ridge16/` | 20260811-20260813 |
+| Tables S13, S16 | `simulation_benchmark.py --design sweep` | `simulation_expanded/` | 20260811-20260813 |
+| Table S17 | `simulation_supplement.py` | `simulation_supplement/sim_corner_diagnostics_summary.csv` | 20261219-20261223 |
+| Table S18 | `simulation_inference.py` | `simulation_inference/sim1_time_varying_baseline.csv` | 20261401-20261403 |
+| Table S19 | `simulation_inference.py` | `simulation_inference/sim1_bootstrap_ci_coverage.csv`, `sim1_decision_regret.csv` | 20261501-20261504 |
+| Table S20 | `first_passage_simulation.py` | `first_passage/` | 20261218-20261223 |
+| Tables S21, S22 | `matr_replacement_intensity.py`, `matr_replacement_intensity_insample.py` | `matr_replacement_intensity/intensity_summary.csv` | 20261002 |
+| Section S8.1, threshold | `matr_policy_threshold.py` (raw) | `matr_policy_threshold/` | 20260827 |
+| Table S23 | `matr_estimators.py`, `matr_insample_fits.py`; `matr_horizon_eol_sensitivity.py` (raw) | `matr_insample_fits/matr_horizon_multipenalty_summary.csv`, `matr_horizon_exact_gaps.csv`, `matr_horizon_eol/horizon_*` | 20261002 |
+| Table S24 | `matr_baseline_policy_checks.py` | `matr_baseline_policy_checks/matr_policy_rules_expanded.csv` | 20260730 |
+| Table S25 | `matr_endpoint_rules.py`; Panel C: `matr_capacity_screening.py` (raw) | `matr_endpoint_rules/`, `matr_capacity_screening/` | none |
+| Table S26 | `matr_horizon_eol_sensitivity.py` (raw), `run_mechanism_checks.py --part eol` | `matr_horizon_eol/eol_*`, `mechanism_checks/matr_eol_with_known_weights.csv` | 20260801 |
+| Table S27 | `xjtu_support_diagnostics.py`, `xjtu_known_weights.py` (raw) | `xjtu_support/R5000/` (Panels A-C), `xjtu_support/R1000/` (Panel D), `xjtu_known_weights/` | 20260715 + r |
+| Table S28 | `xjtu_penalized_fits.py` (raw) | `xjtu_penalized_fits/` | 20260715 + r |
+| Table S29 | `xjtu_bias_approximation.py` (raw) | `xjtu_bias_approximation/` | 20260715 + r |
+| Table S30 | `xjtu_scaled_policy.py` | `xjtu_scaled_policy/` | 20260715 + r |
+| Tables S31-S35 | `run_mechanism_checks.py` | `mechanism_checks/` | 20261601 (`mech`), 20261602 (`scale`), 20261603 (`wiener`), 20261501-20261504 and 20261604 (`infer`), 20261002 (`paired`), 20261606 (`boot`) |
+
+`summarize_results.py` recomputes the summaries that are not written by an analysis script (its docstring lists them) and all figure source data from the run-level files.
+
+## Names used in code and result files
+
+| Name | Meaning in the paper |
+| --- | --- |
+| `naive`, `naive_km` | naive Kaplan-Meier |
+| `oracle_*`, `known_pl`, `pl` | known-weight IPCW-KM |
+| `known_ht`, `oracle_ht_rmst`, `ht` | known-weight IPCW-HT |
+| `insample_*`, `same_sample_*` | censoring model fitted in sample |
+| `crossfit_*`, `cf_*`, or no prefix | five-fold unit-level cross-fitted censoring model |
+| `ridge4`, `rho4`, ... | ridge penalty rho on the slopes |
+| `firth` | Jeffreys-prior penalty |
+| `loou` | leave-one-unit-out |
+| `crude`, `any_exit` | H - RMTL_1(H), restricted mean operating time |
+| `*_gap_pct`, `signed_pct`, `bias_pct` | relative error in percent of complete-data RMST |
+| `MATR-05-12`, `MATR-06-30`, `MATR-04-12`, `MATR-CLO` | May 2017, June 2017, April 2018, and fourth batch |
+| `fp_*` | scenarios of Simulation Study 2 |
+
+## Notes on the archived files
+
+* In `simulation/`, the arm `ipcw_tv_crossfit_ridge` was run with ridge 0; `simulation_ridge16/` repeats the design with ridge 16.
+* The N = 500 row of Table S13 uses the runs of Table S12.
+* `matr_ridge_grid/ridge_16/` has no `primary/` folder because that run is the one in `matr_primary/`.
+* `matr_bootstrap/replicate_estimates.csv.gz` keeps the three estimates of all 384,000 replications. The weight diagnostics of the single replications are summarized in `support_summary.csv`; `matr_bootstrap_run.py` writes them again.
+* `matr_fold_rescaling/log_weight_caps/` compiles runs of `matr_fold_rescaling.py --weight-cap` at exp(10), exp(20), and exp(30).
+* Files ending in `.csv.gz` are gzip-compressed CSV files; pandas reads them directly. A new run writes the uncompressed `.csv` next to them, and `summarize_results.py` then uses the `.csv`.
+* In `matr_horizon_eol/report.json`, the status `REVIEW_REQUIRED` means only that no batch reached the "not estimable" boundary of the 40% replacement target.
+* In `matr_fold_rescaling/weight_diagnostics.csv`, the columns `weight_median`, `weight_p95`, and `weight_p99` interpolate quantiles on the weight scale, whereas the current code interpolates log weights. These columns are not used in the paper.
+* Refits agree with the archived values up to optimizer tolerance (relative differences up to about 1e-6 for the simulation benchmark).

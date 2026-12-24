@@ -1,0 +1,112 @@
+{
+  "status": "PASS",
+  "audit": "MATR_cohort_reconstruction",
+  "script_version": "2.1.0",
+  "created_utc": "2026-12-18T12:43:45.869054+00:00",
+  "python": "3.10.22 | packaged by conda-forge | (main, Oct  6 2026, 22:57:13) [MSC v.1944 64 bit (AMD64)]",
+  "cohort_pass": true,
+  "gates": {
+    "G1_at_least_80_complete_independent_units": true,
+    "G2_at_least_80_units_with_noncapacity_IR_signal": true,
+    "G3_at_least_two_batches_with_20_IR_units": true
+  },
+  "endpoint_integrity": {
+    "primary_cohort_exactly_124": true,
+    "primary_batch_counts_match_public_harmonization": true,
+    "all_primary_cycle_struct_fields_consistent": true,
+    "all_primary_cycle_counts_equal_summary_Q_lengths": true,
+    "all_primary_cycle_counts_equal_summary_IR_lengths": true,
+    "all_primary_prefix_diagnostics_nonnegative": true,
+    "all_reconstructed_lifetimes_at_least_50": true,
+    "all_reconstructed_lifetimes_within_cycle_support": true,
+    "noncontinuation_labels_within_one_cycle": true,
+    "continuation_segment_counts_match_LoadData": true,
+    "all_primary_units_pass_basic_IR_QC": true
+  },
+  "continuation_count_checks": {
+    "8": true,
+    "9": true,
+    "10": true,
+    "16": true,
+    "17": true
+  },
+  "primary_cohort_decision": {
+    "dataset": "Severson MATR 2017-05-12, 2017-06-30, and 2018-04-12 batches",
+    "n_units": 124,
+    "batch_counts": {
+      "MATR-05-12": 41,
+      "MATR-06-30": 43,
+      "MATR-04-12": 40
+    },
+    "batches_with_at_least_20_units": [
+      "MATR-04-12",
+      "MATR-05-12",
+      "MATR-06-30"
+    ],
+    "signal": "internal resistance",
+    "CLO_primary_status": "excluded from the primary cohort because IR is identically zero/unavailable; not treated as an independent quality failure",
+    "exclusion_rule": "public LoadData.m continuation merge and cell exclusions only; no exclusion based on signal-outcome association"
+  },
+  "endpoint_decision": {
+    "definition": "public LoadData.m logic after continuation merge: first QDischarge < 0.88 Ah when terminal QDischarge < 0.88 Ah; otherwise cycle-record count + 1",
+    "continuation_cells_with_stale_raw_descriptor": 5,
+    "continuation_unit_ids": [
+      "2017-05-12_cell1",
+      "2017-05-12_cell2",
+      "2017-05-12_cell3",
+      "2017-05-12_cell4",
+      "2017-05-12_cell5"
+    ],
+    "cycle_count_minus_summary_Q_length_min": 0,
+    "cycle_count_minus_summary_Q_length_max": 0,
+    "cycle_count_minus_summary_IR_length_min": 0,
+    "cycle_count_minus_summary_IR_length_max": 0,
+    "cycle_index_policy": "retain complete published summary arrays; leading-invalid-prefix count is diagnostic only",
+    "n_primary_with_nonzero_prefix_diagnostic": 41,
+    "source_trim_start_total_max": 1,
+    "noncontinuation_descriptor_abs_gap_max": 0.0,
+    "noncontinuation_descriptor_relative_gap_median": 0.0,
+    "noncontinuation_descriptor_relative_gap_p95": 0.0,
+    "signal_length_gap_median_cycles": 1.0,
+    "signal_length_gap_min_cycles": -37,
+    "signal_length_gap_max_cycles": 1,
+    "policy_signal_alignment": "truncate at reconstructed failure time; when the endpoint is beyond the final IR record, carry the last observed IR forward only to the endpoint"
+  },
+  "IR_review": {
+    "baseline_cycles": 50,
+    "causal_smoothing": "trailing median window=5 cycles",
+    "transform": "log(smoothed IR / median positive IR in the early baseline window)",
+    "median_rank_correlation_with_cycle": 0.8187228224053498,
+    "n_negative_rank_correlations_review_only": 2,
+    "median_late_minus_early_log_IR": 0.14972632317235995,
+    "n_nonpositive_late_minus_early": 1,
+    "units_passing_basic_IR_QC": 124,
+    "selection_note": "Trend direction is diagnostic only and is not used to remove cells."
+  },
+  "analysis_settings": {
+    "primary_n": 124,
+    "primary_signal": "within-cell log IR ratio",
+    "baseline_cycles": 50,
+    "smoothing": "causal trailing median 5",
+    "fold_handling": "all pooled centering/scaling and censoring-model fitting must be estimated in the training folds",
+    "main_policy": "beta=1 with approximately 40% replacement; beta=0 noninformative reference",
+    "estimators": [
+      "naive",
+      "oracle TV-IPCW",
+      "5-fold cross-fitted TV-IPCW"
+    ]
+  },
+  "outputs": {
+    "endpoint_review": "results/matr_cohort/endpoint_review.csv",
+    "IR_QC": "results/matr_cohort/internal_resistance_qc.csv",
+    "cohort_decision": "results/matr_cohort/cohort_decision.csv",
+    "IR_trajectory_figure": "figures/matr_cohort_ir_trajectory_review.pdf",
+    "endpoint_alignment_figure": "figures/matr_cohort_endpoint_alignment.pdf"
+  },
+  "cycle_object_notes": [
+    "2017-05-12_batchdata_updated_struct_errorcorrect.mat: cycles object type=Group, inferred_count=1189, field_counts={'I': 1189, 'Qc': 1189, 'Qd': 1189, 'Qdlin': 1189, 'T': 1189, 'Tdlin': 1189, 'V': 1189, 'discharge_dQdV': 1189, 't': 1189}",
+    "2017-06-30_batchdata_updated_struct_errorcorrect.mat: cycles object type=Group, inferred_count=326, field_counts={'I': 326, 'Qc': 326, 'Qd': 326, 'Qdlin': 326, 'T': 326, 'Tdlin': 326, 'V': 326, 'discharge_dQdV': 326, 't': 326}",
+    "2018-04-12_batchdata_updated_struct_errorcorrect.mat: cycles object type=Group, inferred_count=1008, field_counts={'I': 1008, 'Qc': 1008, 'Qd': 1008, 'Qdlin': 1008, 'T': 1008, 'Tdlin': 1008, 'V': 1008, 'discharge_dQdV': 1008, 't': 1008}",
+    "2019-01-24_batchdata_updated_struct_errorcorrect.mat: cycles object type=Group, inferred_count=983, field_counts={'I': 983, 'Qc': 983, 'Qd': 983, 'Qdlin': 983, 'T': 983, 'Tdlin': 983, 'V': 983, 'discharge_dQdV': 983, 't': 983}"
+  ]
+}
