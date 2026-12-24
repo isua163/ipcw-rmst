@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw Figures 1-5 and Figures S1-S2 from the archived results.
+"""Draw Figures 1-5 and Figures S1-S3 from the archived results.
 
 Run from the repository root:
     python code/build_figures.py
@@ -16,9 +16,10 @@ Sources
   Figure 3D      results/mechanism_checks/matr_cell_replication.csv
   Figure 4A      results/matr_replacement_intensity/intensity_summary.csv
   Figure 4B-C    figure_source_data/Figure_4BC.csv
-  Figure 5       figure_source_data/Figure_3AB.csv, Figure_3CD.csv
+  Figure 5       figure_source_data/Figure_3AB.csv
   Figure S1      figure_source_data/Figure_4A.csv
   Figure S2      figure_source_data/Figure_5B.csv
+  Figure S3      figure_source_data/Figure_3CD.csv
 """
 from __future__ import annotations
 
@@ -84,7 +85,7 @@ def figure1(root, out_dir):
                 ax.set_ylabel('Degradation indicator')
         ax = fig.add_subplot(gs[1, :])
         _title(ax, 'C', 'Paired comparison on the same replacement draws')
-        ax.set(xlim=(0, 1), ylim=(0, 1))
+        ax.set(xlim=(-0.002, 1.002), ylim=(0, 1))
         ax.axis('off')
 
         def box(x, w, text, fc, ec):
@@ -127,6 +128,8 @@ def figure2(root, out_dir):
                     q = k[(k.batch == b) & (k.arm == 'pl')].iloc[0]
                     axs[0].errorbar(i + off + 0.055, q['mean'], yerr=2 * q.mcse, fmt='D', color=c, markerfacecolor='white', markersize=4.6,
                                     label='Known weights, 20,000 repl.' if i == 0 else None)
+                    # the MCSE of this MAPE is not archived; it is below that of the bias (at most 0.025)
+                    axs[1].plot(i + off + 0.055, q.mean_abs, 'D', color=c, markerfacecolor='white', markersize=4.6)
         axs[0].axhline(0, **ZERO_LINE_KW)
         for ax in axs:
             ax.set_xticks(range(3), [v[0] for v in BATCH.values()])
@@ -159,8 +162,9 @@ def figure3(root, out_dir):
             b.plot(f.x, f.loss, m, color=col, markersize=4.4, label=lab)
         for _, q in ev.nlargest(4, 'rmst_contribution_pct').iterrows():
             low = int(q.failure_time) == 335
-            a.annotate(f'cycle {int(q.failure_time)}', (q.x, q.rmst_contribution_pct), xytext=(8, -19) if low else (-7, 0),
-                       textcoords='offset points', ha='right', va='center', fontsize=7.2)
+            a.annotate(f'cycle {int(q.failure_time)}', (q.x, q.rmst_contribution_pct), xytext=(4, -32) if low else (-7, 0),
+                       textcoords='offset points', ha='center' if low else 'right', va='center', fontsize=7.2,
+                       arrowprops=dict(arrowstyle='-', color='0.4', lw=0.7, shrinkA=1, shrinkB=9) if low else None)
         a.axhline(0, **ZERO_LINE_KW)
         a.set_xlabel('Censoring odds / number at risk')
         a.set_ylabel('Contribution to bias (% of RMST)')
@@ -192,7 +196,7 @@ def figure3(root, out_dir):
         c.set_yscale('log')
         c.minorticks_off()
         c.set_xlim(12, 1000)
-        c.set_xticks([25, 50, 100, 200, 400, 800], ['25', '50', '100', '200', '400', '800'])
+        c.set_xticks([15, 25, 50, 100, 200, 400, 800], ['15', '25', '50', '100', '200', '400', '800'])
         c.set_yticks([0.01, 0.1, 1, 10], ['0.01', '0.1', '1', '10'])
         c.set_ylim(0.008, 60)
         c.set_xlabel('Units $N$')
@@ -243,7 +247,7 @@ def figure4(root, out_dir):
             if j == 0:
                 ax.set_ylabel('Relative bias (%)')
                 ax.legend(loc='upper left', handletextpad=0.4, labelspacing=0.3)
-                ax.text(-0.24, 1.10, 'A', transform=ax.transAxes, fontweight='bold', fontsize=9)
+                ax.text(-0.24, 1.17, 'A  Battery batches', transform=ax.transAxes, fontweight='bold', fontsize=8.5)
             else:
                 ax.tick_params(labelleft=False)
             if j == 1:
@@ -265,144 +269,48 @@ def figure4(root, out_dir):
         b.set_ylim(-2.5, 35)
         c.set_ylim(0.30, 1.04)
         b.set_ylabel('Relative bias (%)')
-        c.set_ylabel(r'Relative ESS ($\mathrm{ESS}/n_u$)')
+        c.set_ylabel(r'10th-percentile relative ESS ($\mathrm{ESS}/n_u$)')
         b.legend(loc='upper left', handletextpad=0.3, labelspacing=0.3)
         for ax in (b, c):
             ax.set_xticks(x, labs)
             ax.set_xlim(-0.55, 4.55)
             ax.set_xlabel(r'Units $N$ / replaced / $\beta$')
-        _title(b, 'B', 'Bias')
-        _title(c, 'C', 'Observed weight diagnostics')
+        _title(b, 'B', 'Simulation Study 1: bias')
+        _title(c, 'C', 'Simulation Study 1: diagnostics')
         fig.savefig(out, **SAVE_KW)
     return out, fig
 
 
-def figure5(data_dir: Path, out_dir: Path) -> tuple[Path, Figure]:
-    """Figure 5 (Section 5.5): Panels A-B compare omitting IR or adding
-    Tmax under unpenalized (rho=0) in-sample vs. five-fold cross-fitted models;
-    Panels C-D contrast in-sample vs. cross-fitted relative bias and MAPE across
-    rho=0 (left), positive ridge penalties on a log2 scale (center), and
-    Jeffreys-prior penalization (right)."""
-    data = _read_source_csv(data_dir, 'Figure_3AB.csv')
-    reg = _read_source_csv(data_dir, 'Figure_3CD.csv')
-
-    batches_full = ['May 2017', 'June 2017', 'April 2018']
-    batch_labels = ['May 2017', 'June 2017', 'April 2018']
-    specs = [('IR', 'IR', 'o', 'C0'),
-             ('Tmax', 'Tmax', 's', 'C1'),
-             ('IR_Tmax', 'IR + Tmax', '^', 'C2')]
-    refs = [('naive', 'Naive KM', '_', '0.35'),
-            ('known_weight', 'Known-weight IPCW-KM', 'D', 'C3')]
-
-    batches_short = ['May', 'June', 'April']
-    bcol = {'May': 'C0', 'June': 'C1', 'April': 'C2'}
-    bmk = {'May': 'o', 'June': 's', 'April': '^'}
-    pos_order = ['1', '2', '4', '16', '64']
-    x_zero = -1.4
-    x_pos = {'1': 0.0, '2': 1.0, '4': 2.0, '16': 4.0, '64': 6.0}
-    x_jeffreys = 7.55
-    tick_positions = [x_zero] + [x_pos[r] for r in pos_order] + [x_jeffreys]
-    tick_labels = ['0', '1', '2', '4', '16', '64', 'Jeffreys-\nprior']
-
-    out_path = out_dir / 'Figure_5.pdf'
-    xp = np.arange(3, dtype=float)
+def figure5(root, out_dir):
+    data = _read_source_csv(root, 'Figure_3AB.csv')
+    batches = ['May 2017', 'June 2017', 'April 2018']
+    arms = [('naive', 'No weights (naive)', 'o', 'C0'), ('Tmax', 'Model with Tmax only', 'v', '#8C6D31'), ('IR', 'Model with IR', 'p', '#7761A8'),
+            ('IR_Tmax', 'Model with IR and Tmax', 'h', '#17A2A2'), ('known_weight', 'Known weights', 'D', 'C3')]
+    out = Path(out_dir) / 'Figure_5.pdf'
     with mpl.rc_context(BASE_RC):
-        fig, axs = plt.subplots(2, 2, figsize=(WIDTH, 6.3), layout='constrained')
-        offs = np.linspace(-0.24, 0.24, len(specs) + len(refs))
-
-        for col_i, (letter, proto, title) in enumerate([
-            ('A', 'in_sample', r'In-sample, $\rho=0$'),
-            ('B', 'cross_fitted', r'Cross-fitted, $\rho=0$'),
-        ]):
-            ax = axs[0, col_i]
+        fig, axs = plt.subplots(1, 2, figsize=(WIDTH, 3.5), layout='constrained', sharey=True)
+        for ax, letter, proto, title in ((axs[0], 'A', 'in_sample', 'Covariates in the model: in-sample'),
+                                         (axs[1], 'B', 'cross_fitted', 'Covariates in the model: cross-fitted')):
             sub = data[data.fitting.isin(['none', proto])]
-            for off, (k, name, m, c) in zip(offs, refs[:1] + specs + refs[1:]):
-                z = sub[sub.specification == k].set_index('batch').loc[batches_full]
-                kw = dict(markersize=8.5, markeredgewidth=1.6) if m == '_' else dict(markersize=4.5)
-                ax.errorbar(xp + off, z['mean'], yerr=2 * z.mcse, fmt=m, color=c,
-                            label=name, **kw)
+            for off, (k, name, m, c) in zip(np.linspace(-0.26, 0.26, len(arms)), arms):
+                z = sub[sub.specification == k].set_index('batch').loc[batches]
+                ax.errorbar(np.arange(3) + off, z['mean'], yerr=2 * z.mcse, fmt=m, color=c, markersize=5.0, label=name)
             ax.axhline(0, **ZERO_LINE_KW)
-            ax.set_xticks(xp, batch_labels)
-            ax.set_xlim(-0.45, 2.45)
+            ax.set_xticks(range(3), batches)
+            ax.set_xlim(-0.5, 2.5)
             ax.set_ylim(-2.6, 3.3)
-            _title(ax, letter, title, fontsize=8.0)
-        axs[0, 0].set_ylabel('Relative bias in net RMST (%)')
-        h_top, l_top = axs[0, 0].get_legend_handles_labels()
-        axs[0, 0].legend(h_top, l_top, loc='lower right', fontsize=7, handletextpad=0.3,
-                         labelspacing=0.25, borderaxespad=0.2)
-
-        def format_rho_axis(a):
-            a.set_xticks(tick_positions, tick_labels, fontsize=7)
-            a.set_xlim(x_zero - 0.65, x_jeffreys + 0.70)
-            a.axvline(-0.70, color='0.8', linewidth=0.8, zorder=0)
-            a.axvline(6.70, color='0.8', linewidth=0.8, zorder=0)
-            a.set_xlabel(r'Ridge penalty $\rho$, or Jeffreys-prior penalty',
-                         fontsize=7.3)
-
-        jeffreys_dodge = {'May': -0.22, 'June': 0.0, 'April': 0.22}
-        axc, axd = axs[1, 0], axs[1, 1]
-        for b in batches_short:
-            q = reg[reg.batch == b].set_index('penalty')
-            rp = q.loc[pos_order]
-            xs = [x_pos[r] for r in rp.index]
-            xf = x_jeffreys + jeffreys_dodge[b]
-            # Panel C: Relative bias
-            axc.plot([x_zero], [q.loc['0', 'insample_bias']], color=bcol[b], marker=bmk[b], linestyle='none',
-                     markersize=4.2)
-            axc.plot(xs, rp['insample_bias'], color=bcol[b], marker=bmk[b], linestyle='-', markersize=4.2)
-            axc.plot([xf], [q.loc['Jeffreys', 'insample_bias']], color=bcol[b], marker=bmk[b], linestyle='none',
-                     markersize=4.2)
-            axc.plot([x_zero], [q.loc['0', 'crossfit_bias']], color=bcol[b], marker=bmk[b], linestyle='none',
-                     markersize=4.2, markerfacecolor='white', markeredgewidth=1.0)
-            axc.plot(xs, rp['crossfit_bias'], color=bcol[b], marker=bmk[b], linestyle='--', markersize=4.2,
-                     markerfacecolor='white', markeredgewidth=1.0)
-            axc.plot([xf], [q.loc['Jeffreys', 'crossfit_bias']], color=bcol[b], marker=bmk[b], linestyle='none',
-                     markersize=4.2, markerfacecolor='white', markeredgewidth=1.0)
-
-            # Panel D: MAPE
-            axd.plot([x_zero], [q.loc['0', 'insample_mape']], color=bcol[b], marker=bmk[b], linestyle='none',
-                     markersize=4.2)
-            axd.plot(xs, rp['insample_mape'], color=bcol[b], marker=bmk[b], linestyle='-', markersize=4.2)
-            axd.plot([xf], [q.loc['Jeffreys', 'insample_mape']], color=bcol[b], marker=bmk[b], linestyle='none',
-                     markersize=4.2)
-            axd.plot([x_zero], [q.loc['0', 'crossfit_mape']], color=bcol[b], marker=bmk[b], linestyle='none',
-                     markersize=4.2, markerfacecolor='white', markeredgewidth=1.0)
-            axd.plot(xs, rp['crossfit_mape'], color=bcol[b], marker=bmk[b], linestyle='--', markersize=4.2,
-                     markerfacecolor='white', markeredgewidth=1.0)
-            axd.plot([xf], [q.loc['Jeffreys', 'crossfit_mape']], color=bcol[b], marker=bmk[b], linestyle='none',
-                     markersize=4.2, markerfacecolor='white', markeredgewidth=1.0)
-
-        axc.axhline(0, **ZERO_LINE_KW)
-        format_rho_axis(axc)
-        axc.set_ylim(-1.1, 2.75)
-        axc.set_ylabel('Relative bias in net RMST (%)')
-        _title(axc, 'C', 'In-sample vs. cross-fitted bias')
-        leg_c = [
-            Line2D([], [], color='C0', marker='o', linestyle='-', markersize=4, label='May'),
-            Line2D([], [], color='C1', marker='s', linestyle='-', markersize=4, label='June'),
-            Line2D([], [], color='C2', marker='^', linestyle='-', markersize=4, label='April'),
-            Line2D([], [], color='0.3', marker='o', linestyle='-', markersize=4, label='In-sample'),
-            Line2D([], [], color='0.3', marker='o', linestyle='--', markersize=4,
-                   markerfacecolor='white', label='Cross-fitted'),
-        ]
-        axc.legend(handles=leg_c, loc='upper left', ncol=2, fontsize=7,
-                   columnspacing=0.75, handletextpad=0.35)
-
-        format_rho_axis(axd)
-        axd.set_ylim(0.85, 3.30)
-        axd.set_ylabel('MAPE in net RMST (%)')
-        _title(axd, 'D', 'In-sample vs. cross-fitted MAPE')
-        axd.text(0.03, 0.96, 'Solid/filled: in-sample\nDashed/hollow: cross-fitted',
-                 transform=axd.transAxes, va='top', ha='left', fontsize=7, color='0.25')
-
-        fig.savefig(out_path, **SAVE_KW)
-    return out_path, fig
+            _title(ax, letter, title)
+        axs[1].tick_params(labelleft=True)
+        axs[0].set_ylabel('Relative bias (%)')
+        fig.legend(*axs[0].get_legend_handles_labels(), loc='outside lower center', ncol=3, columnspacing=1.2, handletextpad=0.4)
+        fig.savefig(out, **SAVE_KW)
+    return out, fig
 
 
 def figure_s1(root, out_dir):
     est = _read_source_csv(root, 'Figure_4A.csv')
     src = ['reference', 'measurement_noise', 'additive_noise', 'quadratic_misspec', 'strong_selection', 'heavy_censoring', 'small_n']
-    lab = ['Correctly specified', 'Multiplicative error', 'Additive error', 'Quadratic omitted', 'Strong selection', 'Heavy censoring', 'Small sample ($N=15$)']
+    lab = ['Correctly specified', 'Multiplicative error', 'Additive error', 'Quadratic omitted', r'Stronger selection ($\beta=2$)', '60% replacement', 'Small sample ($N=15$)']
     arms = [('naive', 'No weights (naive)', 'o', 'C0'), ('in_sample', 'In-sample', 'P', 'C2'), ('cross_fitted', 'Cross-fitted', '^', 'black'),
             ('known_weight', 'Known weights', 'D', 'C3')]
     out = Path(out_dir) / 'Figure_S1.pdf'
@@ -441,7 +349,44 @@ def figure_s2(root, out_dir):
     return out, fig
 
 
-BUILDERS = [figure1, figure2, figure3, figure4, figure5, figure_s1, figure_s2]
+def figure_s3(root, out_dir):
+    """Ridge penalties on a log2 scale, with 0 to the left and the Jeffreys-prior penalty to the right."""
+    reg = _read_source_csv(root, 'Figure_3CD.csv').astype({'penalty': str})
+    pos = {'1': 0.0, '2': 1.0, '4': 2.0, '16': 4.0, '64': 6.0}
+    x0, xj = -1.4, 7.55
+    dodge = {'May': -0.22, 'June': 0.0, 'April': 0.22}
+    out = Path(out_dir) / 'Figure_S3.pdf'
+    with mpl.rc_context(BASE_RC):
+        fig, axs = plt.subplots(1, 2, figsize=(WIDTH, 3.5), layout='constrained')
+        for lab, col, m in BATCH.values():
+            q = reg[reg.batch == lab.split()[0]].set_index('penalty')
+            for ax, stat in zip(axs, ('bias', 'mape')):
+                for fit, ls, fc in (('insample', '-', col), ('crossfit', '--', 'white')):
+                    kw = dict(color=col, marker=m, markersize=4.2, markerfacecolor=fc)
+                    y = q[f'{fit}_{stat}']
+                    ax.plot([x0], [y['0']], ls='none', **kw)
+                    ax.plot(list(pos.values()), y[list(pos)], ls=ls, **kw)
+                    ax.plot([xj + dodge[lab.split()[0]]], [y['Jeffreys']], ls='none', **kw)
+        for ax in axs:
+            ax.set_xticks([x0, *pos.values(), xj], ['0', *pos, 'Jeffreys'])
+            ax.set_xlim(x0 - 0.65, xj + 0.75)
+            for v in (-0.70, 6.70):
+                ax.axvline(v, color='0.8', linewidth=0.8, zorder=0)
+            ax.set_xlabel(r'Ridge penalty $\rho$, or Jeffreys-prior penalty')
+        axs[0].axhline(0, **ZERO_LINE_KW)
+        axs[0].set_ylabel('Relative bias (%)')
+        axs[1].set_ylabel('MAPE (%)')
+        _title(axs[0], 'A', 'Relative bias')
+        _title(axs[1], 'B', 'Mean absolute percentage error')
+        h = [Line2D([], [], color=c, marker=m, ls='none', markersize=4.4, label=lab) for lab, c, m in BATCH.values()]
+        h += [Line2D([], [], color='0.3', marker='o', ls='-', markersize=4.2, label='In-sample'),
+              Line2D([], [], color='0.3', marker='o', ls='--', markersize=4.2, markerfacecolor='white', label='Cross-fitted')]
+        fig.legend(handles=h, loc='outside lower center', ncol=5, columnspacing=1.2, handletextpad=0.4)
+        fig.savefig(out, **SAVE_KW)
+    return out, fig
+
+
+BUILDERS = [figure1, figure2, figure3, figure4, figure5, figure_s1, figure_s2, figure_s3]
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

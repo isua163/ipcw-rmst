@@ -67,6 +67,7 @@ def steps(mode: str, matr: str, xjtu: str) -> list[tuple[str, list[str]]]:
                 ("baseline_policy_checks", ["code/matr_baseline_policy_checks.py"]),
                 ("mechanism_matr", ["code/run_mechanism_checks.py", "--part", "mech", "eol", "paired", "boot"]),
                 ("audit_checks", ["code/run_audit_checks.py"]),
+                ("audit_horizons", ["code/run_audit_horizons.py"]),
                 ("summaries", ["code/summarize_results.py"])]
     if mode == "xjtu-derived":
         return [("scaled_policy", ["code/xjtu_scaled_policy.py", "--npz", NPZ, "--out", f"{RES}/xjtu_scaled_policy/replicates.csv", "--R", "1000"]),
