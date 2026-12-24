@@ -1,0 +1,106 @@
+{
+  "analysis": "MATR horizon and end-of-life sensitivity",
+  "status": "REVIEW_REQUIRED",
+  "python": "3.10.22",
+  "design": {
+    "R": 200,
+    "seed": 20260801,
+    "horizon_multipliers": [
+      0.6,
+      0.8,
+      1.0
+    ],
+    "nominal_capacity_Ah": 1.1,
+    "EOL_fractions": [
+      0.78,
+      0.8,
+      0.82
+    ],
+    "EOL_threshold_Ah": [
+      0.858,
+      0.88,
+      0.902
+    ],
+    "target_replacement": 0.4,
+    "ridge_slope": 16.0,
+    "same_frozen_unit_IDs": true,
+    "EOL_horizon_modes": [
+      "adaptive_batch_median",
+      "fixed_original_batch_median"
+    ],
+    "unattainable_policy_rule": "record as structurally not estimable; do not recalibrate to a different target"
+  },
+  "checks": {
+    "original_H_equals_batch_median": true,
+    "EOL_80_reconstructs_frozen_endpoints": true,
+    "all_80pct_batches_attain_nominal_target": true,
+    "horizon_rows_complete": true,
+    "EOL_rows_complete_for_estimable_designs": true,
+    "all_estimates_finite": true,
+    "same_124_units_all_EOL": true,
+    "pre_runin_endpoints_retained_without_policy_eligibility": true,
+    "unattainable_designs_explicitly_recorded": true,
+    "no_calibration_failure_among_attainable_designs": true,
+    "at_least_one_structural_nonestimability_boundary": false
+  },
+  "original_H": {
+    "MATR-05-12": 842.0,
+    "MATR-06-30": 481.0,
+    "MATR-04-12": 964.5
+  },
+  "original_policy": {
+    "scale": 0.03551036404374899,
+    "tau": 0.8246064902706581,
+    "lambda0": {
+      "MATR-05-12": 0.00020699155869158208,
+      "MATR-06-30": 0.00034368742336296975,
+      "MATR-04-12": 0.0005261445797369399
+    }
+  },
+  "EOL_pre_runin_endpoint_counts": {
+    "0.78": 0,
+    "0.8": 0,
+    "0.82": 0
+  },
+  "estimable_EOL_batch_pairs": [
+    {
+      "EOL_fraction": 0.78,
+      "batch": "MATR-05-12"
+    },
+    {
+      "EOL_fraction": 0.78,
+      "batch": "MATR-06-30"
+    },
+    {
+      "EOL_fraction": 0.78,
+      "batch": "MATR-04-12"
+    },
+    {
+      "EOL_fraction": 0.8,
+      "batch": "MATR-05-12"
+    },
+    {
+      "EOL_fraction": 0.8,
+      "batch": "MATR-06-30"
+    },
+    {
+      "EOL_fraction": 0.8,
+      "batch": "MATR-04-12"
+    },
+    {
+      "EOL_fraction": 0.82,
+      "batch": "MATR-05-12"
+    },
+    {
+      "EOL_fraction": 0.82,
+      "batch": "MATR-06-30"
+    },
+    {
+      "EOL_fraction": 0.82,
+      "batch": "MATR-04-12"
+    }
+  ],
+  "nonestimable_EOL_batch_pairs": [],
+  "calibration_failures": [],
+  "EOL_policy_handling": "Units ending at or before the 50-cycle run-in remain in the net-RMST cohort. If a batch cannot attain the fixed 40% replacement target, its policy-overlay EOL sensitivity is marked not estimable rather than being forced to a different policy."
+}

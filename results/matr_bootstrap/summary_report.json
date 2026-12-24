@@ -1,0 +1,23 @@
+{
+  "analysis": "MATR joint cell-and-policy redesign with resample-specific endpoint truth",
+  "status": "PASS",
+  "B": 4000,
+  "R_inner": 32,
+  "n_input_rows": 1152000,
+  "n_interval_rows": 15,
+  "truth_source": "truth_net_rmst stored for each outer_b and batch_label",
+  "policy_resampling_mode": "adaptive_redesign",
+  "range_interpretation": "descriptive cell-and-policy redesign distribution; not a confidence interval and not evaluated by a zero threshold",
+  "paired_statistics": [
+    "crossfit_minus_naive_signed_error_pp",
+    "crossfit_minus_naive_absolute_error_pp"
+  ],
+  "scale_diagnostic": {
+    "files": [
+      "estimand_estimator_scale_replicates.csv",
+      "estimand_estimator_scale_summary.csv"
+    ],
+    "interpretation": "descriptive common-unit scale diagnostic; target and estimator contrasts answer different inferential questions and are not treated as statistically commensurate"
+  },
+  "support_failure_accounting": "fit failures are counted from unfiltered beta=1 raw rows; support quantiles use successful rows only"
+}

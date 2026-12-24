@@ -1,0 +1,4 @@
+batch,n_units,H,net_rmst_public_rule,net_rmst_last_observed_cycle,net_rmst_interval_midpoint,public_minus_last_observed,right_censor_lower_bound,right_censor_upper_bound,right_censor_bound_width,n_non_crossing_units_censored_before_H
+MATR-05-12,41,842.0,761.0,760.4878048780488,760.7439024390244,0.5121951219512084,760.4878048780488,842.0,81.51219512195121,21
+MATR-06-30,43,481.0,456.5348837209302,456.5348837209302,456.5348837209302,0.0,456.5348837209302,456.5348837209302,0.0,0
+MATR-04-12,40,964.5,892.05,891.55,891.8,0.5,891.55,964.5,72.95000000000005,20

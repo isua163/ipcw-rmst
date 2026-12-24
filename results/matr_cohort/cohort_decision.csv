@@ -1,0 +1,4 @@
+﻿batch_label,n_primary_IR_units,median_IR_rank_trend,n_negative_IR_rank_trend_review_only,median_late_minus_early_log_IR,n_nonpositive_late_minus_early
+MATR-04-12,40,0.6893393024269847,2,0.12963239148491573,0
+MATR-05-12,41,0.7895864927759457,0,0.18027607963844908,1
+MATR-06-30,43,0.9165277174439003,0,0.15055355413431262,0

@@ -1,0 +1,39 @@
+{
+  "analysis": "MATR policy threshold, replacement target, and baseline hazard",
+  "status": "PASS",
+  "R": 200,
+  "seed": 20260827,
+  "python": "3.11.16",
+  "threshold_quantiles": [
+    0.6,
+    0.7,
+    0.8
+  ],
+  "replacement_targets": [
+    0.4
+  ],
+  "baseline_multipliers": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "log_weight_caps": [
+    10.0,
+    20.0,
+    30.0
+  ],
+  "policy_scale": 0.03551036404374899,
+  "restriction_horizon_note": "H sensitivity is handled by matr_horizon_eol_sensitivity.py at 0.6, 0.8, and 1.0 times the primary batch median.",
+  "baseline_hazard_note": "In calibrated-target cells lambda0 is a derived design quantity chosen to attain the stated expected replacement fraction; fixed-baseline-multiplier cells vary lambda0 directly around the 70th-percentile/40% primary calibration.",
+  "positivity_note": "finite cloglog hazards imply structural positivity; ESS, event risk-set size, weight tails, hazard increments, and unit dominance diagnose practical/near-positivity.",
+  "files": [
+    "design_cells.csv",
+    "exact_estimand_sensitivity.csv",
+    "replicates.csv",
+    "estimator_summary.csv",
+    "event_support_replicates.csv",
+    "event_support_summary.csv",
+    "weight_cap_replicates.csv",
+    "weight_cap_summary.csv"
+  ]
+}

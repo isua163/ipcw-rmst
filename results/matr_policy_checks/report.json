@@ -1,0 +1,61 @@
+{
+  "analysis": "MATR exact replacement fractions and unit-level policy calibration check",
+  "beta": 1.0,
+  "target_censor": 0.4,
+  "policy_start": 50,
+  "tau": 0.8246064902706581,
+  "policy_scale": 0.03551036404374899,
+  "R_calibration": 10000,
+  "seed": 20261218,
+  "runtime_s": 28.2,
+  "batches": [
+    {
+      "batch": "MATR-05-12",
+      "n_units": 41,
+      "H": 842.0,
+      "lambda0": 0.00020699155869158208,
+      "expected_replaced_whole_trajectory": 0.4000000000000003,
+      "expected_replaced_before_min_T_H": 0.26511258452806086,
+      "expected_units_replaced_before_min_T_H": 10.869615965650496,
+      "n_units_reaching_H": 21,
+      "calibration_draws": 10000,
+      "calibration_checks": 201,
+      "z_mean": 0.03329469987018383,
+      "z_sd": 1.0574817476148846,
+      "z_max_abs": 3.591669328822907,
+      "max_abs_logG_formula_gap": 8.326672684688674e-16
+    },
+    {
+      "batch": "MATR-06-30",
+      "n_units": 43,
+      "H": 481.0,
+      "lambda0": 0.00034368742336296975,
+      "expected_replaced_whole_trajectory": 0.3999999999999999,
+      "expected_replaced_before_min_T_H": 0.3344642754150254,
+      "expected_units_replaced_before_min_T_H": 14.38196384284609,
+      "n_units_reaching_H": 22,
+      "calibration_draws": 10000,
+      "calibration_checks": 215,
+      "z_mean": 0.12750060206755606,
+      "z_sd": 0.8746201609126234,
+      "z_max_abs": 2.121838432933189,
+      "max_abs_logG_formula_gap": 8.881784197001252e-16
+    },
+    {
+      "batch": "MATR-04-12",
+      "n_units": 40,
+      "H": 964.5,
+      "lambda0": 0.0005261445797369399,
+      "expected_replaced_whole_trajectory": 0.3999999999999998,
+      "expected_replaced_before_min_T_H": 0.31258580899216437,
+      "expected_units_replaced_before_min_T_H": 12.503432359686574,
+      "n_units_reaching_H": 20,
+      "calibration_draws": 10000,
+      "calibration_checks": 200,
+      "z_mean": -0.20129098253133712,
+      "z_sd": 1.1639108532344824,
+      "z_max_abs": 3.09175337401268,
+      "max_abs_logG_formula_gap": 1.7763568394002505e-15
+    }
+  ]
+}

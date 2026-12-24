@@ -1,0 +1,8 @@
+batch,selected_ridge,outer_fold_selections,selection_fraction
+MATR-04-12,4.0,961,0.961
+MATR-04-12,16.0,28,0.028
+MATR-04-12,64.0,11,0.011
+MATR-05-12,4.0,991,0.991
+MATR-05-12,16.0,9,0.009
+MATR-06-30,4.0,980,0.98
+MATR-06-30,16.0,20,0.02

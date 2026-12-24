@@ -1,0 +1,4 @@
+arm,n_paired,max_abs_diff_pct
+naive,600,8.881784197001252e-16
+known_pl,600,1.4210854715202004e-14
+known_ht,600,7.105427357601002e-15

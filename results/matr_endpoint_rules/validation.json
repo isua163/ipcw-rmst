@@ -1,0 +1,11 @@
+{
+  "analysis": "MATR endpoint provenance and rule sensitivity",
+  "status": "PASS",
+  "n_primary_units": 124,
+  "counts": {
+    "observed_first_crossing": 43,
+    "cycle_record_count_plus_1": 81,
+    "continuation_merged_units": 5
+  },
+  "interpretation": "The public +1 convention changes point-identified net RMST by at most about half a cycle relative to last-observed or interval-midpoint coding, whereas treating all non-crossings as genuinely right-censored yields wider partial-identification bounds in May and April."
+}

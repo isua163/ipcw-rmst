@@ -1,0 +1,78 @@
+{
+  "analysis": "MATR_batch_stratified_known_truth_IPCW",
+  "created_utc": "2026-07-22T11:19:11.385805+00:00",
+  "mode": "analysis",
+  "n_units": 124,
+  "batch_counts": {
+    "MATR-05-12": 41,
+    "MATR-06-30": 43,
+    "MATR-04-12": 40
+  },
+  "endpoint": "reconstructed public MATR endpoint reconstruction",
+  "signal": "log(causal trailing-median IR / first-50-cycle positive-IR median)",
+  "smooth_window": 5,
+  "baseline_cycles": 50,
+  "policy_scale": "global unit-equal IQR of policy-eligible pre-failure records",
+  "policy_scale_value": 0.03551036404374899,
+  "threshold": "global unit-equal p70 after IQR scaling",
+  "tau": 0.8246064902706581,
+  "betas": [
+    0.0,
+    1.0
+  ],
+  "target_censor_fraction_within_each_batch": 0.4,
+  "lambda0_by_beta_batch": {
+    "0.0": {
+      "MATR-05-12": 0.0006159589582154036,
+      "MATR-06-30": 0.001220567814389169,
+      "MATR-04-12": 0.0005331619934723253
+    },
+    "1.0": {
+      "MATR-05-12": 0.00020699155869158208,
+      "MATR-06-30": 0.00034368742336296975,
+      "MATR-04-12": 0.0005261445797369399
+    }
+  },
+  "expected_censor_fraction_by_beta_batch": {
+    "0.0": {
+      "MATR-05-12": 0.39999999999999986,
+      "MATR-06-30": 0.40000000000000013,
+      "MATR-04-12": 0.4000000000000002
+    },
+    "1.0": {
+      "MATR-05-12": 0.4000000000000003,
+      "MATR-06-30": 0.3999999999999999,
+      "MATR-04-12": 0.3999999999999998
+    }
+  },
+  "calibration_rationale": "batch-specific baseline hazards hold expected replacement burden fixed at 40%; the common beta and global signal scale retain a shared health-selection contrast",
+  "estimation": "batch-stratified product-limit and batch-stratified nuisance fitting; no unstratified pooled survival curve",
+  "crossfit": {
+    "n_folds": 5,
+    "fold_seed": 20261001,
+    "unit_level": true,
+    "fitted_separately_within_batch": true
+  },
+  "overlay_seed": 20261002,
+  "R": 200,
+  "policy_run_in": {
+    "cycles": 50,
+    "first_eligible_replacement_record": 51
+  },
+  "event_timing": "failure before censoring at a shared terminal record",
+  "horizons": {
+    "MATR-05-12": 842.0,
+    "MATR-06-30": 481.0,
+    "MATR-04-12": 964.5
+  },
+  "truth_net_rmst": {
+    "MATR-05-12": 761.0,
+    "MATR-06-30": 456.5348837209302,
+    "MATR-04-12": 892.05
+  },
+  "crude_status": "exact finite-fleet policy estimand; empirical AJ retained only as validation diagnostic",
+  "same_sample_status": "diagnostic only; cross-fitted TV-IPCW is primary fitted estimator",
+  "ridge_slope": 16.0,
+  "oracle_ht_status": "estimand-aligned implementation diagnostic; not the primary product-limit estimator",
+  "analysis_label": "ridge_16"
+}
