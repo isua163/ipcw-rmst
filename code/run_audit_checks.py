@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Calculations added in revision (Sections 5.2 and 5.7; Sections S10.1, S10.5, and S10.6; Table 5; Table S36).
+"""June error split, replication noise, and cell resampling for the audit (Sections 5.2, 5.7, S10.1, S10.5,
+and S10.6; Tables 5 and S36).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
-results/audit_checks/. Place this file in code/ and run from the repository root:
+results/audit_checks/. Run from the repository root:
 
-    python code/run_audit_checks.py            # about 15 min on 2 cores
+    python code/run_audit_checks.py            # about 11 min on one core
 
 split     June 2017 at H_0: known-weight error by whether the cells failing at cycles 300 and 335
           escape replacement (400,000 exact-law replications, seed 777003).

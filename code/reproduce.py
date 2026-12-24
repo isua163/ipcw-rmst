@@ -3,7 +3,7 @@
 Run the analyses with the settings reported in the paper.
 
     python code/reproduce.py check                                  tests, summary tables, checksums (no raw data)
-    python code/reproduce.py figures                                figure source data and Figures 1-5 (no raw data)
+    python code/reproduce.py figures                                figure source data, Figures 1-5 and S1-S2 (no raw data)
     python code/reproduce.py simulation                             simulation studies (no raw data)
     python code/reproduce.py matr-derived                           MATR analyses from derived trajectories
     python code/reproduce.py xjtu-derived                           XJTU-SY analyses from derived trajectories
@@ -66,6 +66,7 @@ def steps(mode: str, matr: str, xjtu: str) -> list[tuple[str, list[str]]]:
                 ("intensity_insample", ["code/matr_replacement_intensity_insample.py"]),
                 ("baseline_policy_checks", ["code/matr_baseline_policy_checks.py"]),
                 ("mechanism_matr", ["code/run_mechanism_checks.py", "--part", "mech", "eol", "paired", "boot"]),
+                ("audit_checks", ["code/run_audit_checks.py"]),
                 ("summaries", ["code/summarize_results.py"])]
     if mode == "xjtu-derived":
         return [("scaled_policy", ["code/xjtu_scaled_policy.py", "--npz", NPZ, "--out", f"{RES}/xjtu_scaled_policy/replicates.csv", "--R", "1000"]),

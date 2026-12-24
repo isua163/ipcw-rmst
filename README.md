@@ -10,8 +10,8 @@ Table, figure, and section numbers refer to the manuscript and its Supporting In
 | --- | --- |
 | `code/` | analysis scripts, `reproduce.py`, shared modules in `code/src/`, tests in `code/tests/` |
 | `results/` | derived trajectories, run-level results, and summaries |
-| `figure_source_data/` | one CSV file per figure or panel group |
-| `figures/` | Figures 1-5 as PDF |
+| `figure_source_data/` | summary CSV files for figures (see the notes on their names below); the other figures are drawn directly from `results/` |
+| `figures/` | Figures 1-5 and S1-S2 as PDF |
 | `validation/` | report of the MATR cohort reconstruction |
 | `MANIFEST.sha256` | SHA-256 checksums of all files in `results/`, `figure_source_data/`, and `validation/` |
 
@@ -28,7 +28,7 @@ or, with Python 3.11, `pip install -r requirements.txt`. All commands are run fr
 
 ```
 python code/reproduce.py check      # tests, summary tables recomputed from run-level results, checksums (about 1 min)
-python code/reproduce.py figures    # figure source data and Figures 1-5
+python code/reproduce.py figures    # figure source data, Figures 1-5 and S1-S2
 ```
 
 `python code/reproduce.py <mode> --dry-run` prints the commands of a mode; `--only NAME` runs the steps whose name contains NAME.
@@ -37,7 +37,7 @@ python code/reproduce.py figures    # figure source data and Figures 1-5
 | --- | --- | --- |
 | `check`, `figures` | archived results | see above |
 | `simulation` | nothing | Simulation Studies 1 and 2 |
-| `matr-derived` | `results/derived_trajectories.npz` | MATR analyses based on the derived signals |
+| `matr-derived` | `results/derived_trajectories.npz` | MATR analyses based on the derived signals, including the audit calculations (`--only audit` runs these alone, about 11 min) |
 | `xjtu-derived` | `results/derived_trajectories.npz` | XJTU-SY policies on scaled signals |
 | `matr-raw` | MATR files | cohort reconstruction and the MATR analyses that read the raw files |
 | `bootstrap` | MATR files | cell bootstrap, 4,000 x 32 replications (long; can be split, see `matr_bootstrap_run.py`) |
@@ -64,15 +64,21 @@ Files are in `results/`. "Raw" marks scripts that read the public raw data.
 | Item | Script | Files | Seed |
 | --- | --- | --- | --- |
 | Table 1 | `matr_data.py`, `matr_endpoint_reconstruction.py`, `matr_primary_analysis.py`, `matr_policy_checks.py` (raw) | `matr_cohort/`, `matr_primary/policy_design.json`, `matr_policy_checks/replacement_fractions.csv` | folds 20261001 |
-| Table 4, Figures 1D and 2 | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/`, `matr_insample_fits/matr_insample_replicates.csv` | 20261002 (200 paired replications), 20261219 (20,000 known-weight replications) |
-| Table 5 | `matr_horizon_covariates.py`, `matr_insample_specification.py`; Panel C: `run_mechanism_checks.py` | `matr_horizon_covariates/june_horizon_*`, `matr_insample_specification/june_horizon_*`, `mechanism_checks/matr_riskset_vs_odds.csv` | 20261002, 20261219 |
-| Table 6 | `matr_estimators.py`, `matr_insample_specification.py` | `matr_estimators/estimator_summary.csv` (arms `noise_*`, `lag10_*`, `inspect25_*`), `matr_insample_specification/measurement_error_*` | 20261002 |
-| Table 7, Figure 5B | `matr_primary_analysis.py` (raw) | `matr_primary/restricted_time_estimands.csv`, `matr_estimators/paired_differences.csv` | exact values |
-| Figure 3A-B | `matr_horizon_covariates.py`, `matr_insample_specification.py` | `*/covariate_omission_*` | 20261002 |
-| Figure 3C-D | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/estimator_summary.csv` | 20261002 |
-| Figure 4A | `simulation_benchmark.py --design comparison` | `simulation/` | 20260811-20260813 |
+| Table 2, Figure 2 | `run_mechanism_checks.py --part paired`; 20,000-replication rows: `matr_estimators.py` | `mechanism_checks/matr_paired_2000.csv`, `matr_paired_2000_replicates.csv`; `matr_estimators/known_probability_precise.csv` | 20261002 (2,000 paired replications), 20261219 (20,000 replications) |
+| Table 3 | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_riskset_vs_odds.csv`, `matr_event_contributions.csv`, `matr_cell_replication.csv` | 20261601 |
+| Table 4 | `matr_primary_analysis.py` (raw) | `matr_primary/restricted_time_estimands.csv` | exact values |
+| Table 5, Section 5.7 | `run_audit_checks.py` (resampling); `matr_estimators.py`, `matr_horizon_covariates.py` (biases); `run_mechanism_checks.py --part mech` (largest ratio) | `audit_checks/audit_resampling.csv`; `matr_estimators/known_probability_precise.csv`, `matr_horizon_covariates/june_horizon_known_precise.csv`; `mechanism_checks/matr_event_contributions.csv` | [20261701, k]; 20261219; 20261601 |
+| Section 5.2, error with and without the two influential June failures | `run_audit_checks.py` | `audit_checks/june_error_split.csv` | 777003 |
+| Section 5.2, removal of the two cells | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_influence.csv` | 20261601 |
+| Figure 1 | `build_figures.py` | schematic, no data | none |
+| Figure 3A-B, D | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_event_contributions.csv` (A-B), `matr_cell_replication.csv` (D) | 20261601 |
+| Figure 3C | `run_mechanism_checks.py --part scale` | `mechanism_checks/sim1_bias_vs_N.csv` | 20261602 |
+| Figure 4A | `matr_replacement_intensity.py`, `matr_replacement_intensity_insample.py` | `matr_replacement_intensity/intensity_summary.csv` | 20261002 |
 | Figure 4B-C | `simulation_supplement.py` | `simulation_supplement/sim_corner_diagnostics_summary.csv` | 20261219-20261223 |
-| Figure 5A | `matr_replacement_intensity.py`, `matr_replacement_intensity_insample.py` | `matr_replacement_intensity/intensity_summary.csv` | 20261002 |
+| Figure 5A-B | `matr_horizon_covariates.py`, `matr_insample_specification.py` | `*/covariate_omission_*` | 20261002 |
+| Figure 5C-D | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/estimator_summary.csv` | 20261002 |
+
+All figures are drawn by `build_figures.py`, whose docstring lists the file read for each panel.
 
 ### Supporting Information
 
@@ -107,8 +113,16 @@ Files are in `results/`. "Raw" marks scripts that read the public raw data.
 | Table S29 | `xjtu_bias_approximation.py` (raw) | `xjtu_bias_approximation/` | 20260715 + r |
 | Table S30 | `xjtu_scaled_policy.py` | `xjtu_scaled_policy/` | 20260715 + r |
 | Tables S31-S35 | `run_mechanism_checks.py` | `mechanism_checks/` | 20261601 (`mech`), 20261602 (`scale`), 20261603 (`wiener`), 20261501-20261504 and 20261604 (`infer`), 20261002 (`paired`), 20261606 (`boot`) |
+| Section S10.5, replication noise | `run_audit_checks.py` | `audit_checks/june_replication_noise.csv` | 777001, 777002 |
+| Table S36 | `run_audit_checks.py` | `audit_checks/audit_resampling.csv` | [20261701, k], k = 0-4 by row |
+| Tables S37, S38 | none | lists of scenarios and analyses | none |
+| Table S39 | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/`, `matr_insample_fits/matr_insample_replicates.csv` | 20261002 (200 paired replications), 20261219 (20,000 known-weight replications) |
+| Table S40 | `matr_horizon_covariates.py`, `matr_insample_specification.py` | `matr_horizon_covariates/june_horizon_*`, `matr_insample_specification/june_horizon_*` | 20261002, 20261219 |
+| Table S41 | `matr_estimators.py`, `matr_insample_specification.py` | `matr_estimators/estimator_summary.csv` (arms `noise_*`, `lag10_*`, `inspect25_*`), `matr_insample_specification/measurement_error_*` | 20261002 |
+| Figure S1 | `simulation_benchmark.py --design comparison` | `simulation/` | 20260811-20260813 |
+| Figure S2 | `matr_primary_analysis.py` (raw), `matr_estimators.py` | `matr_primary/restricted_time_estimands.csv`, `matr_estimators/paired_differences.csv` | exact values; 20261002 |
 
-`summarize_results.py` recomputes the summaries that are not written by an analysis script (its docstring lists them) and all figure source data from the run-level files.
+`summarize_results.py` recomputes the summaries that are not written by an analysis script (its docstring lists them) and the files in `figure_source_data/` from the run-level files. The files in `mechanism_checks/` and `audit_checks/` are written by their own scripts.
 
 ## Names used in code and result files
 
@@ -129,6 +143,8 @@ Files are in `results/`. "Raw" marks scripts that read the public raw data.
 
 ## Notes on the archived files
 
+* The names in `figure_source_data/` are fixed labels and do not follow the figure numbers of the paper: `Figure_3AB.csv` and `Figure_3CD.csv` hold Figure 5, `Figure_4A.csv` holds Figure S1, `Figure_4BC.csv` holds Figure 4B-C, and `Figure_5B.csv` holds Figure S2. `Figure_1.csv`, `Figure_2.csv` (200 paired replications), and `Figure_5A.csv` (June 2017) are summaries that no figure reads.
+* The first 200 of the 2,000 paired replications in `mechanism_checks/matr_paired_2000_replicates.csv` are the 200 paired replications of the sensitivity analyses.
 * In `simulation/`, the arm `ipcw_tv_crossfit_ridge` was run with ridge 0; `simulation_ridge16/` repeats the design with ridge 16.
 * The N = 500 row of Table S13 uses the runs of Table S12.
 * `matr_ridge_grid/ridge_16/` has no `primary/` folder because that run is the one in `matr_primary/`.
