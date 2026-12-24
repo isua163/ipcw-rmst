@@ -1,0 +1,4 @@
+beta,arm,weight_cap,cap_label,n_overlays,mean_signed_error_pct,mean_absolute_error_pct,p025_signed_error_pct,p975_signed_error_pct,boundary_hit_fraction,no_censoring_overlay_fraction,max_uncapped_log_weight,p95_max_hazard_increment,max_hazard_increment
+1.0,naive,,not_applicable,1000,4.452673358009971,4.457956529531007,0.0,12.378640776699028,0.0,0.0,0.0,1.0,1.0
+1.0,tv_crossfit,,uncapped,1000,1.8393148568261812,5.896331220070001,-23.52422003809673,12.373672157326318,0.12,0.0,144009840528.49866,1.0,1.0
+1.0,tv_same_sample,,uncapped,1000,3.5044203753059824,4.266432975599553,-4.65216691251275,12.366553703212269,0.0,0.0,3.3744723795630174,1.0,1.0

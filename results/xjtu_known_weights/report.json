@@ -1,0 +1,18 @@
+{
+  "analysis": "XJTU known-weight IPCW-KM and IPCW-HT on the replications of Table S27",
+  "R": 5000,
+  "seed_first_draw": 20260715,
+  "beta": 1.0,
+  "sigma": 0.5,
+  "c": 0.4,
+  "tau": 1.5178663313077374,
+  "H": 161.0,
+  "truth_net_rmst": 137.33333333333334,
+  "n_units": 15,
+  "draws_checked_against_overlay": 5000,
+  "mean_expected_replaced_before_min_T_H": 0.1497217775397385,
+  "mean_expected_replaced_whole_trajectory": 0.39999999999999997,
+  "max_exact_event_log_weight": 6.652442350403045,
+  "table7_naive_mean_signed_pct_for_pairing_check": 4.314343,
+  "runtime_s": 147.6
+}

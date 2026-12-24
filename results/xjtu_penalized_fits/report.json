@@ -1,0 +1,21 @@
+{
+  "R": 1000,
+  "seed": 20260715,
+  "sigma": 0.5,
+  "c": 0.4,
+  "H": 161.0,
+  "tau": 1.5178663313077374,
+  "truth": 137.33333333333334,
+  "ridges": [
+    0.0,
+    1.0,
+    4.0,
+    16.0
+  ],
+  "caps": [
+    10.0,
+    20.0,
+    22026.465794806718
+  ],
+  "note": "loou_raw without truncation equals the first R replications of Table S27"
+}

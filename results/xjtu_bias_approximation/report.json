@@ -1,0 +1,15 @@
+{
+  "analysis": "XJTU second-order approximation to known-weight IPCW-KM bias (Table S29)",
+  "R": 5000,
+  "seed_first_draw": 20260715,
+  "beta": 1.0,
+  "sigma": 0.5,
+  "c": 0.4,
+  "tau": 1.5178663313077374,
+  "H": 161.0,
+  "truth_net_rmst": 137.33333333333334,
+  "n_units": 15,
+  "draws_checked_against_overlay": 200,
+  "table_S27_known_pl_mean_signed_pct_for_pairing_check": 2.938,
+  "runtime_s": 87.5
+}
