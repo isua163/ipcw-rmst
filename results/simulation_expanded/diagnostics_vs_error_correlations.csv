@@ -1,0 +1,7 @@
+diagnostic,spearman_known_weight_bias,spearman_fitted_minus_known
+min_n_at_risk_event,-0.5088625855663935,-0.4911720662317745
+p10_ess_over_n_event,-0.500515995872033,-0.7110423116615068
+min_ess_over_n_event,-0.5025799793601652,-0.7027863777089782
+max_log_weight_event,0.4220846233230134,0.6160990712074303
+max_event_hazard_increment,0.5108359133126935,0.5128998968008256
+max_largest_unit_risk_weight_share,0.5913312693498451,0.5521155830753354

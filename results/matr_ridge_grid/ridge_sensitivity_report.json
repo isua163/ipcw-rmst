@@ -1,0 +1,43 @@
+{
+  "analysis": "non-selective positive-selection ridge sensitivity",
+  "interpretation": "All requested ridge candidates are reported using common seeds and folds. No ridge value is selected.",
+  "ridges": [
+    4.0,
+    16.0,
+    64.0
+  ],
+  "R": 200,
+  "covariate_omission_included": true,
+  "runs": [
+    {
+      "ridge_slope": 4.0,
+      "primary_return_code": 2,
+      "signal_return_code": 0,
+      "primary_output": "ridge_4/primary",
+      "signal_output": "ridge_4/covariate_omission"
+    },
+    {
+      "ridge_slope": 16.0,
+      "primary_return_code": 0,
+      "signal_return_code": 0,
+      "primary_output": "ridge_16/primary",
+      "signal_output": "ridge_16/covariate_omission"
+    },
+    {
+      "ridge_slope": 64.0,
+      "primary_return_code": 0,
+      "signal_return_code": 0,
+      "primary_output": "ridge_64/primary",
+      "signal_output": "ridge_64/covariate_omission"
+    }
+  ],
+  "maximum_across_ridge_range": 2.165626033694934,
+  "all_reported_metric_signs_consistent": false,
+  "outputs": {
+    "primary": "primary_positive_selection_ridge_summary.csv",
+    "support": "primary_positive_selection_support_summary.csv",
+    "fits": "primary_positive_selection_fit_summary.csv",
+    "signal": "policy_driver_ridge_summary.csv",
+    "ranges": "across_ridge_range_audit.csv"
+  }
+}
