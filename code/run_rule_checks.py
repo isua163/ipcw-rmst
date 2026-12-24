@@ -9,16 +9,17 @@ results/rule_checks/. Run from the repository root:
     python code/run_rule_checks.py --part rules
 
 rules      Naive and known-weight bias at H_0 for per-cycle rules (beta = 1, 4) and inspections every
-           25 or 50 cycles (beta = 4), 40% replacement, and for the reference rule at 10-60%
+           25 (beta = 1, 4) or 50 cycles (beta = 4), 40% replacement, and for the reference rule at 10-60%
            replacement (20,000 exact-law replications per row, seed [20261801, k]), with censoring
-           odds, attribution to failures, and the split by whether a masked failure is observed.
+           odds, masked failures, and attribution to failures.
 loss       Share of the hazard step lost at failure times with one failing unit:
            1 - k E{1/(1 + eta + A)}, with A the weighted risk set of the other units, averaged over
            200,000 draws of A, beside the bounds 1 - k/(1 + eta) and eta/(k + eta) (seed 20261802).
 audit      Known-weight bias over 3,000 cell resamples (2,000 exact-law replications each) at horizons
            0.50, 0.55, ..., 1.00 times H_0, for the reference rule, the reference rule at 60%
            replacement, and 25-cycle inspection; rule recalibrated in each resample
-           (seed [20261803, k]).
+           (seed [20261803, k]). Naive and known-weight bias of the batch itself rest on 20,000
+           replications.
 candidates Estimators on the 2,000 paired replications (seed 20261002) at the longest horizon that passes
            the audit under the reference rule (June, April), with the worker of run_audit_horizons.py, and
            naive bias at the longest passing horizon under every audited rule (20,000 replications,
@@ -163,6 +164,14 @@ def _init(D):
     _D = D
 
 
+def rel_error(num, den, T, ev, HS):
+    """Percentage error of RMST at each horizon, one row per replication, from the hazard ratios num / den."""
+    S = np.cumprod(1 - np.where(den > 0, num / np.where(den > 0, den, 1.0), 0.0), -1)
+    S = np.concatenate([np.ones((len(S), 1)), S], 1)
+    t = np.r_[0.0, ev, max(HS[-1], ev[-1])]
+    return np.stack([100 * ((S * np.diff(np.minimum(t, h))).sum(1) / np.minimum(T, h).mean() - 1) for h in HS], 1)
+
+
 def _audit(a):
     k, rule, b, outer, R = a
     D = _D
@@ -178,7 +187,7 @@ def _audit(a):
         lam, T = calibrate(tot[p], target), life[p]
         ev = np.unique(T[T <= HS[-1]])
         reps = 20 if full else 1
-        est = []
+        est, nve = [], []
         if len(ev):
             A = np.zeros((n, len(ev)))
             risk = T[:, None] >= ev
@@ -189,18 +198,20 @@ def _audit(a):
         for _ in range(reps):
             if not len(ev):
                 est.append(np.zeros((R, len(HS))))
+                nve.append(np.zeros((R, len(HS))))
                 continue
             E = rng.exponential(size=(R if not full else 1000, n))
             obs = (A[None] < E[:, :, None])
             num, den = np.einsum("rnj,nj->rj", obs, WF), np.einsum("rnj,nj->rj", obs, W)
-            S = np.cumprod(1 - np.where(den > 0, num / np.where(den > 0, den, 1.0), 0.0), -1)
-            S = np.concatenate([np.ones((len(S), 1)), S], 1)
-            t = np.r_[0.0, ev]
-            est.append(np.stack([100 * ((S * np.diff(np.minimum(np.r_[t, max(HS[-1], ev[-1])], h))).sum(1) / np.minimum(T, h).mean() - 1)
-                                 for h in HS], 1))
+            est.append(rel_error(num, den, T, ev, HS))
+            if full:  # naive Kaplan-Meier on the same draws
+                o = obs & risk
+                nve.append(rel_error((o & (T[:, None] == ev)).sum(1), o.sum(1), T, ev, HS))
         e = np.concatenate(est)
         if full:
             pt, se = e.mean(0), e.std(0, ddof=1) / math.sqrt(len(e))
+            e = np.concatenate(nve)
+            npt, nse = e.mean(0), e.std(0, ddof=1) / math.sqrt(len(e))
         else:
             m[q], v[q] = e.mean(0), e.var(0, ddof=1) / len(e)
     t9 = float(np.quantile(D["life"][D["idx"][b]], 0.9))
@@ -208,8 +219,8 @@ def _audit(a):
     for j, h in enumerate(HS):
         x = m[:, j]
         lo, md, hi = np.quantile(x, [0.025, 0.5, 0.975])
-        rows.append(dict(rule=rule, batch=b, H_over_H0=GRID[j], H=h, H_over_t90=h / t9, known=pt[j], known_mcse=se[j], resample_mean=x.mean(),
-                         p2_5=lo, p50=md, p97_5=hi, share_above_1=(x > 1).mean(), inner_share=v[:, j].mean() / max(x.var(ddof=1), 1e-30)))
+        rows.append(dict(rule=rule, batch=b, H_over_H0=GRID[j], H=h, H_over_t90=h / t9, known=pt[j], known_mcse=se[j], naive=npt[j], naive_mcse=nse[j],
+                         resample_mean=x.mean(), p2_5=lo, p50=md, p97_5=hi, share_above_1=(x > 1).mean(), inner_share=v[:, j].mean() / max(x.var(ddof=1), 1e-30)))
     return rows
 
 

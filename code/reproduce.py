@@ -3,7 +3,7 @@
 Run the analyses with the settings reported in the paper.
 
     python code/reproduce.py check                                  tests, summary tables, checksums (no raw data)
-    python code/reproduce.py figures                                figure source data, Figures 1-5 and S1-S2 (no raw data)
+    python code/reproduce.py figures                                figure source data, Figures 1-6 and S1-S4 (no raw data)
     python code/reproduce.py simulation                             simulation studies (no raw data)
     python code/reproduce.py matr-derived                           MATR analyses from derived trajectories
     python code/reproduce.py xjtu-derived                           XJTU-SY analyses from derived trajectories
@@ -52,6 +52,7 @@ def steps(mode: str, matr: str, xjtu: str) -> list[tuple[str, list[str]]]:
                 *[(f"first_passage_{s}", ["code/first_passage_simulation.py", "--scenario", s, "--seed", str(20261218 + i),
                                            "--out", f"{RES}/first_passage/{s}.csv"]) for i, s in enumerate(FIRST_PASSAGE)],
                 ("mechanism_simulation", ["code/run_mechanism_checks.py", "--part", "scale", "wiener", "infer"]),
+                ("masked_failures", ["code/run_masked_failures.py", "--part", "study1", "study2"]),
                 ("summaries", ["code/summarize_results.py"])]
     if mode == "matr-derived":
         chunks = [("intensity_%03d" % i, ["code/matr_replacement_intensity.py", "--part", "intensity", "--rep-start", str(i), "--rep-stop", str(i + 50)])
@@ -68,6 +69,8 @@ def steps(mode: str, matr: str, xjtu: str) -> list[tuple[str, list[str]]]:
                 ("mechanism_matr", ["code/run_mechanism_checks.py", "--part", "mech", "eol", "paired", "boot"]),
                 ("audit_checks", ["code/run_audit_checks.py"]),
                 ("audit_horizons", ["code/run_audit_horizons.py"]),
+                ("audit_rule_checks", ["code/run_rule_checks.py"]),
+                ("masked_failures", ["code/run_masked_failures.py", "--part", "batteries"]),
                 ("summaries", ["code/summarize_results.py"])]
     if mode == "xjtu-derived":
         return [("scaled_policy", ["code/xjtu_scaled_policy.py", "--npz", NPZ, "--out", f"{RES}/xjtu_scaled_policy/replicates.csv", "--R", "1000"]),
