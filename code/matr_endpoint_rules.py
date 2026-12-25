@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-of-life definitions and complete-data RMST sensitivity (Section S8.3, Table S25 Panels A-B).
+"""End-of-life definitions and complete-data RMST sensitivity (Section S4.1, Table S5 Panels A-B).
 
 Separates observed 0.88-Ah crossings from the ``cycle record count + 1`` lifetimes of the
 public loader and gives the complete-data RMST under each rule, with worst-case bounds

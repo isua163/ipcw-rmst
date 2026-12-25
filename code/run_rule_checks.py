@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Known-weight bias by replacement rule and intensity, exact loss at single failures, and the audit
-for several rules (Sections 3.3, 5.1-5.3, and 5.7; Figures 2B, 3A-B, and 6; Tables 3, 4, S36, S42).
+for several rules (Sections 3.3, 5.1-5.3, and 6; Figures 2B, 3A-B, and 6; Tables 3, 5, S15, and S36).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
 results/rule_checks/. Run from the repository root:

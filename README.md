@@ -50,7 +50,7 @@ A run writes to the archived locations in `results/`. Work in a copy of the repo
 
 The raw data are public and are not redistributed.
 
-* **MATR** (Severson et al., 2019, https://data.matr.io/1/): one folder with the four files `2017-05-12_batchdata_updated_struct_errorcorrect.mat`, `2017-06-30_...`, `2018-04-12_...`, and `2019-01-24_...`. The last file is used only in Table S6.
+* **MATR** (Severson et al., 2019, https://data.matr.io/1/): one folder with the four files `2017-05-12_batchdata_updated_struct_errorcorrect.mat`, `2017-06-30_...`, `2018-04-12_...`, and `2019-01-24_...`. The last file is used only in Table S44.
 * **XJTU-SY** (Wang et al., 2020): the dataset root, either with `bearing1.mat` ... `bearing15.mat` or with one CSV file per record in condition and bearing folders.
 
 `results/derived_trajectories.npz` holds, per unit, the end-of-life time, the batch or condition, and the derived signals (log IR ratio, IR, Tmax, horizontal RMS). It contains no raw records. Load it with `numpy.load(path, allow_pickle=True)`.
@@ -66,20 +66,21 @@ Files are in `results/`. "Raw" marks scripts that read the public raw data.
 | Table 1 | `matr_data.py`, `matr_endpoint_reconstruction.py`, `matr_primary_analysis.py`, `matr_policy_checks.py` (raw) | `matr_cohort/`, `matr_primary/policy_design.json`, `matr_policy_checks/replacement_fractions.csv` | folds 20261001 |
 | Table 2 | `matr_estimators.py` | `matr_estimators/known_probability_precise.csv` | 20261219 (20,000 replications) |
 | Table 3 | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_riskset_vs_odds.csv`, `matr_event_contributions.csv`, `matr_influence.csv` | 20261601; contributions [20261224, 3, 0, batch] (200,000 replications) |
-| Table 4 | `run_rule_checks.py`; reference rule at H_0: `matr_estimators.py` | `rule_checks/rules.csv`, `audit_by_rule_and_horizon.csv`, `longest_passing_horizon.csv`; `matr_estimators/known_probability_precise.csv` | [20261801, k], [20261803, k], [20261804, k]; 20261219 |
+| Table 4 | `run_battery_diagnostics.py`; bias: as Table S15 | `battery_diagnostics/summary.csv`, `replicates.csv.gz` | 20260730 + 10000019 r (2,000 replications) |
+| Table 5 | `run_bias_by_horizon.py`; ranges: `run_rule_checks.py --part audit` | `rule_checks/bias_by_horizon.csv` | gradual rule at 40%: 20261219 (the draws of Table 2); other rules: [20261801, k] (the draws of Table S15); ranges: [20261803, k] |
 | Section 5.2, error with and without the two influential June failures | `run_audit_checks.py` | `audit_checks/june_error_split.csv` | 777003 |
-| Section 5.2, share of the bias from masked failures | `run_masked_failures.py` | `masked_failures/` | see Table S44 |
+| Section 5.2, share of the bias from masked failures | `run_masked_failures.py` | `masked_failures/` | see Table S14 |
 | Section 5.6 | `simulation_inference.py`, `run_mechanism_checks.py --part infer` | `simulation_inference/`, `mechanism_checks/sim1_inference_benchmarks.csv` | 20261501-20261504, 20261604 |
 | Figure 1 | `build_figures.py` | schematic; Panel D: `mechanism_checks/matr_event_contributions.csv` | none; the odds are exact |
 | Figure 2A | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_event_contributions.csv` | [20261224, 3, 0, batch] (200,000 replications) |
 | Figure 2B | `run_rule_checks.py --part loss` | `rule_checks/single_failure_loss.csv` | 20261802 |
-| Figure 3A-B | `run_rule_checks.py --part rules`; known weights under the reference rule: `matr_estimators.py` | `rule_checks/rules.csv`; `matr_estimators/known_probability_precise.csv` | [20261801, k]; 20261219 |
+| Figure 3A-B | `run_rule_checks.py --part rules`; known weights under the gradual rule: `matr_estimators.py` | `rule_checks/rules.csv`; `matr_estimators/known_probability_precise.csv` | [20261801, k]; 20261219 |
 | Figure 3C | `run_mechanism_checks.py --part scale` | `mechanism_checks/sim1_bias_vs_N.csv` | 20261602 |
 | Figure 3D | `run_mechanism_checks.py --part mech`; m = 1: `matr_estimators.py` | `mechanism_checks/matr_cell_replication.csv`; `matr_estimators/known_probability_precise.csv` | 20261601; 20261219 |
 | Figure 4A | `run_mechanism_checks.py --part scale`; naive bias in two settings: `simulation_supplement.py` | `mechanism_checks/sim1_bias_vs_N.csv`, `sim1_bias_origin.csv`; `simulation_supplement/sim_bias_approximation.csv` | 20261602; 20261217-20261222 |
 | Figure 4B-C | `simulation_supplement.py` | `simulation_supplement/sim_corner_diagnostics_summary.csv` | 20261219-20261223 |
-| Figure 5 | `run_mechanism_checks.py --part paired` | `mechanism_checks/matr_paired_2000_replicates.csv` | 20261002 (2,000 paired replications) |
-| Figure 6 | `run_rule_checks.py --part audit` | `rule_checks/audit_by_rule_and_horizon.csv` | [20261803, k] |
+| Figure 5 | `run_mechanism_checks.py --part paired`; open diamonds: `matr_estimators.py` | `mechanism_checks/matr_paired_2000_replicates.csv`; `matr_estimators/known_probability_precise.csv` | 20261002 (2,000 paired replications); 20261219 |
+| Figure 6 | `run_bias_by_horizon.py`; bands: `run_rule_checks.py --part audit` | `rule_checks/bias_by_horizon.csv` | as Table 5 |
 
 All figures are drawn by `build_figures.py`, whose docstring lists the file read for each panel.
 
@@ -89,42 +90,42 @@ All figures are drawn by `build_figures.py`, whose docstring lists the file read
 | --- | --- | --- | --- |
 | Section S2.3 | `matr_policy_checks.py` (raw) | `matr_policy_checks/calibration_check.csv` | 20261218 |
 | Section S2.3, synthetic paths | `tests/test_oracle_calibration.py` | none | in the test |
-| Tables S2, S14, S15 | `simulation_supplement.py` | `simulation_supplement/` | 20261217-20261222 |
-| Table S3 | `matr_ridge_caps.py` (raw); `matr_estimators.py` | `matr_ridge_caps/bias_approximation.csv`, `matr_estimators/known_probability_precise.csv` | 20261002, 20261219 |
-| Table S4 | `matr_bootstrap_*.py` (raw) | `matr_bootstrap/redesign_summary.csv`, `cell_composition.csv` | 20261201, 20261211, 20261221 |
-| Table S5 | Panel A: `matr_horizon_covariates.py`, `matr_insample_specification.py`; Panel B: `matr_ridge_grid.py`, `matr_covariate_omission.py` (raw) | `*/covariate_omission_*`; `matr_ridge_grid/` | 20261002; 20260724 |
-| Table S6 | `matr_tmax_units.py`, `matr_tmax_policy.py` (raw) | `matr_tmax_policy/` | 20260725 |
-| Table S7 | `matr_estimators.py`, `matr_insample_fits.py`, `matr_ridge_caps.py` (raw) | `matr_estimators/`, `matr_insample_fits/`, `matr_ridge_caps/` | 20261002 |
-| Table S8 | `matr_ridge_grid.py` (raw) | `matr_ridge_grid/` | 20261002 |
-| Table S9 | `matr_nested_ridge.py` (raw) | `matr_nested_ridge/` | 20260725 |
-| Table S10, Section S5.6 | `matr_fold_rescaling.py` (raw) | `matr_fold_rescaling/scores_and_positivity.csv`, `log_weight_caps/` | 20261002 |
-| Table S11 | `matr_baseline_policy_checks.py` | `matr_baseline_policy_checks/matr_tv_baseline_and_inference.csv` | 20261002 |
-| Table S12 | `simulation_benchmark.py --design comparison` | `simulation/comparison_summary.csv`, `simulation/`, `simulation_ridge16/` | 20260811-20260813 |
-| Tables S13, S16 | `simulation_benchmark.py --design sweep` | `simulation_expanded/` | 20260811-20260813 |
-| Table S17 | `simulation_supplement.py` | `simulation_supplement/sim_corner_diagnostics_summary.csv` | 20261219-20261223 |
-| Table S18 | `simulation_inference.py` | `simulation_inference/sim1_time_varying_baseline.csv` | 20261401-20261403 |
-| Table S19 | `simulation_inference.py` | `simulation_inference/sim1_bootstrap_ci_coverage.csv`, `sim1_decision_regret.csv` | 20261501-20261504 |
-| Table S20 | `first_passage_simulation.py` | `first_passage/` | 20261218-20261223 |
-| Tables S21, S22 | `matr_replacement_intensity.py`, `matr_replacement_intensity_insample.py` | `matr_replacement_intensity/intensity_summary.csv` | 20261002 |
-| Section S8.1, threshold | `matr_policy_threshold.py` (raw) | `matr_policy_threshold/` | 20260827 |
-| Table S23 | `matr_estimators.py`, `matr_insample_fits.py`; `matr_horizon_eol_sensitivity.py` (raw) | `matr_insample_fits/matr_horizon_multipenalty_summary.csv`, `matr_horizon_exact_gaps.csv`, `matr_horizon_eol/horizon_*` | 20261002 |
-| Table S24 | `matr_baseline_policy_checks.py` | `matr_baseline_policy_checks/matr_policy_rules_expanded.csv` | 20260730 |
-| Table S25 | `matr_endpoint_rules.py`; Panel C: `matr_capacity_screening.py` (raw) | `matr_endpoint_rules/`, `matr_capacity_screening/` | none |
-| Table S26 | `matr_horizon_eol_sensitivity.py` (raw), `run_mechanism_checks.py --part eol` | `matr_horizon_eol/eol_*`, `mechanism_checks/matr_eol_with_known_weights.csv` | 20260801 |
-| Table S27 | `xjtu_support_diagnostics.py`, `xjtu_known_weights.py` (raw) | `xjtu_support/R5000/` (Panels A-C), `xjtu_support/R1000/` (Panel D), `xjtu_known_weights/` | 20260715 + r |
-| Table S28 | `xjtu_penalized_fits.py` (raw) | `xjtu_penalized_fits/` | 20260715 + r |
-| Table S29 | `xjtu_bias_approximation.py` (raw) | `xjtu_bias_approximation/` | 20260715 + r |
-| Table S30 | `xjtu_scaled_policy.py` | `xjtu_scaled_policy/` | 20260715 + r |
-| Tables S31-S35 | `run_mechanism_checks.py` | `mechanism_checks/` | 20261601 (`mech`), [20261224, 3, 0, batch] (Table S31, Panel B), 20261602 (`scale`), 20261603 (`wiener`), 20261501-20261504 and 20261604 (`infer`), 20261002 (`paired`), 20261606 (`boot`) |
-| Section S10.5, replication noise | `run_audit_checks.py` | `audit_checks/june_replication_noise.csv` | 777001, 777002 |
+| Section S7.3, threshold | `matr_policy_threshold.py` (raw) | `matr_policy_threshold/` | 20260827 |
+| Section S10.1, replication noise | `run_audit_checks.py` | `audit_checks/june_replication_noise.csv` | 777001, 777002 |
+| Tables S2 and S3 | none | lists of scenarios and analyses | none |
+| Tables S4, S41, and S42 | `simulation_supplement.py` | `simulation_supplement/` | 20261217-20261222 |
+| Table S5 | `matr_endpoint_rules.py`; Panel C: `matr_capacity_screening.py` (raw) | `matr_endpoint_rules/`, `matr_capacity_screening/` | none |
+| Table S6 | `simulation_benchmark.py --design comparison` | `simulation/comparison_summary.csv`, `simulation/`, `simulation_ridge16/` | 20260811-20260813 |
+| Tables S7 and S27 | `simulation_benchmark.py --design sweep` | `simulation_expanded/` | 20260811-20260813 |
+| Table S8 | `first_passage_simulation.py` | `first_passage/` | 20261218-20261223 |
+| Table S9 | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/`, `matr_insample_fits/matr_insample_replicates.csv` | 20261002 (200 paired replications), 20261219 (20,000 known-weight replications) |
+| Table S10 | `matr_horizon_covariates.py`, `matr_insample_specification.py` | `matr_horizon_covariates/june_horizon_*`, `matr_insample_specification/june_horizon_*` | 20261002, 20261219 |
+| Table S11 | `matr_ridge_caps.py` (raw); `matr_estimators.py` | `matr_ridge_caps/bias_approximation.csv`, `matr_estimators/known_probability_precise.csv` | 20261002, 20261219 |
+| Table S12 | `matr_primary_analysis.py` (raw) | `matr_primary/restricted_time_estimands.csv` | exact values |
+| Tables S13, S20, S21, S29, and S35 | `run_mechanism_checks.py` | `mechanism_checks/` | 20261601 (`mech`), [20261224, 3, 0, batch] (Table S13, Panel B), 20261602 (`scale`), 20261603 (`wiener`), 20261501-20261504 and 20261604 (`infer`), 20261002 (`paired`), 20261606 (`boot`) |
+| Table S14 | `run_masked_failures.py` | `masked_failures/` | [20261224, 3, rule, batch]; 20261602; 20261603 and [20261224, 6, scenario, sample, horizon] |
+| Table S15 | `run_rule_checks.py --part rules`; first row: `matr_estimators.py` | `rule_checks/rules.csv`; `matr_estimators/known_probability_precise.csv` | [20261801, k]; 20261219 |
+| Table S16 | `matr_baseline_policy_checks.py` | `matr_baseline_policy_checks/matr_policy_rules_expanded.csv` | 20260730 |
+| Tables S17 and S18 | `matr_replacement_intensity.py`, `matr_replacement_intensity_insample.py` | `matr_replacement_intensity/intensity_summary.csv` | 20261002 |
+| Table S19 | `matr_estimators.py`, `matr_insample_fits.py`; `matr_horizon_eol_sensitivity.py` (raw) | `matr_insample_fits/matr_horizon_multipenalty_summary.csv`, `matr_horizon_exact_gaps.csv`, `matr_horizon_eol/horizon_*` | 20261002 |
+| Table S22 | `matr_horizon_eol_sensitivity.py` (raw), `run_mechanism_checks.py --part eol` | `matr_horizon_eol/eol_*`, `mechanism_checks/matr_eol_with_known_weights.csv` | 20260801 |
+| Table S23 | `xjtu_support_diagnostics.py`, `xjtu_known_weights.py` (raw) | `xjtu_support/R5000/` (Panels A-C), `xjtu_support/R1000/` (Panel D), `xjtu_known_weights/` | 20260715 + r |
+| Table S24 | `xjtu_penalized_fits.py` (raw) | `xjtu_penalized_fits/` | 20260715 + r |
+| Table S25 | `xjtu_bias_approximation.py` (raw) | `xjtu_bias_approximation/` | 20260715 + r |
+| Table S26 | `xjtu_scaled_policy.py` | `xjtu_scaled_policy/` | 20260715 + r |
+| Table S28 | `simulation_supplement.py` | `simulation_supplement/sim_corner_diagnostics_summary.csv` | 20261219-20261223 |
+| Table S30 | Panel A: `matr_horizon_covariates.py`, `matr_insample_specification.py`; Panel B: `matr_ridge_grid.py`, `matr_covariate_omission.py` (raw) | `*/covariate_omission_*`; `matr_ridge_grid/` | 20261002; 20260724 |
+| Table S31 | `matr_baseline_policy_checks.py` | `matr_baseline_policy_checks/matr_tv_baseline_and_inference.csv` | 20261002 |
+| Table S32 | `matr_estimators.py`, `matr_insample_specification.py` | `matr_estimators/estimator_summary.csv` (arms `noise_*`, `lag10_*`, `inspect25_*`), `matr_insample_specification/measurement_error_*` | 20261002 |
+| Table S33 | `simulation_inference.py` | `simulation_inference/sim1_time_varying_baseline.csv` | 20261401-20261403 |
+| Table S34 | `simulation_inference.py` | `simulation_inference/sim1_bootstrap_ci_coverage.csv`, `sim1_decision_regret.csv` | 20261501-20261504 |
 | Table S36 | `run_rule_checks.py --part audit` (Panel A), `--part candidates` (Panel B) | `rule_checks/audit_by_rule_and_horizon.csv`, `candidates_by_horizon.csv` | [20261803, k]; 20261002 |
-| Tables S37, S38 | none | lists of scenarios and analyses | none |
-| Table S39 | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/`, `matr_insample_fits/matr_insample_replicates.csv` | 20261002 (200 paired replications), 20261219 (20,000 known-weight replications) |
-| Table S40 | `matr_horizon_covariates.py`, `matr_insample_specification.py` | `matr_horizon_covariates/june_horizon_*`, `matr_insample_specification/june_horizon_*` | 20261002, 20261219 |
-| Table S41 | `matr_estimators.py`, `matr_insample_specification.py` | `matr_estimators/estimator_summary.csv` (arms `noise_*`, `lag10_*`, `inspect25_*`), `matr_insample_specification/measurement_error_*` | 20261002 |
-| Table S42 | `run_rule_checks.py --part rules`; first row: `matr_estimators.py` | `rule_checks/rules.csv`; `matr_estimators/known_probability_precise.csv` | [20261801, k]; 20261219 |
-| Table S43 | `matr_primary_analysis.py` (raw) | `matr_primary/restricted_time_estimands.csv` | exact values |
-| Table S44 | `run_masked_failures.py` | `masked_failures/` | [20261224, 3, rule, batch]; 20261602; 20261603 and [20261224, 6, scenario, sample, horizon] |
+| Table S37 | `matr_estimators.py`, `matr_insample_fits.py`, `matr_ridge_caps.py` (raw) | `matr_estimators/`, `matr_insample_fits/`, `matr_ridge_caps/` | 20261002 |
+| Table S38 | `matr_ridge_grid.py` (raw) | `matr_ridge_grid/` | 20261002 |
+| Table S39 | `matr_nested_ridge.py` (raw) | `matr_nested_ridge/` | 20260725 |
+| Table S40, Section S13.4 | `matr_fold_rescaling.py` (raw) | `matr_fold_rescaling/scores_and_positivity.csv`, `log_weight_caps/` | 20261002 |
+| Table S43 | `matr_bootstrap_*.py` (raw) | `matr_bootstrap/redesign_summary.csv`, `cell_composition.csv` | 20261201, 20261211, 20261221 |
+| Table S44 | `matr_tmax_units.py`, `matr_tmax_policy.py` (raw) | `matr_tmax_policy/` | 20260725 |
 | Figure S1 | `simulation_benchmark.py --design comparison` | `simulation/` | 20260811-20260813 |
 | Figure S2 | `matr_primary_analysis.py` (raw), `matr_estimators.py` | `matr_primary/restricted_time_estimands.csv`, `matr_estimators/paired_differences.csv` | exact values; 20261002 |
 | Figure S3 | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/estimator_summary.csv` | 20261002 |
@@ -151,11 +152,13 @@ All figures are drawn by `build_figures.py`, whose docstring lists the file read
 
 ## Notes on the archived files
 
+* `rule_checks/longest_passing_horizon.csv` and the batch biases in `audit_by_rule_and_horizon.csv` rest on separate draws and are no longer read by a table or figure of the main manuscript; `bias_by_horizon.csv` gives all horizons on the draws of Tables 2 and S15.
+* `build_figures.py` reads `Figure_S1.csv` ... `Figure_S4.csv` where they exist and otherwise the earlier names listed next.
 * The names in `figure_source_data/` are fixed labels and do not follow the figure numbers of the paper: `Figure_3AB.csv` holds Figure S4, `Figure_3CD.csv` holds Figure S3, `Figure_4A.csv` holds Figure S1, `Figure_4BC.csv` holds Figure 4B-C, and `Figure_5B.csv` holds Figure S2. `Figure_1.csv`, `Figure_2.csv` (200 paired replications), and `Figure_5A.csv` (June 2017) are summaries that no figure reads.
-* In `audit_checks/`, the June files are used in Sections 5.2 and S10.5. `audit_resampling*.csv` and `candidates_by_horizon*.csv` belong to an earlier version of the audit, at other horizons, and no table reads them; the current ones are in `rule_checks/`.
+* In `audit_checks/`, the June files are used in Sections 5.2 and S10.1. `audit_resampling*.csv` and `candidates_by_horizon*.csv` belong to an earlier version of the audit, at other horizons, and no table reads them; the current ones are in `rule_checks/`.
 * The first 200 of the 2,000 paired replications in `mechanism_checks/matr_paired_2000_replicates.csv` are the 200 paired replications of the sensitivity analyses.
 * In `simulation/`, the arm `ipcw_tv_crossfit_ridge` was run with ridge 0; `simulation_ridge16/` repeats the design with ridge 16.
-* The N = 500 row of Table S13 uses the runs of Table S12.
+* The N = 500 row of Table S7 uses the runs of Table S6.
 * `matr_ridge_grid/ridge_16/` has no `primary/` folder because that run is the one in `matr_primary/`.
 * `matr_bootstrap/replicate_estimates.csv.gz` keeps the three estimates of all 384,000 replications. The weight diagnostics of the single replications are summarized in `support_summary.csv`; `matr_bootstrap_run.py` writes them again.
 * `matr_fold_rescaling/log_weight_caps/` compiles runs of `matr_fold_rescaling.py --weight-cap` at exp(10), exp(20), and exp(30).

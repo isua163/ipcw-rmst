@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simulation Study 2: Wiener first-passage degradation model (Section S7, Table S20).
+"""Simulation Study 2: Wiener first-passage degradation model (Section S4.4, Table S8).
 
 Failure is the first passage of a noisy degradation path X_t = X_{t-1} + b_i + sigma_w * eps_t
 across D = 1. The policy acts on X_t; in the measurement-error scenario the censoring model sees

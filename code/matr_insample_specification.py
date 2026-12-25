@@ -2,7 +2,7 @@
 """In-sample fits (rho = 0) under covariate measurement error, covariate omission, and matched horizons.
 
 * proxy     Table 6: noise, 10-cycle lag, 25-cycle measurement (200 paired replications)
-* omission  Table S5 Panel A, Figure 3A: IR, Tmax, IR + Tmax (200 paired replications)
+* omission  Table S30 Panel A, Figure 3A: IR, Tmax, IR + Tmax (200 paired replications)
 * horizon   Table 5: June 2017 at matched relative horizons H/t_0.9 (500 paired replications)
 
 All parts use seed 20261002 and are paired with matr_estimators.py and matr_horizon_covariates.py.
@@ -201,7 +201,7 @@ def run_proxy_and_omission(D, tmax, out_dir: Path, R: int, seed: int, workers: i
             nested = list(ex.map(_worker_omission, omission_tasks, chunksize=10))
             df_o = pd.DataFrame([r for sub in nested for r in sub])
             df_o.to_csv(out_dir / "covariate_omission_insample_rho0_replicates.csv", index=False)
-            print(f"\n=== Table S5: Covariate omission (In-sample rho=0, {time.time() - t0:.1f}s) ===")
+            print(f"\n=== Table S30: Covariate omission (In-sample rho=0, {time.time() - t0:.1f}s) ===")
             print("All converged:", bool(df_o["success"].all()))
             sum_o = []
             for sig in mrr.SIGNALS:

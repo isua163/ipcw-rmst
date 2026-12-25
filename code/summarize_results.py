@@ -5,7 +5,7 @@ Reads only results/ and needs no raw data. Run it after any analysis script to r
 
   results/matr_estimators/       estimator_summary.csv, paired_differences.csv
   results/matr_primary/          restricted_time_estimands.csv
-  results/matr_fold_rescaling/   scores_and_positivity.csv (Table S10)
+  results/matr_fold_rescaling/   scores_and_positivity.csv (Table S40)
   results/matr_bootstrap/        cell_composition.csv
   results/first_passage/         summary.csv
   results/xjtu_scaled_policy/    summary.csv
@@ -83,7 +83,7 @@ def restricted_time_estimands(res: Path) -> pd.DataFrame:
 
 
 def fold_rescaling(res: Path) -> pd.DataFrame:
-    """Held-out scores pooled over folds and replications, and weight diagnostics (Table S10)."""
+    """Held-out scores pooled over folds and replications, and weight diagnostics (Table S40)."""
     d = res / "matr_fold_rescaling"
     h, w, e = (read(d / f) for f in ("heldout_calibration.csv", "weight_diagnostics.csv", "event_time_diagnostics.csv.gz"))
     w = w[(w.arm == ARM_FOLD) & (w.checkpoint_fraction_H == 1.0)]

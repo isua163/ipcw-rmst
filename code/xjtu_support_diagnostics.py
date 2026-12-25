@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""XJTU-SY leave-one-unit-out fits on raw RMS: errors and weight diagnostics (Table S27).
+"""XJTU-SY leave-one-unit-out fits on raw RMS: errors and weight diagnostics (Table S23).
 
 For every replication (seed 20260715 + r) the script fits the unpenalized censoring model in
 sample and leave-one-unit-out, and writes the RMST errors with and without weight caps

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Four-batch analysis with a maximum-temperature policy (Section S5.2, Table S6).
+"""Four-batch analysis with a maximum-temperature policy (Section S13.8, Table S44).
 
 * Cells: the 124 cells of the main analysis and 45 cells of the fourth batch (MATR-CLO).
 * Signal of the policy and the censoring model: Tmax minus its median over the first 50 cycles,

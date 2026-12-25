@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize the MATR bootstrap (Section S4.3, Table S4).
+"""Summarize the MATR bootstrap (Section S13.7, Table S43).
 
 Relative errors use the complete-data RMST of each outer resample. Percentile ranges describe
 the variation over resamples of cells and are not confidence intervals.

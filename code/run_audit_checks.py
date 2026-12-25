@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""June error split, replication noise, and cell resampling for the audit (Sections 5.2, 5.7, S10.1, S10.5,
+"""June error split, replication noise, and cell resampling for the audit (Sections 5.2, 6.2, S6.1, and S10.1,
 and S10.6; Tables 5 and S36).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Second-order approximation to known-weight IPCW-KM bias for XJTU-SY (Section S9.4, Table S29).
+"""Second-order approximation to known-weight IPCW-KM bias for XJTU-SY (Section S8.4, Table S25).
 
-Evaluates the approximation of Section S3 on the 5,000 replications of Table S27
+Evaluates the approximation of Section S3 on the 5,000 replications of Table S23
 (seed 20260715 + r) and compares it with the observed known-weight error.
 
 The XJTU-SY policy acts on the noisy signal h * exp(sigma * xi), and the noise and the calibrated
@@ -214,7 +214,7 @@ def main() -> int:
     summary.to_csv(out / "summary.csv", index=False)
     by_bin.to_csv(out / "by_largest_weight.csv", index=False)
     report = {
-        "analysis": "XJTU second-order approximation to known-weight IPCW-KM bias (Table S29)",
+        "analysis": "XJTU second-order approximation to known-weight IPCW-KM bias (Table S25)",
         "R": a.R, "seed_first_draw": a.seed, "beta": a.beta, "sigma": a.sigma, "c": a.c,
         "tau": tau, "H": H, "truth_net_rmst": truth, "n_units": len(trajs),
         "draws_checked_against_overlay": n_check,
@@ -227,7 +227,7 @@ def main() -> int:
     f = lambda x: f"{x:.4g}"
     print()
     print("All draws (a few draws with very large 1/G can dominate the means; see the bins):")
-    print(f"  observed known-probability PL error : {f(obs_m)}%  (MCSE {f(obs_se)})   [Table S27: 2.938% when R = 5000]")
+    print(f"  observed known-probability PL error : {f(obs_m)}%  (MCSE {f(obs_se)})   [Table S23: 2.938% when R = 5000]")
     print(f"  second-order approximation          : mean {f(pred_m)}% (MCSE {f(pred_se)}), "
           f"median {f(summary.median_pred_second_order_pct[0])}%; {n_fin}/{a.R} draws finite")
     print(f"  ratio term only                     : mean {f(ratio_m)}% (MCSE {f(ratio_se)})")

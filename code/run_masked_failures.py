@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Share of known-weight bias from masked failures (Section S11.8, Table S44).
+"""Share of known-weight bias from masked failures (Section S6.2, Table S14).
 
 A failure is masked when the censoring odds of the failing unit exceed one tenth of the number at
-risk. The bias is split over failure times with the telescoping identity of Section S10.1, and the
+risk. The bias is split over failure times with the telescoping identity of Section S6.1, and the
 part that arises at failure times with at least one masked failure is reported.
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes

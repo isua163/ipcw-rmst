@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""All MATR estimators on the 200 paired replications (Tables 4 and 6, Figure 2, Tables S7 and S23).
+"""All MATR estimators on the 200 paired replications (Tables 4 and 6, Figure 2, Tables S19 and S37).
 
 Reads results/derived_trajectories.npz and rebuilds the design of
 results/matr_primary/policy_design.json: global unit-weighted IQR scaling, 70th-percentile

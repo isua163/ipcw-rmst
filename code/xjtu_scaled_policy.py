@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""XJTU-SY replacement policies on raw and unit-free RMS signals (Section S9.5, Table S30).
+"""XJTU-SY replacement policies on raw and unit-free RMS signals (Section S8.5, Table S26).
 
 The reference policy applies beta = 1 to raw horizontal RMS (in g), so its selection strength
 depends on the unit. This script repeats the analysis with the policy and the censoring model on
 
-* ``raw``     raw RMS, beta = 1 (the first replications of Table S27);
+* ``raw``     raw RMS, beta = 1 (the first replications of Table S23);
 * ``iqr``     RMS divided by its unit-weighted interquartile range;
 * ``logiqr``  log RMS divided by its unit-weighted interquartile range;
 
-with beta = 0.5, 1, 2 for the scaled signals. Everything else follows Table S27: observed signal
+with beta = 0.5, 1, 2 for the scaled signals. Everything else follows Table S23: observed signal
 h * exp(0.5 xi), threshold at the unit-weighted 70th percentile, one baseline calibrated per
 replication to 40% expected replacement, H = 161, seeds 20260715 + r with the noise drawn first.
 

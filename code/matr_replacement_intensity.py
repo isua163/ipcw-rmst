@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replacement-intensity and baseline-hazard sweeps, cross-fitted arms (Tables S21-S22, Figure 5A).
+"""Replacement-intensity and baseline-hazard sweeps, cross-fitted arms (Tables S17 and S18, Figure 5A).
 
 The cloglog policy is recalibrated to 10, 20, 30, 40, 50, and 60% expected replacement, and the
 40% baseline is multiplied by 0.5 and 2. All design points reuse the uniforms of the 200

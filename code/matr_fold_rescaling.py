@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Within-fold rescaling of the censoring-model covariate for MATR (Section S5.6, Table S10).
+"""Within-fold rescaling of the censoring-model covariate for MATR (Section S13.4, Table S40).
 
 The imposed policy is unchanged. In every fold the signal scale and centering threshold of the
 censoring model are estimated from the observed histories of the training cells and applied to

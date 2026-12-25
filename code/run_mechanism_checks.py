@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Origin of known-weight bias, scaling with sample size, and benchmarks (Section S10, Tables S31-S35;
-Table 5 Panel C; naive and known-weight columns of Table S26).
+"""Origin of known-weight bias, scaling with sample size, and benchmarks (Section S6, Tables S13, S20, S21, S29, and S35;
+Table 5 Panel C; naive and known-weight columns of Table S22).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
 results/mechanism_checks/.
@@ -156,7 +156,7 @@ def part_mech(D, out, R=20000, **_):
                 share_of_naive=e[:, 1].mean() / e[:, 0].mean()))
             if lab == "H0":
                 # attribution: 200,000 replications of its own, because rare draws dominate the contributions;
-                # the draws are those of the reference rule in run_masked_failures.py, so Tables S31 and S44 agree
+                # the draws are those of the reference rule in run_masked_failures.py, so Tables S13 and S14 agree
                 ea, hz = known_weight_mc(T, ev, A, H, 10 * R, np.random.default_rng([20261224, 3, 0, BATCHES.index(b)]), hazards=True)
                 bias = hz.mean(0) - d / k
                 cb = 100 * rmst_contributions(hz, d / k, ev, H) / np.minimum(T, H).mean()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Candidate estimators and cell resampling at the audited horizons (Section 5.7, Table 5; Section S10.6, Table S36).
+"""Candidate estimators and cell resampling at the audited horizons (Section 6.2; Section S12.1, Table S36).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
 results/audit_checks/. Run from the repository root:

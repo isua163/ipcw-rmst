@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""XJTU-SY known-weight IPCW-KM and IPCW-HT on the replications of Table S27.
+"""XJTU-SY known-weight IPCW-KM and IPCW-HT on the replications of Table S23.
 
 Repeats the policy draws of xjtu_support_diagnostics.py (seed 20260715 + r, beta = 1,
 sigma = 0.5, 40% expected replacement, unit-weighted 70th-percentile threshold, H = median
@@ -146,7 +146,7 @@ def main() -> int:
     frac.to_csv(out / "replacement_and_weights.csv", index=False)
     summ.to_csv(out / "summary.csv", index=False)
     report = {
-        "analysis": "XJTU known-weight IPCW-KM and IPCW-HT on the replications of Table S27",
+        "analysis": "XJTU known-weight IPCW-KM and IPCW-HT on the replications of Table S23",
         "R": a.R, "seed_first_draw": a.seed, "beta": a.beta, "sigma": a.sigma, "c": a.c,
         "tau": tau, "H": H, "truth_net_rmst": truth, "n_units": len(trajs),
         "draws_checked_against_overlay": n_check,
@@ -160,7 +160,7 @@ def main() -> int:
     print(summ.round(3).to_string(index=False))
     print(f"expected fraction replaced before min(T,H): {report['mean_expected_replaced_before_min_T_H']:.3f}; "
           f"over whole trajectory: {report['mean_expected_replaced_whole_trajectory']:.3f}")
-    print("pairing check: the naive relative bias is 4.314 when R = 5000 (Table S27)")
+    print("pairing check: the naive relative bias is 4.314 when R = 5000 (Table S23)")
     print("XJTU KNOWN-PROBABILITY RUN COMPLETED")
     return 0
 

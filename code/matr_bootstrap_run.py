@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MATR unit-level bootstrap with nested Monte Carlo censoring replications (Section S4.3, Table S4).
+"""MATR unit-level bootstrap with nested Monte Carlo censoring replications (Section S13.7, Table S43).
 
 Every outer resample of cells recalibrates the signal scale, the threshold, and the batch
 baselines; the horizons stay fixed. Failed fits are kept as rows. The run can be split into

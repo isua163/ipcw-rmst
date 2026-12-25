@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Time-horizon and end-of-life threshold sensitivity for MATR (Tables S23 and S26).
+"""Time-horizon and end-of-life threshold sensitivity for MATR (Tables S19 and S22).
 
 The first capacity crossing is searched from the first record with capacity >= 0.55 Ah, which
 excludes the zero-valued first record of the May 2017 cells. A batch that cannot reach the

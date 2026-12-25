@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simulation Study 1 (Table 2, Figure 4A, Tables S12, S13, and S16).
+"""Simulation Study 1 (Table 2, Figure 4A, Tables S6, S7, and S27).
 
 The replacement mechanism is discrete in time and known, with the complementary log-log form
 of the fitted time-varying model. The script compares naive Kaplan-Meier, IPCW with a baseline
@@ -93,8 +93,8 @@ SCENARIOS = {
 # Scenario lists of the two reported designs.
 DESIGNS = {
     "comparison": ("reference", "small_n", "large_n", "measurement_noise", "additive_noise", "light_censoring",
-                   "heavy_censoring", "strong_selection", "coarse_updates", "quadratic_misspec"),   # Table S12, Figure 4A
-    "sweep": tuple(SCENARIOS),                                                                       # Tables S13 and S16
+                   "heavy_censoring", "strong_selection", "coarse_updates", "quadratic_misspec"),   # Table S6, Figure 4A
+    "sweep": tuple(SCENARIOS),                                                                       # Tables S7 and S27
 }
 
 
@@ -102,7 +102,7 @@ def stream_position(design, name):
     """Positions that enter the calibration seed (sorted list) and the replication and fold seeds (list order).
 
     The N = 500 row of the sweep uses the random stream of the comparison design, so that
-    Tables S12 and S13 report the same runs.
+    Tables S6 and S7 report the same runs.
     """
     names = DESIGNS["comparison" if name == "large_n" else design]
     return sorted(names).index(name), names.index(name) + 1
@@ -366,7 +366,7 @@ def main():
         help="random seeds; accepts either comma-separated or space-separated values",
     )
     p.add_argument("--design", choices=sorted(DESIGNS), default="sweep",
-                   help="scenario list: comparison (Table S12, Figure 4A) or sweep (Tables S13 and S16)")
+                   help="scenario list: comparison (Table S6, Figure 4A) or sweep (Tables S7 and S27)")
     p.add_argument("--scenarios", nargs="*", choices=sorted(SCENARIOS), default=None, help="default: all of the design")
     p.add_argument("--out-dir", type=Path, default=HERE.parent / "results" / "simulation")
     p.add_argument("--quick-check", action="store_true")

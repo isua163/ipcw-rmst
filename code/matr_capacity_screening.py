@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capacity screening of the 124 MATR cells (Section S8.4, Table S25 Panel C).
+"""Capacity screening of the 124 MATR cells (Section S4.2, Table S5 Panel C).
 
 Writes one row per cell and batch quantiles of the first, last, and smallest finite
 discharge capacity. Needs the raw MATR files.

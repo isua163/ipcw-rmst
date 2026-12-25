@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MATR ridge grid rho = 4, 16, 64 (Section S5.4, Table S8; Table S5 Panel B).
+"""MATR ridge grid rho = 4, 16, 64 (Section S13.2, Table S38; Table S30 Panel B).
 
 For every ridge value the script runs, with common seeds and folds,
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """In-sample arm (rho = 0) of the replacement-intensity and baseline-hazard sweeps
-(Tables S21-S22, Figure 5A), on the 200 paired replications (seed 20261002).
+(Tables S17 and S18, Figure 5A), on the 200 paired replications (seed 20261002).
 
 Reads results/matr_replacement_intensity/intensity_crossfitted.csv and writes
 intensity_summary.csv, which holds all arms.
@@ -173,14 +173,14 @@ def main() -> int:
     print(f"Reproduction check max |diff|: naive={max_diff_naive:.3e}, known_pl={max_diff_known:.3e}")
     new_sum = pd.DataFrame(summary_rows)
 
-    print("\n=== Table S21 (10%-60%): In-sample rho=0 ===")
+    print("\n=== Table S17 (10%-60%): In-sample rho=0 ===")
     for b in BATCHES:
         print(f"[{b}]")
         sub = new_sum[(new_sum.batch == b) & (new_sum.design.str.startswith("target_"))].sort_values("design")
         for _, r in sub.iterrows():
             print(f"  {r.design}: {r.signed:+.2f} ({r.signed_mcse:.2f})  | MAPE {r.mae:.2f} ({r.mae_mcse:.2f})")
 
-    print("\n=== Table S22 (0.5x, 1.0x, 2.0x): In-sample rho=0 ===")
+    print("\n=== Table S18 (0.5x, 1.0x, 2.0x): In-sample rho=0 ===")
     for b in BATCHES:
         print(f"[{b}]")
         for des in ("baseline_x0.5", "target_0.40", "baseline_x2"):

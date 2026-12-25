@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Simulation Study 1: time-varying baselines, bootstrap coverage, and age-replacement regret
-(Section S6.5, Tables S18-S19).
+(Section S11.1, Tables S33 and S34).
 
 Uses the data-generating model of simulation_supplement.py.
 

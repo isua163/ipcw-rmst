@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""XJTU-SY penalized leave-one-unit-out fits on scaled RMS (Section S9.3, Table S28).
+"""XJTU-SY penalized leave-one-unit-out fits on scaled RMS (Section S8.3, Table S24).
 
 Arms, on the replications of xjtu_support_diagnostics.py (seed 20260715 + r):
 
 * ``naive``               Kaplan-Meier;
-* ``loou_raw``            the unpenalized fit on raw RMS of Table S27;
+* ``loou_raw``            the unpenalized fit on raw RMS of Table S23;
 * ``loou_scaled_rho{r}``  fit on RMS divided by the unit-weighted IQR of the training
                           bearings, with ridge r on the slope (default 0, 1, 4, 16).
 
@@ -151,7 +151,7 @@ def main() -> int:
     (out / "report.json").write_text(json.dumps({
         "R": R, "seed": a.seed, "sigma": a.sigma, "c": a.c, "H": H, "tau": tau, "truth": truth,
         "ridges": a.ridges, "caps": a.caps,
-        "note": "loou_raw without truncation equals the first R replications of Table S27",
+        "note": "loou_raw without truncation equals the first R replications of Table S23",
     }, indent=2), encoding="utf-8")
     pd.set_option("display.width", 200)
     print(summ.to_string(index=False))

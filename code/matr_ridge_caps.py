@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MATR fixed ridge grid, weight truncation, and second-order bias approximation (Tables S3 and S7).
+"""MATR fixed ridge grid, weight truncation, and second-order bias approximation (Tables S11 and S37).
 
 1. Cross-fitted IPCW-KM with ridge 0, 1, 2, 4, and 16.
 2. Weight truncation at 10 and 20, and at exp(10), of the known and cross-fitted weights.

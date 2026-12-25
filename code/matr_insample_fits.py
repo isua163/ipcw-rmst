@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""In-sample censoring models on the 200 paired MATR replications (Table 4, Figure 3C-D, Tables S7 and S23).
+"""In-sample censoring models on the 200 paired MATR replications (Table 4, Figure 3C-D, Tables S19 and S37).
 
 1. In-sample IPCW-KM with ridge 0, 1, 2, 4, 16, 64, the Jeffreys-prior penalty, and ridge 0
    with weights truncated at 10 and 20, on the replications of matr_estimators.py

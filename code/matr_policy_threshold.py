@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Policy threshold, target replacement, and baseline hazard for MATR (Section S8.1).
+"""Policy threshold, target replacement, and baseline hazard for MATR (Section S7.3).
 
 Varies, for the continuous cloglog policy, (i) the threshold quantile, (ii) the expected
 replacement target that fixes the baseline hazard, and (iii) the baseline hazard itself through

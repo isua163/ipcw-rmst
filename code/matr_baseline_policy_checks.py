@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Time-varying baselines, sampling scale, failure-probability error, and policy rules for MATR
-(Section S5.7, Table S11; Section S8.2, Table S24).
+(Section S10.4, Table S31; Section S7.2, Table S16).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data).
 
-A. Policy rules (Table S24): continuous cloglog policies at 10% and 40% replacement, a
+A. Policy rules (Table S16): continuous cloglog policies at 10% and 40% replacement, a
    steep-slope rule (beta = 4), and inspections every 25 or 50 cycles (seed 20260730);
    known-weight, in-sample (rho = 0), and cross-fitted (rho = 0, 4, 16) IPCW-KM.
-B. Time-varying baselines (Table S11): constant baseline, four-bin piecewise-constant baseline,
+B. Time-varying baselines (Table S31): constant baseline, four-bin piecewise-constant baseline,
    and quadratic-time baseline, in sample and cross-fitted, on the 200 paired replications
    (seed 20261002).
 C. Bias relative to the complete-data unit-sampling standard error, and the error in the
@@ -341,7 +341,7 @@ def load_matr_design(npz_path: Path, root: Path):
 
 
 # ---------------------------------------------------------------------------
-# Part A: Policy-rule sensitivity (Table S24)
+# Part A: Policy-rule sensitivity (Table S16)
 # ---------------------------------------------------------------------------
 
 def _part_a_worker(args):
@@ -456,7 +456,7 @@ def run_part_a(D, root: Path, R: int, workers: int | None):
         "periodic_25": (4.0, 25),
         "periodic_50": (4.0, 50),
     }
-    # The exact 5 rows of Table S24
+    # The exact 5 rows of Table S16
     rule_specs = [
         ("continuous_cloglog", 1.0, 1, 0.10),
         ("continuous_cloglog", 1.0, 1, 0.40),
@@ -687,7 +687,7 @@ def main() -> int:
     print(f"Loaded MATR design (124 cells, ids_sorted={D['is_sorted']}), R={R}", flush=True)
 
     t0 = time.time()
-    print("\n=== Part A: Policy-rule sensitivity (Table S24) ===", flush=True)
+    print("\n=== Part A: Policy-rule sensitivity (Table S16) ===", flush=True)
     part_a = run_part_a(D, root, R=R, workers=args.workers)
     part_a.to_csv(out_dir / "matr_policy_rules_expanded.csv", index=False)
     for rname, target in [

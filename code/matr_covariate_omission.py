@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Omission of the replacement covariate for one ridge value (Section S5.1, Table S5 Panel B).
+Omission of the replacement covariate for one ridge value (Section S10.3, Table S30 Panel B).
 
 The imposed policy acts on IR (beta = 1, 40% expected replacement). The cross-fitted censoring
 model uses IR, Tmax, or both. For every replication the script writes naive KM, known-weight
 IPCW-KM, and the three fitted IPCW-KM estimates. The horizon is the batch median lifetime
 rounded to a full cycle, and replication r uses the seed 20260724 + 10000019 r.
 
-Called by matr_ridge_grid.py. Table S5 Panel A and Figure 3A-B come from matr_horizon_covariates.py
+Called by matr_ridge_grid.py. Table S30 Panel A and Figure 3A-B come from matr_horizon_covariates.py
 and matr_insample_specification.py, which use the paired replications of Table 4.
 
 Usage:

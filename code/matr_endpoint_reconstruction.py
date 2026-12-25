@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconstruct end-of-life times and fix the 124-cell MATR cohort (Section 4.2, Section S8.3).
+"""Reconstruct end-of-life times and fix the 124-cell MATR cohort (Section 4.2, Section S4.1).
 
 After ``matr_data.py`` this script
 
