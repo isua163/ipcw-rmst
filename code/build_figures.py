@@ -44,6 +44,7 @@ mpl.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.legend_handler import HandlerTuple  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, Rectangle  # noqa: E402
 
@@ -236,7 +237,7 @@ def figure3(root):
     fig.set_constrained_layout_pads(w_pad=0.05, h_pad=0.07)
     gs = fig.add_gridspec(3, 1, height_ratios=[1, 1, 1.15])
     rules = ['per-cycle, beta=1', 'every 25, beta=1', 'per-cycle, beta=4', 'every 25, beta=4', 'every 50, beta=4']
-    rlab = ['1\n1', '1\n25', '4\n1', '4\n25', '4\n50']
+    rlab = ['1', '25', '1', '25', '50']  # cycles between decisions
     pct = [10, 20, 30, 40, 50, 60]
     # periodic rules: mean and range over all possible first inspections
     sch = pd.read_csv(root / 'results/inspection_schedule/schedule_summary.csv').set_index(['beta', 'interval', 'batch'])
@@ -260,9 +261,14 @@ def figure3(root):
             ax.axhline(0, **ZERO_LINE_KW)
             ax.set_xticks(list(xs), xl)
             ax.set_ylim(-0.3, 5.5)
+            ax.set_yticks(range(6))
             if r == 0:
                 ax.set_xlim(-0.5, 4.5)
                 ax.axvline(1.5, ymax=0.62 if j == 1 else 1.0, color='0.8', lw=0.8, zorder=0)
+                for x0, x1, name in ((-0.3, 1.3, r'$\beta=1$'), (1.7, 4.3, r'$\beta=4$')):
+                    ax.plot([x0, x1], [-0.155] * 2, transform=ax.get_xaxis_transform(), color='0.35', lw=0.8, clip_on=False)
+                    ax.annotate(name, ((x0 + x1) / 2, -0.155), xycoords=ax.get_xaxis_transform(), xytext=(0, -2.5),
+                                textcoords='offset points', ha='center', va='top', fontsize=7.2)
             ax.text(0.03, 0.97, lab, transform=ax.transAxes, ha='left', va='top', fontsize=8.2)
             if j == 0:
                 ax.set_ylabel('Relative bias (%)')
@@ -270,7 +276,7 @@ def figure3(root):
             else:
                 ax.tick_params(labelleft=False)
             if j == 1:
-                ax.set_xlabel(r'$\beta$ / cycles between decisions ($\beta=1$ gradual, $\beta=4$ steep)' if r == 0 else 'Proportion replaced (%)')
+                ax.set_xlabel(r'Cycles between decisions, by steepness $\beta$' if r == 0 else 'Proportion replaced (%)', labelpad=17 if r == 0 else None)
                 if r == 0:
                     h, l = ax.get_legend_handles_labels()
             if r == 0 and j == 1:
@@ -286,6 +292,7 @@ def figure3(root):
         c.plot(n, z.known.iloc[0] * z.N.iloc[0] / n, color=col, ls=':', lw=1.0)
         c.text(*at, lab, color=col, fontsize=7.4, ha=ha, va='bottom', linespacing=1.2)
     c.set(xscale='log', yscale='log', xlim=(12, 1000), ylim=(0.008, 60), xlabel='Units $N$', ylabel='Known-weight bias (%)')
+    c.text(190, 3.1, 'slope $-1$', color='#7B2D43', fontsize=7.2, ha='left', va='bottom')
     c.minorticks_off()
     c.set_xticks([15, 25, 50, 100, 200, 400, 800], ['15', '25', '50', '100', '200', '400', '800'])
     c.set_yticks([0.01, 0.1, 1, 10], ['0.01', '0.1', '1', '10'])
@@ -296,6 +303,7 @@ def figure3(root):
         d.errorbar(z.copies, z.known, yerr=2 * z.known_mcse, fmt=m + '-', color=col, markersize=4.4, label=lab)
         d.plot([1, 16], [z.known.iloc[0], z.known.iloc[0] / 16], color=col, ls=':', lw=1.0)
     d.set(xscale='log', yscale='log', ylim=(0.0016, 2.2), xlabel='Copies of each cell, $m$', ylabel='Known-weight bias (%)')
+    d.text(16.5, 1.55, 'dotted: slope $-1$', color='0.3', fontsize=7.2, ha='right', va='center')
     d.minorticks_off()
     d.set_xticks([1, 2, 4, 8, 16], ['1', '2', '4', '8', '16'])
     d.set_yticks([0.01, 0.1, 1], ['0.01', '0.1', '1'])
@@ -351,29 +359,36 @@ def figure5(root):
     d = pd.read_csv(root / 'results/rule_checks/bias_by_horizon.csv')
     fig, axs = plt.subplots(1, 3, figsize=(WIDTH, 3.3), sharey=True, layout='constrained')
     for ax, (b, (lab, _c, _m)) in zip(axs, BATCH.items()):
-        for rule, name, col, m in (('per-cycle, beta=1', r'gradual rule ($\beta=1$)', '#3B6E8F', 'o'),
-                                   ('every 25, beta=4', r'steep 25-cycle inspection ($\beta=4$)', '#7B2D43', 'D')):
+        for rule, name, col, m, dash, ring in (
+                ('every 25, beta=4', r'steep 25-cycle inspection ($\beta=4$)', '#7B2D43', 'D', (0, (6, 1.5, 1, 1.5)), 7.2),
+                ('per-cycle, beta=1', r'gradual rule ($\beta=1$)', '#3B6E8F', 'o', (0, (4, 2)), 8.2)):
             z = d[(d.rule == rule) & (d.batch == b)]
-            ax.fill_between(z.H_over_H0, z.p2_5, z.p97_5, color=col, alpha=0.18, lw=0)
+            ax.fill_between(z.H_over_H0, z.p2_5, z.p97_5, color=col, alpha=0.11 if m == 'D' else 0.22, lw=0)
+            for edge in (z.p2_5, z.p97_5):
+                ax.plot(z.H_over_H0, edge, color=col, lw=0.5, alpha=0.55, label='_nolegend_')
             ax.plot(z.H_over_H0, z.known, m, ls='-', color=col, markersize=3.6, lw=1.2, label='Known weights, ' + name)
-            ax.plot(z.H_over_H0, z.naive, ls=(0, (4, 2)), color=col, lw=1.0, label='No weights, ' + name)
+            ax.plot(z.H_over_H0, z.naive, ls=dash, color=col, lw=1.0, label='No weights, ' + name)
             ok = z[(z.known.abs() <= 1) & (z.p97_5 <= 1) & (z.p2_5 >= -1)]
             if len(ok):
                 q = ok.loc[ok.H_over_H0.idxmax()]
                 useful = q.naive > 1
-                ax.plot(q.H_over_H0, q.known, 'o', ms=9.5, mfc='none', mec='black' if useful else '0.55', mew=1.5 if useful else 1.0, zorder=5)
+                ax.plot(q.H_over_H0, q.known, m, ms=ring, mfc='none', mec='black' if useful else '0.55', mew=1.5 if useful else 1.0, zorder=5)
         ax.axhline(1, color='0.3', lw=0.9, ls=':')
         ax.axhline(0, **ZERO_LINE_KW)
         ax.set_xlim(0.48, 1.03)
+        ax.set_xticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
         ax.set_title(lab, loc='center', fontsize=8.2, pad=4)
     axs[0].set_ylabel('Relative bias (%)')
     axs[1].set_xlabel(r'Horizon $H/H_0$')
     axs[0].text(0.49, 1.06, r'tolerance $\varepsilon$', fontsize=7.2, va='bottom')
     h, l = axs[0].get_legend_handles_labels()
-    h += [Line2D([], [], color='black', marker='o', ls='none', ms=8, mfc='none', mew=1.5), Line2D([], [], color='0.55', marker='o', ls='none', ms=8, mfc='none', mew=1.0)]
+    def mark(m, col, w):
+        return Line2D([], [], color=col, marker=m, ls='none', ms=7.2 if m == 'D' else 8.2, mfc='none', mew=w)
+    h += [mark('o', 'black', 1.5), (mark('o', '0.55', 1.0), mark('D', '0.55', 1.0))]
     l += ['Longest passing horizon, weighting needed', 'Longest passing horizon, weighting not needed']
-    o = [0, 1, 4, 2, 3, 5]
-    fig.legend([h[i] for i in o], [l[i] for i in o], loc='outside lower center', ncol=2, columnspacing=1.2, handletextpad=0.5)
+    o = [2, 3, 4, 0, 1, 5]
+    fig.legend([h[i] for i in o], [l[i] for i in o], loc='outside lower center', ncol=2, columnspacing=1.2, handletextpad=0.5,
+               handlelength=2.6, handler_map={tuple: HandlerTuple(ndivide=None, pad=0.6)})
     return fig
 
 
