@@ -37,7 +37,7 @@
 \renewcommand{\citenumfont}[1]{S#1}
 \newcommand{\doilink}[1]{\href{https://doi.org/#1}{\nolinkurl{https://doi.org/#1}}}
 
-\title{Additional analyses for: Bias in Inverse-Probability-Weighted Restricted Mean Lifetime under Condition-Based Replacement}
+\title{Additional analyses for: Finite-Sample Bias in Inverse-Probability-Weighted Restricted Mean Lifetime Estimation under Condition-Based Replacement}
 \author{Yan Liu}
 \date{}
 
@@ -50,13 +50,13 @@ Complementing the full bias and MAPE grid of Table~S37, Table~\ref{tab:ridge-gri
 
 Across $\rho\in\{4,16,64\}$, the contrast between cross-fitted and in-sample fits runs from $-0.325$ to 0.084 percentage points in May, $-0.194$ to 0.024 in June, and $-0.631$ to 0.050 in April, spanning zero in every batch. All 9,000 fold fits completed with finite weights, and no log weight exceeded 30. The full grid down to $\rho=0$, 1, and 2 and Jeffreys-prior penalization on these same 200 paired replications is summarized in Section~S13.1.
 
-At $\rho=4$, three maximum weighted hazard increments exceeded 0.80: the $\beta=0$ May control and the $\beta=1$ June and April analyses. Under positive selection, 95th-percentile maximum increments are 0.204, 0.131, and 0.225 (maxima 0.589, 0.997, and 0.997). Every fit converged by damped Newton without fallback. These large increments occur at isolated late-event steps after normal Newton convergence. The $\beta=0$ May case shows they can arise in small risk sets even without selection.
+At $\rho=4$, three maximum weighted hazard increments exceeded 0.80: the $\beta=0$ May control and the $\beta=1$ June and April analyses. With $\beta=1$, the 95th percentiles of the maximum increment are 0.204, 0.131, and 0.225 (maxima 0.589, 0.997, and 0.997). Every fit converged by damped Newton without fallback. These large increments occur at isolated late-event steps after normal Newton convergence. The $\beta=0$ May case shows they can arise in small risk sets even when replacement does not depend on degradation.
 
 \begin{table}[!htbp]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\caption{Penalty sensitivity when the fitted censoring model includes IR (the replacement covariate) on the 200 paired MATR replications. Relative biases are percentages of complete-data RMST; paired differences report five-fold unit-level cross-fitted (CF) IPCW-KM minus naive in percentage points (pp) and cycles. Relative ESS ($\mathrm{ESS}/n_u$) and 95th-percentile maximum weight are taken across units at risk at $H_0$ (overall maximum weights at $H_0$ across $\rho\in\{4,16,64\}$ are 2.24 in May, 9.02 in June, and 2.39 in April; maximum at-risk weights at observed failure times appear in Table~S37, Panels~B--C).}
+\caption{Sensitivity to the ridge penalty when the fitted censoring model includes IR, the covariate that drives replacement, on the 200 paired MATR replications. Relative biases are percentages of complete-data RMST; paired differences report five-fold unit-level cross-fitted (CF) IPCW-KM minus naive in percentage points (pp) and cycles. Relative ESS ($\mathrm{ESS}/n_u$) and 95th-percentile maximum weight are taken across units at risk at $H_0$ (overall maximum weights at $H_0$ across $\rho\in\{4,16,64\}$ are 2.24 in May, 9.02 in June, and 2.39 in April; maximum at-risk weights at observed failure times appear in Table~S37, Panels~B--C).}
 \label{tab:ridge-grid}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llrrrrrrr@{}}
@@ -122,12 +122,12 @@ April & 1.00 & $-0.046$ & 0.088 & 1.027 & 0.995 & 0.585\\
 
 \FloatBarrier
 
-\subsection{Within-fold covariate rescaling: held-out scoring, positivity at failure times, and log-weight bounds}\label{app:fold-specific}
+\subsection{Within-fold covariate rescaling: held-out scoring, positivity at failure times, and truncation of log weights}\label{app:fold-specific}
 Held-out mean calibration, proper scoring rules, scaled Brier score, and practical positivity at observed failure times under within-fold rescaling ($\rho=16$, recomputing the IQR scale and centering from censored training histories within each fold) are summarized in Table~\ref{tab:fold-scores}.
 
 Relative to full-sample scaling on the same 200 replications and folds, within-fold rescaling shifted cross-fitted $\rho=16$ relative bias by $-0.196$ percentage points in May (MCSE 0.009; 1.074\% to 0.878\%), $+0.082$ in June (0.041; 1.643\% to 1.725\%), and $-1.814$ in April (0.286; 1.868\% to 0.054\%). The paired difference in absolute percentage error was $-0.090$ (0.015) in May, $-0.012$ (0.041) in June, and $+0.562$ (0.296) in April, where MAPE reached 2.576\%, above the naive April value of 2.503\%. Because censoring removes late high-resistance cycles and narrows the within-fold IQR, rescaling inflates the standardized covariate values, weakens the effective ridge penalty acting on the scaled slope, and reintroduces extreme out-of-fold weights in April (Table~\ref{tab:fold-scores}, Panel~C). Under full-sample scaling ($\rho=16$, cross-fitted), the median and 10th-percentile minimum observed risk-set sizes at failure times are identical (19/16 cells in May, 17/14 in June, and 17/14 in April); these counts accompany relative ESS because a high relative ESS does not imply a large risk set.
 
-In April under within-fold rescaling ($\rho=16$), numerical log-weight caps of 30 and 20 (weights of approximately $1.1\times10^{13}$ and $4.9\times10^{8}$) never bound and left all summaries identical to the uncapped fit (relative bias 0.05428\%, MAPE 2.57608\%, maximum failure-time weight 214,817.99, maximum weighted hazard increment 0.999827, with 1/200 replications exceeding 0.999). Tightening the numerical log-weight cap to 10 (weight $2.2\times10^{4}$) capped that single replication's maximum weight at 22,026.47 and maximum increment at 0.998311 (0/200 $\ge 0.999$) but shifted relative bias and MAPE by only $1.3\times10^{-4}$ percentage points (to 0.05441\% and 2.57595\%). Because even that bound permits weights above $2\times10^{4}$, numerical log-weight caps rarely bind. Conventional weight truncation at small fixed thresholds and at percentiles is evaluated in Sections~S13.1 and~\ref{app:sim-trunc}.
+In April under within-fold rescaling ($\rho=16$), truncating the log weights at 30 and 20 (weights of approximately $1.1\times10^{13}$ and $4.9\times10^{8}$) changed no weight and left all summaries identical to the untruncated fit (relative bias 0.05428\%, MAPE 2.57608\%, maximum failure-time weight 214,817.99, maximum weighted hazard increment 0.999827, with 1/200 replications exceeding 0.999). Truncating at 10 (weight $2.2\times10^{4}$) reduced the maximum weight of that single replication to 22,026.47 and its maximum increment to 0.998311 (0/200 $\ge 0.999$) but shifted relative bias and MAPE by only $1.3\times10^{-4}$ percentage points (to 0.05441\% and 2.57595\%). Because even this threshold permits weights above $2\times10^{4}$, truncation of log weights at these values rarely changes any weight. Conventional truncation of the weights at small fixed thresholds and at percentiles is evaluated in Sections~S13.1 and~\ref{app:sim-trunc}.
 
 \begin{table}[!htbp]
 \centering
@@ -208,13 +208,13 @@ Cross-fitted, $\rho=64$ & 4.93 (0.11) & 4.93 & 0.215 & 13.72 (0.26) & 13.72 & 0.
 \FloatBarrier
 
 \subsection{Conventional weight truncation}\label{app:sim-trunc}
-The numerical caps on log weights to prevent overflow (10, 20, and 30) correspond to weights of roughly $2.2\times10^4$ and above. Table~\ref{tab:sim-trunc} compares them with conventional weight truncation at weights of 5, 10, and 20 and at the 99th percentile of each run's at-risk weights, using the same 300 runs as Table~\ref{tab:sim-ridge}. At 40\% replacement, weights rarely exceed 5, so fixed thresholds barely bind, whereas 99th-percentile truncation adds 0.7--1.1 percentage points of relative bias. At 80\% replacement, capping cross-fitted weights at 20 cuts MAPE from 5.07\% to 3.84\% while shifting relative bias from $-1.14$\% to 0.54\%. Capping at 5 or the 99th percentile drives relative bias up to 4.6--6.3\%. A numerical log-weight cap of 10 changes no estimate in either scenario. Sections~S13.1 and~S8.3 evaluate the same thresholds on MATR and XJTU.
+The thresholds of 10, 20, and 30 for log weights, which guard against numerical overflow, correspond to weights of roughly $2.2\times10^4$ and above. Table~\ref{tab:sim-trunc} compares them with conventional weight truncation at weights of 5, 10, and 20 and at the 99th percentile of each run's at-risk weights, using the same 300 runs as Table~\ref{tab:sim-ridge}. At 40\% replacement, weights rarely exceed 5, so fixed thresholds have little effect, whereas 99th-percentile truncation adds 0.7--1.1 percentage points of relative bias. At 80\% replacement, truncating cross-fitted weights at 20 cuts MAPE from 5.07\% to 3.84\% while shifting relative bias from $-1.14$\% to 0.54\%. Truncating at 5 or the 99th percentile drives relative bias up to 4.6--6.3\%. Truncating the log weights at 10 changes no estimate in either scenario. Sections~S13.1 and~S8.3 evaluate the same thresholds on MATR and XJTU.
 
 \begin{table}[!htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{Weight-truncation sensitivity in Simulation Study~1 ($N=100$, $\beta=1$, 300 runs). Entries are relative bias (with MCSE) and mean absolute percentage error (MAPE). \textit{Known-weight IPCW-KM} uses the known censoring probabilities; \textit{cross-fitted} uses the unpenalized five-fold cross-fitted weights. Fixed thresholds truncate the weights directly; \textit{p99} truncates each run's weights at the 99th percentile of its at-risk weights; \textit{Log weight $\le10$} is the tightest numerical log-weight cap examined in the sensitivity analyses.}
+\caption{Sensitivity to weight truncation in Simulation Study~1 ($N=100$, $\beta=1$, 300 runs). Entries are relative bias (with MCSE) and mean absolute percentage error (MAPE). \textit{Known-weight IPCW-KM} uses the known censoring probabilities; \textit{cross-fitted} uses the unpenalized five-fold cross-fitted weights. Fixed thresholds truncate the weights directly; \textit{p99} truncates each run's weights at the 99th percentile of its at-risk weights; \textit{Log weight $\le10$} truncates the log weights at 10, the lowest of the three log-weight thresholds.}
 \label{tab:sim-trunc}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrrrr@{}}
@@ -237,14 +237,14 @@ Log weight $\le10$ & 0.05 (0.14) & 1.99 & $-0.35$ (0.12) & 1.40 & 1.22 (0.41) & 
 \FloatBarrier
 
 \subsection{Unit-level nonparametric bootstrap}\label{app:matr-bootstrap}
-Separately, a unit-level nonparametric bootstrap (4,000 outer resamples, 32 nested censoring replications each, using cross-fitted $\rho=16$) examines how cell composition and rule recalibration affect the comparison with naive Kaplan--Meier, evaluating each resample against its own complete-data target. This resample-level sensitivity check quantifies how expected bias varies with cell composition, distinct from single-sample field confidence-interval coverage. To separate cell-composition and recalibration variation from inner Monte Carlo noise, we compute the ANOVA variance-component standard deviation $\mathrm{SD}_{\mathrm{boot}}=[\max\{\mathrm{Var}_{\mathrm{outer}}-\overline{\mathrm{Var}}_{\mathrm{inner}}/32,\,0\}]^{1/2}$, where $\mathrm{Var}_{\mathrm{outer}}$ is the sample variance of the 4,000 outer resample means and $\overline{\mathrm{Var}}_{\mathrm{inner}}$ is the average of the 4,000 within-resample variances across the 32 inner replications (Table~\ref{tab:matr-bootstrap}).
+Separately, a unit-level nonparametric bootstrap (4,000 outer resamples, 32 nested censoring replications each, using cross-fitted $\rho=16$) examines how cell composition and policy recalibration affect the comparison with naive Kaplan--Meier, evaluating each resample against its own complete-data RMST. This resample-level sensitivity check quantifies how expected bias varies with cell composition, and does not assess the coverage of a confidence interval from one field sample. To separate cell-composition and recalibration variation from inner Monte Carlo noise, we compute the ANOVA variance-component standard deviation $\mathrm{SD}_{\mathrm{boot}}=[\max\{\mathrm{Var}_{\mathrm{outer}}-\overline{\mathrm{Var}}_{\mathrm{inner}}/32,\,0\}]^{1/2}$, where $\mathrm{Var}_{\mathrm{outer}}$ is the sample variance of the 4,000 outer resample means and $\overline{\mathrm{Var}}_{\mathrm{inner}}$ is the average of the 4,000 within-resample variances across the 32 inner replications (Table~\ref{tab:matr-bootstrap}).
 
 \begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.12}
-\caption{Descriptive unit-level bootstrap summaries with nested Monte Carlo censoring replications ($\rho=16$), in percentage points (pp) or percent (\%) as indicated in column headings, across 4,000 outer cell resamples with 32 inner censoring replications each. For each statistic the first line gives the bootstrap mean and the empirical $[2.5\text{th},97.5\text{th}]$ percentiles of the resample means; the second gives the variance-component estimate of the between-resample standard deviation net of inner Monte Carlo variance ($\mathrm{SD}_{\mathrm{boot}}$), the share of the raw variance that is inner Monte Carlo error, and the resulting normal-approximation interval $\text{mean}\pm1.96\,\mathrm{SD}_{\mathrm{boot}}$, which reflects cell composition and rule recalibration. Negative differences relative to naive Kaplan--Meier favor cross-fitted IPCW-KM.}
+\caption{Descriptive unit-level bootstrap summaries with nested Monte Carlo censoring replications ($\rho=16$), in percentage points (pp) or percent (\%) as indicated in column headings, across 4,000 outer cell resamples with 32 inner censoring replications each. For each statistic the first line gives the bootstrap mean and the empirical $[2.5\text{th},97.5\text{th}]$ percentiles of the resample means; the second gives the variance-component estimate of the between-resample standard deviation net of inner Monte Carlo variance ($\mathrm{SD}_{\mathrm{boot}}$), the share of the raw variance that is inner Monte Carlo error, and the resulting normal-approximation interval $\text{mean}\pm1.96\,\mathrm{SD}_{\mathrm{boot}}$, which reflects cell composition and policy recalibration. Negative differences relative to naive Kaplan--Meier favor cross-fitted IPCW-KM.}
 \label{tab:matr-bootstrap}
 \begin{tabularx}{\textwidth}{@{}LYY@{}}
 \toprule
@@ -260,20 +260,20 @@ April 2018 & $-0.609$ $[-1.384,-0.216]$ & $-0.464$ $[-1.115,-0.071]$\\
 \end{tabularx}
 \end{table}
 
-Paired differences from naive Kaplan--Meier carry moderate inner noise (9--51\% of raw variance), and June's adjusted interval for the paired change in $|e_r|$ still reaches zero ($-0.52$ to 0.02). With only 32 replications per resample, most of the raw variance of known-weight bias was Monte Carlo noise, so its variation over cell resamples is reported from the longer runs of Section~S12.1 instead.
+Paired differences from naive Kaplan--Meier carry moderate inner noise (9--51\% of raw variance), and June's adjusted interval for the paired change in $|e_r|$ still reaches zero ($-0.52$ to 0.02). With only 32 replications per resample, most of the raw variance of the bias with known weights was Monte Carlo noise, so its variation over cell resamples is reported from the longer runs of Section~S12.1 instead.
 
-Within the fixed June batch, every independent estimate of known-weight bias at $H_0$ (from matched-horizon runs in Table~S10, horizon sensitivity in Section~S7.3, and nested ridge selection) lies within 1.4 MCSE of the 20,000-replication figure of 0.977\% (MCSE 0.025). Comparing 2,000 against 4,000 outer resamples confirmed Monte Carlo stability (maximum percentile shift 0.062 percentage points, and 0.024 for paired differences from naive Kaplan--Meier).
+Within the fixed June batch, every independent estimate of the bias with known weights at $H_0$ (from the matched-horizon runs in Table~S10, horizon sensitivity in Section~S7.3, and nested ridge selection) lies within 1.4 MCSE of the 20,000-replication figure of 0.977\% (MCSE 0.025). Comparing 2,000 against 4,000 outer resamples confirmed Monte Carlo stability (maximum percentile shift 0.062 percentage points, and 0.024 for paired differences from naive Kaplan--Meier).
 
 \FloatBarrier
 
 \subsection{Four-batch maximum-temperature analysis}\label{app:tmax-extension}
-This secondary analysis uses maximum temperature (Tmax) as both censoring covariate and censoring-model predictor across all 124 MATR cells plus 45 MATR-CLO cells (169 trajectories, 200 replications, pooled Tmax scale and 70th-percentile centering, 40\% target replacement, cross-fitted $\rho=16$; Table~\ref{tab:tmax-extension}). Cross-fitted IPCW-KM moves closer to zero than naive Kaplan--Meier in all four batches, although the small naive biases (0.079--0.844\%) reflect weak selection under a Tmax-based rule.
+This secondary analysis uses maximum temperature (Tmax) both to drive replacement and as the covariate of the censoring model, across all 124 MATR cells plus 45 MATR-CLO cells (169 trajectories, 200 replications, pooled Tmax scale and 70th-percentile centering, 40\% target replacement, cross-fitted $\rho=16$; Table~\ref{tab:tmax-extension}). Cross-fitted IPCW-KM moves closer to zero than naive Kaplan--Meier in all four batches, although the small naive biases (0.079--0.844\%) reflect the weak dependence between failure and replacement under a policy based on Tmax.
 
 \begin{table}[!htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\caption{Four-batch Tmax rule extension ($\rho=16$). Entries are relative biases, in percent of complete-data RMST, across 200 replications. The final column is cross-fitted IPCW-KM minus naive relative bias; negative values indicate a reduction in upward bias toward the complete-data target.}
+\caption{Replacement policy based on maximum temperature (Tmax) in four batches ($\rho=16$). Entries are relative biases, in percent of complete-data RMST, across 200 replications. The final column is cross-fitted IPCW-KM minus naive relative bias; negative values indicate a reduction in upward bias.}
 \label{tab:tmax-extension}
 \begin{tabularx}{\textwidth}{@{}Lrrr@{}}
 \toprule
