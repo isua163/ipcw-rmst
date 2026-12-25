@@ -65,13 +65,13 @@ Files are in `results/`. "Raw" marks scripts that read the public raw data.
 | --- | --- | --- | --- |
 | Table 1 | `matr_data.py`, `matr_endpoint_reconstruction.py`, `matr_primary_analysis.py`, `matr_policy_checks.py` (raw) | `matr_cohort/`, `matr_primary/policy_design.json`, `matr_policy_checks/replacement_fractions.csv` | folds 20261001 |
 | Table 2 | `matr_estimators.py` | `matr_estimators/known_probability_precise.csv` | 20261219 (20,000 replications) |
-| Table 3 | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_riskset_vs_odds.csv`, `matr_event_contributions.csv`, `matr_influence.csv` | 20261601 |
+| Table 3 | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_riskset_vs_odds.csv`, `matr_event_contributions.csv`, `matr_influence.csv` | 20261601; contributions [20261224, 3, 0, batch] (200,000 replications) |
 | Table 4 | `run_rule_checks.py`; reference rule at H_0: `matr_estimators.py` | `rule_checks/rules.csv`, `audit_by_rule_and_horizon.csv`, `longest_passing_horizon.csv`; `matr_estimators/known_probability_precise.csv` | [20261801, k], [20261803, k], [20261804, k]; 20261219 |
 | Section 5.2, error with and without the two influential June failures | `run_audit_checks.py` | `audit_checks/june_error_split.csv` | 777003 |
 | Section 5.2, share of the bias from masked failures | `run_masked_failures.py` | `masked_failures/` | see Table S44 |
 | Section 5.6 | `simulation_inference.py`, `run_mechanism_checks.py --part infer` | `simulation_inference/`, `mechanism_checks/sim1_inference_benchmarks.csv` | 20261501-20261504, 20261604 |
-| Figure 1 | `build_figures.py` | schematic; Panel D: `mechanism_checks/matr_event_contributions.csv` | none; 20261601 |
-| Figure 2A | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_event_contributions.csv` | 20261601 |
+| Figure 1 | `build_figures.py` | schematic; Panel D: `mechanism_checks/matr_event_contributions.csv` | none; the odds are exact |
+| Figure 2A | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_event_contributions.csv` | [20261224, 3, 0, batch] (200,000 replications) |
 | Figure 2B | `run_rule_checks.py --part loss` | `rule_checks/single_failure_loss.csv` | 20261802 |
 | Figure 3A-B | `run_rule_checks.py --part rules`; known weights under the reference rule: `matr_estimators.py` | `rule_checks/rules.csv`; `matr_estimators/known_probability_precise.csv` | [20261801, k]; 20261219 |
 | Figure 3C | `run_mechanism_checks.py --part scale` | `mechanism_checks/sim1_bias_vs_N.csv` | 20261602 |
@@ -115,7 +115,7 @@ All figures are drawn by `build_figures.py`, whose docstring lists the file read
 | Table S28 | `xjtu_penalized_fits.py` (raw) | `xjtu_penalized_fits/` | 20260715 + r |
 | Table S29 | `xjtu_bias_approximation.py` (raw) | `xjtu_bias_approximation/` | 20260715 + r |
 | Table S30 | `xjtu_scaled_policy.py` | `xjtu_scaled_policy/` | 20260715 + r |
-| Tables S31-S35 | `run_mechanism_checks.py` | `mechanism_checks/` | 20261601 (`mech`), 20261602 (`scale`), 20261603 (`wiener`), 20261501-20261504 and 20261604 (`infer`), 20261002 (`paired`), 20261606 (`boot`) |
+| Tables S31-S35 | `run_mechanism_checks.py` | `mechanism_checks/` | 20261601 (`mech`), [20261224, 3, 0, batch] (Table S31, Panel B), 20261602 (`scale`), 20261603 (`wiener`), 20261501-20261504 and 20261604 (`infer`), 20261002 (`paired`), 20261606 (`boot`) |
 | Section S10.5, replication noise | `run_audit_checks.py` | `audit_checks/june_replication_noise.csv` | 777001, 777002 |
 | Table S36 | `run_rule_checks.py --part audit` (Panel A), `--part candidates` (Panel B) | `rule_checks/audit_by_rule_and_horizon.csv`, `candidates_by_horizon.csv` | [20261803, k]; 20261002 |
 | Tables S37, S38 | none | lists of scenarios and analyses | none |

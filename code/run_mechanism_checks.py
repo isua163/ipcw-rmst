@@ -7,9 +7,9 @@ results/mechanism_checks/.
 
 Parts
   mech    MATR: risk-set size and censoring odds of failing cells at H_0 and at three common
-          relative horizons, hazard bias per failure time, copies of each cell with unchanged
-          censoring probabilities (20,000 known-weight replications per row), and the plug-in
-          ratio-bias correction.
+          relative horizons, copies of each cell with unchanged censoring probabilities (20,000
+          known-weight replications per row), the plug-in ratio-bias correction, and the hazard bias
+          and contribution of each failure time (200,000 replications, seed [20261224, 3, 0, batch]).
   scale   Simulation Study 1: known-weight bias against N in the reference and severe settings.
   wiener  Simulation Study 2 on the same samples at the median and at 0.88 t_0.9.
   infer   Simulation Study 1: the runs of simulation_inference.py with complete-data benchmarks
@@ -155,9 +155,12 @@ def part_mech(D, out, R=20000, **_):
                 naive=e[:, 0].mean(), naive_mcse=mcse(e[:, 0]), known=e[:, 1].mean(), known_mcse=mcse(e[:, 1]),
                 share_of_naive=e[:, 1].mean() / e[:, 0].mean()))
             if lab == "H0":
+                # attribution: 200,000 replications of its own, because rare draws dominate the contributions;
+                # the draws are those of the reference rule in run_masked_failures.py, so Tables S31 and S44 agree
+                ea, hz = known_weight_mc(T, ev, A, H, 10 * R, np.random.default_rng([20261224, 3, 0, BATCHES.index(b)]), hazards=True)
                 bias = hz.mean(0) - d / k
                 cb = 100 * rmst_contributions(hz, d / k, ev, H) / np.minimum(T, H).mean()
-                assert np.allclose(cb.sum(1), e[:, 1], atol=1e-8)
+                assert np.allclose(cb.sum(1), ea[:, 1], atol=1e-8)
                 contrib, contrib_se = cb.mean(0), cb.std(0, ddof=1) / math.sqrt(len(cb))
                 for j, u in enumerate(ev):
                     evrows.append(dict(batch=b, failure_time=int(u), risk_set=int(k[j]), failures=int(d[j]),
