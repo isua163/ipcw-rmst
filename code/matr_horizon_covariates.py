@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Matched relative horizons in June 2017 and covariate omission (Table 5, Figure 3A-B, Table S30 Panel A).
+"""Matched relative horizons in June 2017 and covariate omission (Tables S10 and S30 Panel A, Figure S4).
 
 All parts use the replications of matr_estimators.py (seed 20261002), so every arm is paired
-with Table 4.
+with Table S9.
 
 Parts
 -----

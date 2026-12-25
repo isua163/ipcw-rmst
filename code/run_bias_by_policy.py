@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bias with known weights by replacement policy and proportion replaced, bias of single hazard increments, and the
-bias assessment for several policies (Sections 3.3, 5.1-5.3, and 6; Figures 2B, 3A-B, and 5; Tables 5, S15, and S36).
+bias assessment for several policies (Sections 3.3, 5.1-5.3, and 6; Figures 2B, 3A-B, and 5; Tables 6, S15, and S36).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
 results/rule_checks/. Run from the repository root:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Origin of known-weight bias, scaling with sample size, and benchmarks (Section S6, Tables S13, S20, S21, S29, and S35;
-Table 5 Panel C; naive and known-weight columns of Table S22).
+Table 3; naive and known-weight columns of Table S22).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
 results/mechanism_checks/.
@@ -14,7 +14,7 @@ Parts
   wiener  Simulation Study 2 on the same samples at the median and at 0.88 t_0.9.
   infer   Simulation Study 1: the runs of simulation_inference.py with complete-data benchmarks
           and the ratio of bootstrap to empirical standard error.
-  paired  MATR: 2,000 paired replications (the first 200 are those of Table 4, seed 20261002)
+  paired  MATR: 2,000 paired replications (the first 200 are those of Table S9, seed 20261002)
           and slopes and weights of held-out cells.
   boot    MATR: outer cell bootstrap for in-sample IPCW-KM without a penalty.
   eol     End-of-life thresholds: naive and known-weight rows from results/matr_horizon_eol/.

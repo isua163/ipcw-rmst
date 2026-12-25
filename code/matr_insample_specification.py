@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """In-sample fits (rho = 0) under covariate measurement error, covariate omission, and matched horizons.
 
-* proxy     Table 6: noise, 10-cycle lag, 25-cycle measurement (200 paired replications)
-* omission  Table S30 Panel A, Figure 3A: IR, Tmax, IR + Tmax (200 paired replications)
-* horizon   Table 5: June 2017 at matched relative horizons H/t_0.9 (500 paired replications)
+* proxy     Table S32: noise, 10-cycle lag, 25-cycle measurement (200 paired replications)
+* omission  Table S30 Panel A, Figure S4: IR, Tmax, IR + Tmax (200 paired replications)
+* horizon   Table S10: June 2017 at matched relative horizons H/t_0.9 (500 paired replications)
 
 All parts use seed 20261002 and are paired with matr_estimators.py and matr_horizon_covariates.py.
 
@@ -176,7 +176,7 @@ def run_proxy_and_omission(D, tmax, out_dir: Path, R: int, seed: int, workers: i
             t0 = time.time()
             df_p = pd.DataFrame(list(ex.map(_worker_proxy, proxy_tasks, chunksize=15)))
             df_p.to_csv(out_dir / "measurement_error_insample_rho0_replicates.csv", index=False)
-            print(f"\n=== Table 6: Measurement error (In-sample rho=0, {time.time() - t0:.1f}s) ===")
+            print(f"\n=== Table S32: Measurement error (In-sample rho=0, {time.time() - t0:.1f}s) ===")
             print("All converged:", bool(df_p["success"].all()))
             sum_p = []
             for kind in mu.PROXIES:
@@ -243,7 +243,7 @@ def run_horizon(D, out_dir: Path, R_horizon: int, seed: int, workers: int | None
     df_h = pd.DataFrame([r for sub in nested for r in sub])
     df_h.to_csv(out_dir / "june_horizon_insample_rho0_replicates.csv", index=False)
 
-    print(f"\n=== Table 5: June matched horizons (In-sample rho=0, R={R_horizon}, {time.time() - t0:.1f}s) ===")
+    print(f"\n=== Table S10: June matched horizons (In-sample rho=0, R={R_horizon}, {time.time() - t0:.1f}s) ===")
     print("All converged:", bool(df_h["success"].all()))
     sum_h = []
     for h in hs:

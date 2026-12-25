@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Simulation Study 1, multi-replication run (Sections S3 and S4.3; Tables S4, S28, S41, and S42; Figure 4B-C).
+"""Simulation Study 1, multi-replication run (Sections S3 and S4.3; Tables S4, S28, A4, and A5; Figure 4B-C).
 
-An implementation of the Table 2 design that is independent of simulation_benchmark.py:
+An implementation of the Table S2 design that is independent of simulation_benchmark.py:
 
 * Table S4: known-weight IPCW-KM bias against the second-order approximation of Section S3
   (300 samples x 20 censoring replications per scenario);

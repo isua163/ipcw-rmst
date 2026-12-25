@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MATR fixed ridge grid, weight truncation, and second-order bias approximation (Tables S11 and S37).
+"""MATR fixed ridge grid, weight truncation, and second-order bias approximation (Tables S11 and A8).
 
 1. Cross-fitted IPCW-KM with ridge 0, 1, 2, 4, and 16.
 2. Weight truncation at 10 and 20, and at exp(10), of the known and cross-fitted weights.
@@ -7,7 +7,7 @@
    batch from the cohort and the exact policy probabilities.
 
 Cohort, policy scaling, batch baselines, folds, and random numbers (seed 20261002) are those of
-matr_primary_analysis.py, so the naive, known-weight, and ridge-16 rows reproduce Table 4.
+matr_primary_analysis.py, so the naive, known-weight, and ridge-16 rows reproduce Table S9.
 The comparison is written to primary_reproduction_check.csv.
 
 Usage:
@@ -26,7 +26,7 @@ from typing import Any, Sequence
 import numpy as np
 import pandas as pd
 
-TABLE4 = {  # Table 4, Panel A (200 replications): relative bias, %
+TABLE4 = {  # Table S9, Panel A (200 replications): relative bias, %
     "MATR-05-12": {"naive": 2.813, "oracle_pl": 0.030, "oracle_ht": -0.166, "crossfit_rho16": 1.074},
     "MATR-06-30": {"naive": 2.015, "oracle_pl": 1.185, "oracle_ht": 0.581, "crossfit_rho16": 1.643},
     "MATR-04-12": {"naive": 2.501, "oracle_pl": 0.478, "oracle_ht": -0.086, "crossfit_rho16": 1.868},
@@ -241,7 +241,7 @@ def main() -> int:
     (out / "report.json").write_text(json.dumps(report, indent=2, default=float), encoding="utf-8")
 
     pd.set_option("display.width", 200)
-    print("\nTable 4 reproduction check (exact only when R=200 and seed=20261002):")
+    print("\nTable S9 reproduction check (exact only when R=200 and seed=20261002):")
     print(check.to_string(index=False))
     print("\nBias approximation (percent of net RMST):")
     print(approx[["batch", "H", "pred_bias_pct", "pred_bias_ratio_only_pct",

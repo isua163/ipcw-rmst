@@ -46,9 +46,9 @@
 \noindent These secondary analyses accompany the code repository of the paper. No conclusion of the paper rests on them. Sections, tables, and equations with the prefix~S are in the Supporting Information; symbols and abbreviations are defined there.
 
 \subsection{Ridge grid \texorpdfstring{$\{4,16,64\}$}{\{4,16,64\}}}\label{app:ridge-grid}
-Complementing the full bias and MAPE grid of Table~S37, Table~\ref{tab:ridge-grid} reports paired percentage-point and cycle-scale shifts from naive Kaplan--Meier alongside horizon-$H_0$ relative ESS summaries across $\rho\in\{4,16,64\}$ on the same 200 paired replications. The paired difference from naive Kaplan--Meier remains negative in every batch and shrinks as coefficient shrinkage grows.
+Complementing the full bias and MAPE grid of Table~\ref{tab:matr-ridge-caps}, Table~\ref{tab:ridge-grid} reports paired percentage-point and cycle-scale shifts from naive Kaplan--Meier alongside horizon-$H_0$ relative ESS summaries across $\rho\in\{4,16,64\}$ on the same 200 paired replications. The paired difference from naive Kaplan--Meier remains negative in every batch and shrinks as coefficient shrinkage grows.
 
-Across $\rho\in\{4,16,64\}$, the contrast between cross-fitted and in-sample fits runs from $-0.325$ to 0.084 percentage points in May, $-0.194$ to 0.024 in June, and $-0.631$ to 0.050 in April, spanning zero in every batch. All 9,000 fold fits completed with finite weights, and no log weight exceeded 30. The full grid down to $\rho=0$, 1, and 2 and Jeffreys-prior penalization on these same 200 paired replications is summarized in Section~S13.1.
+Across $\rho\in\{4,16,64\}$, the contrast between cross-fitted and in-sample fits runs from $-0.325$ to 0.084 percentage points in May, $-0.194$ to 0.024 in June, and $-0.631$ to 0.050 in April, spanning zero in every batch. All 9,000 fold fits completed with finite weights, and no log weight exceeded 30. The full grid down to $\rho=0$, 1, and 2 and Jeffreys-prior penalization on these same 200 paired replications is summarized in Section~\ref{app:matr-ridge-caps}.
 
 At $\rho=4$, three maximum weighted hazard increments exceeded 0.80: the $\beta=0$ May control and the $\beta=1$ June and April analyses. With $\beta=1$, the 95th percentiles of the maximum increment are 0.204, 0.131, and 0.225 (maxima 0.589, 0.997, and 0.997). Every fit converged by damped Newton without fallback. These large increments occur at isolated late-event steps after normal Newton convergence. The $\beta=0$ May case shows they can arise in small risk sets even when replacement does not depend on degradation.
 
@@ -56,7 +56,7 @@ At $\rho=4$, three maximum weighted hazard increments exceeded 0.80: the $\beta=
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\caption{Sensitivity to the ridge penalty when the fitted censoring model includes IR, the covariate that drives replacement, on the 200 paired MATR replications. Relative biases are percentages of complete-data RMST; paired differences report five-fold unit-level cross-fitted (CF) IPCW-KM minus naive in percentage points (pp) and cycles. Relative ESS ($\mathrm{ESS}/n_u$) and 95th-percentile maximum weight are taken across units at risk at $H_0$ (overall maximum weights at $H_0$ across $\rho\in\{4,16,64\}$ are 2.24 in May, 9.02 in June, and 2.39 in April; maximum at-risk weights at observed failure times appear in Table~S37, Panels~B--C).}
+\caption{Sensitivity to the ridge penalty when the fitted censoring model includes IR, the covariate that drives replacement, on the 200 paired MATR replications. Relative biases are percentages of complete-data RMST; paired differences report five-fold unit-level cross-fitted (CF) IPCW-KM minus naive in percentage points (pp) and cycles. Relative ESS ($\mathrm{ESS}/n_u$) and 95th-percentile maximum weight are taken across units at risk at $H_0$ (overall maximum weights at $H_0$ across $\rho\in\{4,16,64\}$ are 2.24 in May, 9.02 in June, and 2.39 in April; maximum at-risk weights at observed failure times appear in Table~\ref{tab:matr-ridge-caps}, Panels~B--C).}
 \label{tab:ridge-grid}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llrrrrrrr@{}}
@@ -127,7 +127,7 @@ Held-out mean calibration, proper scoring rules, scaled Brier score, and practic
 
 Relative to full-sample scaling on the same 200 replications and folds, within-fold rescaling shifted cross-fitted $\rho=16$ relative bias by $-0.196$ percentage points in May (MCSE 0.009; 1.074\% to 0.878\%), $+0.082$ in June (0.041; 1.643\% to 1.725\%), and $-1.814$ in April (0.286; 1.868\% to 0.054\%). The paired difference in absolute percentage error was $-0.090$ (0.015) in May, $-0.012$ (0.041) in June, and $+0.562$ (0.296) in April, where MAPE reached 2.576\%, above the naive April value of 2.503\%. Because censoring removes late high-resistance cycles and narrows the within-fold IQR, rescaling inflates the standardized covariate values, weakens the effective ridge penalty acting on the scaled slope, and reintroduces extreme out-of-fold weights in April (Table~\ref{tab:fold-scores}, Panel~C). Under full-sample scaling ($\rho=16$, cross-fitted), the median and 10th-percentile minimum observed risk-set sizes at failure times are identical (19/16 cells in May, 17/14 in June, and 17/14 in April); these counts accompany relative ESS because a high relative ESS does not imply a large risk set.
 
-In April under within-fold rescaling ($\rho=16$), truncating the log weights at 30 and 20 (weights of approximately $1.1\times10^{13}$ and $4.9\times10^{8}$) changed no weight and left all summaries identical to the untruncated fit (relative bias 0.05428\%, MAPE 2.57608\%, maximum failure-time weight 214,817.99, maximum weighted hazard increment 0.999827, with 1/200 replications exceeding 0.999). Truncating at 10 (weight $2.2\times10^{4}$) reduced the maximum weight of that single replication to 22,026.47 and its maximum increment to 0.998311 (0/200 $\ge 0.999$) but shifted relative bias and MAPE by only $1.3\times10^{-4}$ percentage points (to 0.05441\% and 2.57595\%). Because even this threshold permits weights above $2\times10^{4}$, truncation of log weights at these values rarely changes any weight. Conventional truncation of the weights at small fixed thresholds and at percentiles is evaluated in Sections~S13.1 and~\ref{app:sim-trunc}.
+In April under within-fold rescaling ($\rho=16$), truncating the log weights at 30 and 20 (weights of approximately $1.1\times10^{13}$ and $4.9\times10^{8}$) changed no weight and left all summaries identical to the untruncated fit (relative bias 0.05428\%, MAPE 2.57608\%, maximum failure-time weight 214,817.99, maximum weighted hazard increment 0.999827, with 1/200 replications exceeding 0.999). Truncating at 10 (weight $2.2\times10^{4}$) reduced the maximum weight of that single replication to 22,026.47 and its maximum increment to 0.998311 (0/200 $\ge 0.999$) but shifted relative bias and MAPE by only $1.3\times10^{-4}$ percentage points (to 0.05441\% and 2.57595\%). Because even this threshold permits weights above $2\times10^{4}$, truncation of log weights at these values rarely changes any weight. Conventional truncation of the weights at small fixed thresholds and at percentiles is evaluated in Sections~\ref{app:matr-ridge-caps} and~\ref{app:sim-trunc}.
 
 \begin{table}[!htbp]
 \centering
@@ -176,7 +176,7 @@ April & 17 & 14 & 0.200 & 21.97 & $2.15\times10^{5}$ & 0.999827 & 6/200\\
 \FloatBarrier
 
 \subsection{Extended ridge grid in Simulation Study 1}\label{app:sim-ridge}
-To map the bias--variance trade-off across light and heavy shrinkage in simulation, Table~\ref{tab:sim-ridge} evaluates a ridge grid from $\rho=0$ to $\rho=64$ (300 runs, $N=100$, $\beta=1$, 40\% and 80\% replacement). Relative bias rises monotonically from $\rho=1$ upward. At 40\% replacement, $\rho=1$ gives both the smallest relative bias (0.10\%) and the smallest cross-fitted MAPE (1.32\%), whereas $\rho=16$ adds about 3 percentage points of bias. At 80\% replacement, $\rho=1$ again minimizes relative bias, $\rho=2$ and 4 minimize MAPE (4.45\%), and $\rho=16$ adds about 9 percentage points. Because the simulated covariate is unscaled and its training folds hold more censoring events than MATR folds, these numerical values of $\rho$ do not transfer directly to MATR. They illustrate the qualitative bias--variance trade-off. On MATR (Section~S13.1), relative bias likewise declines as $\rho$ drops, while cross-fitted MAPE is lowest at $\rho=4$ in May, $\rho=16$ in April, and nearly flat in June, and in-sample unpenalized fits achieve lower MAPE than cross-fitted fits across all three batches.
+To map the bias--variance trade-off across light and heavy shrinkage in simulation, Table~\ref{tab:sim-ridge} evaluates a ridge grid from $\rho=0$ to $\rho=64$ (300 runs, $N=100$, $\beta=1$, 40\% and 80\% replacement). Relative bias rises monotonically from $\rho=1$ upward. At 40\% replacement, $\rho=1$ gives both the smallest relative bias (0.10\%) and the smallest cross-fitted MAPE (1.32\%), whereas $\rho=16$ adds about 3 percentage points of bias. At 80\% replacement, $\rho=1$ again minimizes relative bias, $\rho=2$ and 4 minimize MAPE (4.45\%), and $\rho=16$ adds about 9 percentage points. Because the simulated covariate is unscaled and its training folds hold more censoring events than MATR folds, these numerical values of $\rho$ do not transfer directly to MATR. They illustrate the qualitative bias--variance trade-off. On MATR (Section~\ref{app:matr-ridge-caps}), relative bias likewise declines as $\rho$ drops, while cross-fitted MAPE is lowest at $\rho=4$ in May, $\rho=16$ in April, and nearly flat in June, and in-sample unpenalized fits achieve lower MAPE than cross-fitted fits across all three batches.
 
 \begin{table}[!htbp]
 \centering
@@ -208,7 +208,7 @@ Cross-fitted, $\rho=64$ & 4.93 (0.11) & 4.93 & 0.215 & 13.72 (0.26) & 13.72 & 0.
 \FloatBarrier
 
 \subsection{Conventional weight truncation}\label{app:sim-trunc}
-The thresholds of 10, 20, and 30 for log weights, which guard against numerical overflow, correspond to weights of roughly $2.2\times10^4$ and above. Table~\ref{tab:sim-trunc} compares them with conventional weight truncation at weights of 5, 10, and 20 and at the 99th percentile of each run's at-risk weights, using the same 300 runs as Table~\ref{tab:sim-ridge}. At 40\% replacement, weights rarely exceed 5, so fixed thresholds have little effect, whereas 99th-percentile truncation adds 0.7--1.1 percentage points of relative bias. At 80\% replacement, truncating cross-fitted weights at 20 cuts MAPE from 5.07\% to 3.84\% while shifting relative bias from $-1.14$\% to 0.54\%. Truncating at 5 or the 99th percentile drives relative bias up to 4.6--6.3\%. Truncating the log weights at 10 changes no estimate in either scenario. Sections~S13.1 and~S8.3 evaluate the same thresholds on MATR and XJTU.
+The thresholds of 10, 20, and 30 for log weights, which guard against numerical overflow, correspond to weights of roughly $2.2\times10^4$ and above. Table~\ref{tab:sim-trunc} compares them with conventional weight truncation at weights of 5, 10, and 20 and at the 99th percentile of each run's at-risk weights, using the same 300 runs as Table~\ref{tab:sim-ridge}. At 40\% replacement, weights rarely exceed 5, so fixed thresholds have little effect, whereas 99th-percentile truncation adds 0.7--1.1 percentage points of relative bias. At 80\% replacement, truncating cross-fitted weights at 20 cuts MAPE from 5.07\% to 3.84\% while shifting relative bias from $-1.14$\% to 0.54\%. Truncating at 5 or the 99th percentile drives relative bias up to 4.6--6.3\%. Truncating the log weights at 10 changes no estimate in either scenario. Sections~\ref{app:matr-ridge-caps} and~S8.3 evaluate the same thresholds on MATR and XJTU.
 
 \begin{table}[!htbp]
 \centering
@@ -285,6 +285,110 @@ April 2018 & 0.397 & 0.350 & $-0.047$\\
 MATR-CLO & 0.514 & 0.359 & $-0.155$\\
 \bottomrule
 \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\subsection{Ridge penalties, weight truncation, and estimated coefficients}\label{app:matr-ridge-caps}
+Table~\ref{tab:matr-ridge-caps} and Figure~S3 evaluate ridge values from 0 to 64, the Jeffreys-prior penalty, and weight truncation at 10 and 20 on the 200 paired replications of Table~S9, for cross-fitted (Panels~A--B) and in-sample (Panel~C) IPCW-KM. A numerical cap of 10 on the log weight shifted no estimate by more than 0.002 pp and is omitted.
+
+Under cross-fitting, a smaller penalty lowered relative bias in every batch, but MAPE behaved differently: it was lowest at $\rho=4$ in May, nearly flat in June, and lowest at $\rho=16$ in April. Truncating unpenalized cross-fitted weights at 10 gave the lowest cross-fitted MAPE in June and April at the price of positive bias. In May no known weight at an observed failure time exceeds 10, so the rows for known weights are unaffected by truncation. Unpenalized and Jeffreys-prior coefficients stay close to 1 on average, so the negative bias of cross-fitting comes from large weights in a minority of replications.
+
+Where those weights fall determines the sign of the error. A heavy weight on a failing unit pushes the weighted hazard increment toward 1 (median 0.99 in the four replications with a weight above 1,000) and pulls RMST down, and a heavy weight on a surviving unit pushes RMST up. The largest cross-fitted weight fell on a failing unit in 200 of 200 replications in May, 159 in April, and 89 in June. In June the errors therefore occur in both directions and average out, whereas in May and April the replications with a weight above 10 (11 and 18 of 200) account for most of the negative bias due to weight estimation ($-0.55$ of $-0.62$ and $-0.73$ of $-0.83$ pp).
+
+In-sample fitting removes the extreme weights. Without a penalty the largest weight at a failure time falls from 936, $1.5\times10^{7}$, and $1.3\times10^{6}$ to 11.1, 26.3, and 27.4 in May, June, and April, and MAPE drops below that of cross-fitted and IPCW-KM with known weights. June nevertheless keeps an upward bias of 1.46\%.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.94}
+\caption{Fixed ridge grid for the battery batches, conventional weight truncation, fitted-model summaries, and in-sample versus cross-fitted comparison on the 200 paired replications. Panel A: relative bias (with MCSE) and mean absolute percentage error (MAPE), in percent of complete-data RMST, for naive, known-weight, and five-fold cross-fitted IPCW-KM ($\rho\in\{0,1,2,4,16,64\}$ and Jeffreys-prior). Panel B: mean estimated censoring-model coefficient and maximum at-risk weight at observed failure times for the cross-fitted and in-sample fits of Panel A, Table~S9 (Jeffreys-prior penalized likelihood), and Table~S32 (mismeasured degradation indicator); coefficients are per IQR unit of the degradation indicator. Panel C reports paired in-sample IPCW-KM fits on the same 200 replications, with $\Delta$MAPE equal to in-sample minus cross-fitted MAPE (negative values favor in-sample); zero in-sample replications exceeded weight 1,000.}
+\label{tab:matr-ridge-caps}
+\textit{Panel A: relative bias and MAPE (cross-fitted IPCW-KM and references)}\par\smallskip
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{May} & \multicolumn{2}{c}{June} & \multicolumn{2}{c}{April}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Estimator & Rel.\ bias (MCSE) & MAPE & Rel.\ bias (MCSE) & MAPE & Rel.\ bias (MCSE) & MAPE\\
+\midrule
+Naive Kaplan--Meier & 2.813 (0.074) & 2.814 & 2.015 (0.024) & 2.015 & 2.501 (0.062) & 2.503\\
+IPCW-KM with known weights & 0.030 (0.122) & 1.413 & 1.185 (0.204) & 1.935 & 0.478 (0.227) & 2.200\\
+Known weights, truncated at 10 & 0.030 (0.122) & 1.413 & 1.460 (0.073) & 1.659 & 0.847 (0.156) & 1.832\\
+Known weights, truncated at 20 & 0.030 (0.122) & 1.413 & 1.373 (0.114) & 1.747 & 0.527 (0.222) & 2.151\\
+\midrule
+Cross-fitted, $\rho=0$ & $-0.591$ (0.225) & 1.626 & 1.176 (0.200) & 1.840 & $-0.353$ (0.404) & 2.809\\
+Cross-fitted, $\rho=0$, weight $\le10$ & $-0.238$ (0.125) & 1.273 & 1.426 (0.067) & 1.599 & 0.626 (0.156) & 1.830\\
+Cross-fitted, $\rho=0$, weight $\le20$ & $-0.385$ (0.155) & 1.420 & 1.353 (0.099) & 1.663 & 0.344 (0.213) & 2.112\\
+Cross-fitted, $\rho=1$ & $-0.396$ (0.203) & 1.507 & 1.230 (0.189) & 1.833 & $-0.081$ (0.366) & 2.644\\
+Cross-fitted, $\rho=2$ & $-0.222$ (0.181) & 1.412 & 1.277 (0.180) & 1.827 & 0.175 (0.328) & 2.492\\
+Cross-fitted, $\rho=4$ & 0.076 (0.143) & 1.271 & 1.354 (0.167) & 1.821 & 0.630 (0.257) & 2.239\\
+Cross-fitted, $\rho=16$ & 1.074 (0.078) & 1.281 & 1.643 (0.086) & 1.812 & 1.868 (0.091) & 2.015\\
+Cross-fitted, $\rho=16$, weight $\le10$ & 1.074 (0.078) & 1.281 & 1.696 (0.044) & 1.759 & 1.899 (0.083) & 1.989\\
+Cross-fitted, $\rho=16$, weight $\le20$ & 1.074 (0.078) & 1.281 & 1.677 (0.057) & 1.778 & 1.880 (0.088) & 2.003\\
+Cross-fitted, $\rho=64$ & 2.242 (0.071) & 2.249 & 1.916 (0.026) & 1.916 & 2.418 (0.062) & 2.421\\
+Cross-fitted, Jeffreys-prior & $-0.853$ (0.230) & 1.704 & 1.127 (0.206) & 1.827 & $-0.758$ (0.446) & 3.033\\
+\bottomrule
+\end{tabular*}
+\smallskip
+
+\textit{Panel B: mean estimated censoring-model coefficient (true value 1) and maximum at-risk weight at observed failure times (cross-fitted unless labeled in-sample)}\par\smallskip
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Mean estimated coefficient} & \multicolumn{3}{c}{Max weight at failure times}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Fit & May & June & April & May & June & April\\
+\midrule
+$\rho=0$ & 1.008 & 1.011 & 1.016 & 936 & $1.5\times10^{7}$ & $1.3\times10^{6}$\\
+$\rho=1$ & 0.987 & 0.979 & 0.987 & 352 & $1.3\times10^{6}$ & $3.3\times10^{5}$\\
+$\rho=2$ & 0.967 & 0.951 & 0.959 & 169 & $2.1\times10^{5}$ & $9.8\times10^{4}$\\
+$\rho=4$ & 0.929 & 0.901 & 0.904 & 59 & $1.6\times10^{4}$ & $1.3\times10^{4}$\\
+$\rho=16$ & 0.751 & 0.698 & 0.642 & 6.1 & 51.5 & 35.5\\
+$\rho=64$ & 0.392 & 0.365 & 0.250 & 2.4 & 3.2 & 2.3\\
+Jeffreys-prior penalized likelihood & 1.006 & 0.998 & 1.034 & 760 & $9.9\times10^{6}$ & $3.7\times10^{6}$\\
+\midrule
+IR + noise, $\rho=0$ & 0.946 & 0.913 & 0.926 & 278 & 813 & 1,252\\
+IR + noise, $\rho=4$ & 0.876 & 0.827 & 0.823 & 69 & 146 & 81\\
+IR + noise, $\rho=16$ & 0.713 & 0.654 & 0.587 & 9.3 & 14.6 & 7.5\\
+IR lagged 10 cycles, $\rho=0$ & 1.154 & 1.121 & 1.278 & 8.8 & $2.7\times10^{8}$ & $1.2\times10^{9}$\\
+IR lagged 10 cycles, $\rho=4$ & 1.026 & 0.976 & 1.046 & 6.4 & $1.8\times10^{4}$ & 3,778\\
+IR lagged 10 cycles, $\rho=16$ & 0.763 & 0.724 & 0.620 & 3.8 & 30.9 & 7.3\\
+IR every 25 cycles, $\rho=0$ & 1.110 & 1.077 & 1.199 & 11.6 & $3.1\times10^{8}$ & $2.2\times10^{5}$\\
+IR every 25 cycles, $\rho=4$ & 1.002 & 0.950 & 1.001 & 8.6 & $3.3\times10^{4}$ & 161\\
+IR every 25 cycles, $\rho=16$ & 0.763 & 0.714 & 0.605 & 4.6 & 36.4 & 5.1\\
+\midrule
+IR + noise, in-sample $\rho=0$ & 0.945 & 0.909 & 0.928 & 14.1 & 12.5 & 10.1\\
+IR lagged 10 cycles, in-sample $\rho=0$ & 1.151 & 1.111 & 1.268 & 7.2 & 29.4 & 30.1\\
+IR every 25 cycles, in-sample $\rho=0$ & 1.108 & 1.069 & 1.194 & 7.0 & 24.7 & 16.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\ContinuedFloat
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{(continued)}
+\textit{Panel C: in-sample IPCW-KM on the same 200 paired replications (relative bias, MAPE, paired $\Delta$MAPE minus cross-fitted in pp, and maximum at-risk weight at failure times)}\par\smallskip
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{May} & \multicolumn{4}{c}{June} & \multicolumn{4}{c}{April}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(l){10-13}
+In-sample fit & Rel.\ bias & MAPE & $\Delta$MAPE & Max $W$ & Rel.\ bias & MAPE & $\Delta$MAPE & Max $W$ & Rel.\ bias & MAPE & $\Delta$MAPE & Max $W$\\
+\midrule
+$\rho=0$ & 0.104 (0.098) & 1.082 & $-$0.544 & 11.1 & 1.463 (0.076) & 1.659 & $-$0.181 & 26.3 & 0.915 (0.125) & 1.627 & $-$1.182 & 27.4\\
+$\rho=0$, weight $\le10$ & 0.107 (0.097) & 1.078 & $-$0.195 & 10.0 & 1.494 (0.058) & 1.630 & $+$0.031 & 10.0 & 0.938 (0.121) & 1.606 & $-$0.224 & 10.0\\
+$\rho=1$ & 0.184 (0.095) & 1.065 & $-$0.442 & 10.3 & 1.488 (0.071) & 1.664 & $-$0.169 & 23.8 & 1.012 (0.118) & 1.614 & $-$1.030 & 24.5\\
+$\rho=2$ & 0.260 (0.093) & 1.054 & $-$0.358 & 9.5 & 1.510 (0.067) & 1.670 & $-$0.157 & 21.5 & 1.101 (0.112) & 1.609 & $-$0.883 & 22.1\\
+$\rho=4$ & 0.402 (0.089) & 1.042 & $-$0.228 & 8.2 & 1.549 (0.060) & 1.681 & $-$0.140 & 17.9 & 1.262 (0.101) & 1.618 & $-$0.620 & 18.1\\
+$\rho=16$ & 1.054 (0.077) & 1.250 & $-$0.031 & 4.4 & 1.700 (0.038) & 1.741 & $-$0.071 & 7.9 & 1.860 (0.073) & 1.906 & $-$0.108 & 7.0\\
+$\rho=64$ & 2.158 (0.071) & 2.168 & $-$0.081 & 2.3 & 1.893 (0.026) & 1.893 & $-$0.024 & 2.9 & 2.368 (0.063) & 2.372 & $-$0.050 & 2.3\\
+Jeffreys-prior & $-$0.094 (0.102) & 1.109 & $-$0.595 & 12.2 & 1.424 (0.083) & 1.652 & $-$0.175 & 31.5 & 0.700 (0.142) & 1.682 & $-$1.351 & 35.9\\
+\bottomrule
+\end{tabular}%
+}
 \end{table}
 
 \FloatBarrier

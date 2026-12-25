@@ -1,0 +1,699 @@
+\documentclass[12pt]{article}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xurl}
+\usepackage{placeins}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\captionsetup[figure]{justification=raggedright,singlelinecheck=false,skip=6pt}
+\captionsetup[table]{justification=raggedright,singlelinecheck=false,skip=6pt}
+\setcounter{topnumber}{5}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{8}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.80}
+\setlength{\textfloatsep}{10pt plus 3pt minus 2pt}
+\setlength{\floatsep}{8pt plus 3pt minus 2pt}
+\setlength{\intextsep}{8pt plus 3pt minus 2pt}
+\raggedbottom
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{\nolinkurl{https://doi.org/#1}}}
+\newcommand{\recordlink}[2]{\href{#1}{#2}}
+\newcommand{\SIref}[2]{#2}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtheorem{proposition}{Proposition}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Bias in weighted restricted mean lifetime estimation}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+\title{Finite-Sample Bias in Inverse-Probability-Weighted Restricted Mean Lifetime Estimation under Condition-Based Replacement\thanks{Short running head: Bias in weighted restricted mean lifetime estimation. Funding information: This research received no specific grant from any funding agency.}}
+\author{Yan Liu\thanks{Corresponding author. Email: \texttt{isua@163.com}. Affiliation: Zhengzhou Electromechanical Engineering Research Institute, No. 126, Jingguang Middle Road, Zhengzhou 450015, China.}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Under condition-based maintenance, deteriorating units are replaced before they fail. Replacement therefore acts as dependent censoring, and the naive Kaplan--Meier estimator overstates lifetime. Inverse-probability-of-censoring weighting corrects for this selection, but the finite-sample bias that remains even when the replacement probabilities are known exactly is poorly understood, and field data cannot reveal it. We derive bounds on the relative bias of each weighted hazard increment and decompose the error in restricted mean lifetime over failure times. We then impose known replacement policies on complete data from 124 lithium-ion cells and on simulated lifetimes. The bias depends mainly on the odds that a failing unit is replaced before it fails, relative to the number of units at risk, so a few early failures can produce most of it. With known weights and 40\% of cells replaced, it was at most 1\% under moderate dependence on degradation, but about half or more of the bias of the naive estimator remained under strong dependence with periodic inspection. Weight diagnostics did not reveal its magnitude. The bias can be computed before a policy is implemented, from units tested without preventive replacement, if field units degrade like those tested. At the longest horizon that met a 1\% tolerance, weighting was needed in only three of nine battery cases; in the other six the unweighted estimate was already within the tolerance.
+\end{abstract}
+
+\noindent\textbf{Keywords:} age replacement; condition-based maintenance; dependent censoring; inverse probability of censoring weighting; positivity; reliability; restricted mean survival time
+
+\section{Introduction}
+Warranty limits, spare-parts stocks, and planned replacement ages are set from lifetime estimates. Under condition-based maintenance, the data behind those estimates are subject to dependent censoring. Units are withdrawn once a monitored condition variable such as vibration, temperature, or internal resistance reaches an intervention level \citep{jardine2006,alaswad2017}, so the units closest to failure leave observation first. Reliability database studies have long noted that such exits confound intrinsic durability with the maintenance policy \citep{cooke1996b,bedford2004,langseth2006}. A Kaplan--Meier estimate that ignores the selection overstates lifetime. Warranty limits are then too long, replacement ages too late, and forecasts of spares demand too low.
+
+Most condition-based maintenance studies do not address this estimation bias. Work on inspection and replacement asks which policy to choose for a given degradation model \citep{quatrini2020,zhao2025,ulansky2025}, and work on remaining useful life asks how long an individual unit will last \citep{lei2018,tian2010,he2022}. Studies of censoring itself fix it as a fraction of lifetime \citep{gao2025}, simulate it to rank models \citep{baskay2025,overcomingdc,bahrini2026}, or attribute it to unrecorded causes through copula models \citep{emura2018,deresa2021,deresa2024,czado2023}.
+
+When the condition variables that drive replacement are recorded, inverse-probability-of-censoring weighting (IPCW) can correct the selection. Under sequential exchangeability and positivity it identifies the lifetime distribution that would hold without preventive replacement \citep{robins1992}, and weighted Kaplan--Meier, multi-state, and restricted mean survival time (RMST) estimators build on it \citep{satten2001,datta2002,wang2018rmst}. What weighting does not tell the analyst is how much bias is left. Failure times after replacement are never observed, so the corrected curve cannot be checked against field data.
+
+There is reason to expect that some bias is left. Weighted survival curves can remain too high when samples are small and selection is strong \citep{howe2011}, although weighting reduces bias over a range of sample sizes and censoring strengths \citep{willems2018}. Both studies estimate the weights, and an estimated weight mixes two errors: a wrong or noisy censoring model, and the bias that the estimator would keep if the probabilities were known. Only the first can be reduced by better modeling. The second is much less understood. \citet{chen2026ipcw}, the study closest to ours, use true censoring probabilities to compare ways of entering the weights and favor the time-varying product-limit form studied here. They report a small bias at $n=100$ that shrinks with sample size, but they do not explain it, and they treat baseline covariates only. In a resampling design with 3,000 individuals, weighted Kaplan--Meier was nearly unbiased with known and with estimated weights \citep{landsiedel2025}. Survey-sampling theory gives an $O(1/N)$ bias for a single weighted ratio \citep{sarndal1992}, but not how that error accumulates over the steps of a survival curve, which units generate it, or when it fails to vanish.
+
+This paper asks how much bias remains when the replacement probabilities are known, and where it comes from. We study the IPCW Kaplan--Meier (IPCW-KM) estimator of marginal RMST, the restricted mean lifetime in the absence of preventive replacement, when a time-varying degradation indicator drives replacement. Marginal RMST is measured in time units and needs no extrapolation beyond the chosen horizon. At a candidate replacement age it is also the mean length of a replacement cycle, the denominator of the cost rate that sets replacement ages (Section~\ref{sec:simulation}). We impose a known stochastic replacement policy on complete run-to-failure data. Degradation paths and failure times stay as observed, exact censoring probabilities become available, and every estimate can be compared with its complete-data value (Figure~\ref{fig:study-design}). This extends plasmode simulation \citep{franklin2014} to degradation-driven replacement.
+
+The answer is that the bias of the estimated hazard increment at each failure time depends mainly on the odds that the failing unit is replaced before it fails, relative to the number of units still at risk. We denote this quotient by $\omega_u$ and refer to it as the \emph{scaled censoring odds}. When it is large, the failure is usually censored by an earlier replacement, and the estimator cannot make up for this in the few replications in which the failure is observed (Figure~\ref{fig:study-design}, Panel~D). A few failures with $\omega_u$ above a cut-off of 0.1 (Section~\ref{sec:pl-bias}) can produce most of the bias. The paper makes three contributions.
+\begin{enumerate}
+\item \emph{Source of the bias.} We bound the relative bias of the hazard increment at a failure time by functions of the censoring odds of the failing unit and the number of units at risk, and we decompose the error in marginal RMST exactly over the failure times. The analysis gives three testable predictions (Section~\ref{sec:pl-bias}).
+\item \emph{Magnitude and detectability.} With 40\% of cells replaced, known weights leave a bias of at most 1.0\% when replacement depends moderately on degradation, but they can leave most of the bias of the naive estimator when the dependence is strong. Weight diagnostics do not reveal the magnitude of the bias, and estimating the weights does not remove it. Where it is large, confidence intervals cover the target too rarely and replacement decisions cost more (Sections~\ref{sec:june}--\ref{sec:simulation}).
+\item \emph{A bias assessment before implementation.} Applied to units tested without preventive replacement, the same calculation finds the longest horizon at which a planned analysis meets a bias tolerance, identifies the failures that contribute most to the bias, and shows whether weighting is needed there. It is meant for fleets whose service conditions may differ from the test, so that field data have to be weighted. Where the test represents the units in service and is large enough, its own estimate should be used instead (Section~\ref{sec:audit-section}).
+\end{enumerate}
+
+Section~\ref{sec:formulation} defines the observation model and target, Section~\ref{sec:methodology} the estimators and the source of the bias, and Section~\ref{sec:design} the data and simulations. Section~\ref{sec:results} first gives the magnitude of the bias, then tests the three predictions, and then turns to estimated weights and practical consequences. Section~\ref{sec:audit-section} describes the bias assessment and applies it. Tables, figures, and sections with the prefix~S are in the Supporting Information (SI).
+
+\section{Observation model and target}\label{sec:formulation}
+\subsection{Identification under condition-based replacement}\label{sec:background}
+Consider a discrete-time decision grid indexed by cycles or monitoring epochs $t$. Let $T_i$ be unit $i$'s failure time without preventive replacement and $C_i$ its replacement time under a specified policy. Observation ends at $\widetilde T_i=\min(T_i,C_i)$ with failure indicator $\Delta_i=I(T_i\le C_i)$, and $\bar L_{it}=\{z_{is}:s\le t\}$ records the degradation indicator $z_{is}$ through epoch $t$ (symbols are listed in Table~\SIref{tab:notation}{S1}). Within each eligible epoch, failure is processed before replacement: a unit failing at $t$ exits as an observed failure, and only survivors $\{C_i\ge t,\,T_i>t\}$ remain eligible for replacement at $t$.
+
+Without further assumptions, $(\widetilde T,\Delta)$ does not identify the marginal distribution of $T$ \citep{tsiatis1975}. Time-varying IPCW identifies it over a prespecified horizon $[0,H]$ under consistency (neither monitoring nor the replacement policy alters a unit's failure time before withdrawal) together with two conditions \citep{robins1992,robins2000,hernan2000,cole2008}:
+\begin{enumerate}
+\item \emph{Sequential exchangeability} (no unmeasured confounders for censoring). At every eligible epoch $t$, among units still unfailed and unreplaced, the discrete-time replacement hazard $q_{it} := P(C_i=t\mid C_i\ge t,\,T_i>t,\,\bar L_{it})$ satisfies
+\begin{equation}
+P(C_i=t\mid C_i\ge t,\,T_i=u,\,\bar L_{it})
+=q_{it}
+\qquad\text{for all }u>t.
+\label{eq:sequential-exchangeability}
+\end{equation}
+\item \emph{Positivity}. At every eligible epoch $t<H$, every covariate history occurring among no-replacement survivors keeps a positive probability of remaining uncensored,
+\begin{equation}
+1-q_{it}=P(C_i>t\mid C_i\ge t,\,T_i>t,\,\bar L_{it})>0.
+\label{eq:positivity}
+\end{equation}
+\end{enumerate}
+Positivity can hold formally and still be violated in practice. A \emph{practical} (or near) \emph{violation} occurs when some units that would fail before $H$ have so small a probability of remaining unreplaced until then that their failures are rarely observed in a sample of the size at hand \citep{petersen2012}.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_1.pdf}
+\caption{Evaluation design. Panel A: in field data, preventive replacement at time $C$ censors the failure time $T$. Panel B: a complete run-to-failure trajectory supplies the reference value, and the imposed policy supplies $C$ and exact censoring probabilities. Panel C: the two sources of error (Section~\ref{sec:compare}); HT, Horvitz--Thompson. Panel D: a failure with large scaled censoring odds and 42 cells at risk. Left, one square per replication. Right, the hazard increment that would offset the replications in which the failure is censored, and the increment that the weighted ratio gives (Section~\ref{sec:pl-bias}).}
+\label{fig:study-design}
+\end{figure}
+
+\subsection{Marginal restricted mean lifetime}\label{sec:estimands}
+For a prespecified horizon $H>0$, the target is marginal RMST, the mean lifetime up to $H$ if preventive replacement were removed \citep{young2020}. \emph{Marginal} refers to the marginal distribution of $T$; competing-risks analysis calls the same quantity \emph{net}:
+\begin{equation}
+\mu_0(H)=E\{\min(T,H)\}=\int_0^H S_0(u)\,du,
+\qquad S_0(u)=P(T>u).
+\label{eq:net-rmst}
+\end{equation}
+It is finite, is measured in time units, and does not require proportional hazards \citep{uno2014,royston2013}. To isolate the error caused by censoring, we condition on the $N$ complete trajectories, as in design-based survey sampling \citep{sarndal1992}, and measure every estimate against the marginal RMST of the complete data, which we call \emph{complete-data RMST},
+\begin{equation}
+\mu_{0,N}(H)=\frac{1}{N}\sum_{i=1}^{N}\min(T_i,H).
+\label{eq:finite-cohort-rmst}
+\end{equation}
+
+Marginal RMST should not be confused with the restricted mean time to failure or preventive replacement, $E\{\min(T,C,H)\}$, which is the mean service time actually delivered under the policy (the expected length of a replacement cycle, truncated at $H$). It is never above $\mu_0(H)$ and can be estimated without weights. Section~\SIref{app:monotone}{S2.1} gives conditions under which the naive Kaplan--Meier limit lies above $\mu_0(H)$, a relative of the healthy-worker-survivor effect \citep{robins1986,hernan2004}, and Section~\SIref{app:cif-ordering}{S2.2} relates it to the restricted mean time lost to failure.
+
+\section{Estimators and source of the bias}\label{sec:methodology}
+\subsection{Replacement policy and estimators}\label{sec:policy}
+Let $\kappa>0$ be a baseline replacement hazard, $\beta$ the log hazard-ratio coefficient of the scaled degradation indicator $z_{it}$, and $z_0$ a centering constant. Survivors $\{C_i\ge t,\,T_i>t\}$ face the complementary log-log (cloglog) replacement hazard
+\begin{equation}
+q_{it}=P(C_i=t\mid C_i\ge t,\,T_i>t,\,z_{i1},\ldots,z_{it})
+=1-\exp\left[-\kappa\exp\{\beta(z_{it}-z_0)\}\right].
+\label{eq:policy-hazard}
+\end{equation}
+At epochs without a decision, such as the cycles between periodic inspections, $q_{it}=0$. The coefficient $\beta$ sets how strongly replacement depends on degradation. A small $\beta$ spreads replacement over a wide range of degradation levels, and a large one approaches a deterministic control-limit policy, which replaces a unit as soon as its indicator exceeds a fixed level. Replacement is drawn from recorded history and independent uniform random variables, so conditions~\eqref{eq:sequential-exchangeability} and~\eqref{eq:positivity} hold by construction. The exact probability of remaining unreplaced immediately before $u$ is
+\begin{equation}
+G_i(u^-)=\prod_{t<u}(1-q_{it})
+=\exp\left\{-\sum_{t<u}\kappa\exp[\beta(z_{it}-z_0)]\right\},
+\label{eq:censor-survival}
+\end{equation}
+over eligible epochs $t<u$.
+
+Let $Y_i(u)=I(\widetilde T_i\ge u)$ and let $W_i(u)$ be the inverse-probability weight, $1/\widehat G_i(u^-)$ when estimated and $1/G_i(u^-)$ when known. The IPCW-KM survival estimator \citep{satten2001} is
+\begin{equation}
+\widehat S_W(t)=\prod_{u\le t}\left[1-
+\frac{\sum_i W_i(u)\Delta_i I(\widetilde T_i=u)}{\sum_i W_i(u)Y_i(u)}\right],
+\label{eq:weighted-product-limit}
+\end{equation}
+integrated up to $H$, with the last step held flat if no unit remains at risk. Setting $W_i(u)\equiv 1$ gives naive Kaplan--Meier. Weights are unstabilized and, unless stated, untruncated; stabilization factors that depend only on $u$ cancel in Equation~\eqref{eq:weighted-product-limit}. As a reference we use the Horvitz--Thompson estimator (IPCW-HT) with known weights, $H-N^{-1}\sum_{i}\{\Delta_i/G_i(\widetilde T_i^-)\}\max(H-\widetilde T_i,0)$ \citep{horvitz1952,sarndal1992}. It is linear in the weights and conditionally unbiased for $\mu_{0,N}(H)$ (Section~\SIref{app:ht-unbiasedness}{S2.3}).
+
+Estimated weights come from the discrete-time cloglog model
+\begin{equation}
+\widehat q_{it}=1-\exp\left[-\exp\left\{\alpha+\boldsymbol\theta^{\mathsf T}\mathbf x_{it}\right\}\right],
+\label{eq:fitted-cloglog}
+\end{equation}
+where $\mathbf x_{it}$ is $z_{it}$ in the main specification. The slopes $\boldsymbol\theta$ may carry a ridge penalty $\rho\|\boldsymbol\theta\|_2^2/2$. We compare in-sample fitting with five-fold unit-level cross-fitting \citep{chernozhukov2018,westling2024}. Estimating the weights in sample can lower variance even below that of known weights \citep{robins2000,hirano2003}. Cross-fitting is designed for Neyman-orthogonal estimators, which IPCW-KM is not, so errors in $\widehat G_i(u^-)$ enter the curve at first order.
+
+\subsection{Two sources of error}\label{sec:compare}
+In replication $r$, the percentage error of a marginal RMST estimate $\widehat\mu_r(H)$ is
+\begin{equation}
+e_r=100\,\frac{\widehat\mu_r(H)-\mu_{0,N}(H)}{\mu_{0,N}(H)},
+\label{eq:evaluation-metrics}
+\end{equation}
+with superscripts for estimated weights ($e^{\mathrm{est}}_r$), known weights ($e^{\mathrm{known}}_r$), and no weights ($e^{\mathrm{naive}}_r$). When all estimators see the same simulated replacement times,
+\begin{equation}
+e^{\mathrm{est}}_r=\underbrace{e^{\mathrm{known}}_r}_{\text{error with known weights}}
++\underbrace{\left(e^{\mathrm{est}}_r-e^{\mathrm{known}}_r\right)}_{\text{error due to weight estimation}}.
+\label{eq:decomposition}
+\end{equation}
+The split is an identity. It is informative because the imposed policy supplies the first term, which field data never do. The mean of $e^{\mathrm{known}}_r$ over replications is the finite-sample \emph{bias with known weights}. It is the bias that remains even when the censoring model is exactly right. The error due to weight estimation is signed: it can add to the error with known weights or offset part of it.
+
+Practical violations of positivity are usually judged from the weights of the units still observed. With $n_u=\sum_iY_i(u)\ge1$, we report the relative effective sample size (ESS) \citep{kish1965}
+\begin{equation}
+\frac{\mathrm{ESS}(u)}{n_u}
+=\frac{\{\sum_{i:Y_i(u)=1}W_i(u)\}^2}
+{n_u\sum_{i:Y_i(u)=1}W_i(u)^2}
+\label{eq:ess}
+\end{equation}
+together with the largest weight at observed failure times.
+
+\subsection{Source of the bias: failures with large censoring odds}\label{sec:pl-bias}
+Condition on the complete data and let $E_C$ denote expectation over the replacement times, which are drawn independently across units. At a failure time $u\le H$, let $\mathcal R_u=\{i:T_i\ge u\}$ be the complete-data risk set of size $k_u$, $d_u$ the number of failures, $\lambda_u=d_u/k_u$ the complete-data hazard increment, and $S_N(t)=\prod_{u\le t}(1-\lambda_u)$. With known weights the estimated increment is a ratio, $\widehat\lambda_u=D_u/K_u$, where $D_u=\sum_{i:T_i=u}I(C_i\ge u)/G_i(u^-)$ and $K_u=\sum_{i\in\mathcal R_u}I(C_i\ge u)/G_i(u^-)$ are unbiased for $d_u$ and $k_u$, and $0/0=0$. Let
+\begin{equation*}
+\eta_i(u)=\frac{1-G_i(u^-)}{G_i(u^-)}=\frac{1}{G_i(u^-)}-1
+\end{equation*}
+be the \emph{censoring odds} of unit $i$: the odds that it is replaced before $u$.
+
+\paragraph{One failing unit}
+Most failure times in the data below have a single failing unit, and there the bias of the hazard increment can be bounded exactly.
+
+\begin{proposition}\label{prop:loss}
+Suppose that replacement times are drawn independently across units, that exactly one unit fails at $u$, with censoring odds $\eta$, and that $G_i(u^-)>0$ for every unit at risk. Let $A$ be the contribution of the other units at risk to $K_u$. Then $E_C(\widehat\lambda_u)=E_C\{1/(1+\eta+A)\}$, and the relative downward bias of the estimated hazard increment, $\ell_u=1-E_C(\widehat\lambda_u)/\lambda_u$, satisfies
+\begin{equation}
+1-\frac{k_u}{1+\eta}\;\le\;\ell_u\;\le\;\frac{\eta}{k_u+\eta}.
+\label{eq:single-unit}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The failure is observed with probability $G=1/(1+\eta)$, independently of $A$. Its weight is then $1+\eta$ and $\widehat\lambda_u=(1+\eta)/(1+\eta+A)$. Otherwise $\widehat\lambda_u=0$. Taking expectations gives the first statement. Since $E_C(A)=k_u-1$ and $a\mapsto1/(1+\eta+a)$ is convex, Jensen's inequality gives $E_C(\widehat\lambda_u)\ge1/(k_u+\eta)$. Since $A\ge0$, $E_C(\widehat\lambda_u)\le1/(1+\eta)$. Multiplying by $k_u=1/\lambda_u$ gives~\eqref{eq:single-unit}.
+\end{proof}
+
+An unbiased estimator would need the rare observed failure to count $1+\eta$ times out of $k_u$. The weighted ratio cannot do this, because the same weight enters its denominator and a hazard increment cannot exceed~1. Under condition-based replacement the unit that fails usually has larger odds than its peers, and the estimated hazard is then typically too low on average and the survival curve too high. The proposition does not fix the sign in every case. Its lower bound is positive only when $1+\eta>k_u$, and if units still at risk have larger odds than the one that fails, $\ell_u$ can be slightly negative.
+
+What matters is $\eta$ relative to $k_u$. We write $\omega_u=\eta/k_u$ for the \emph{scaled censoring odds} of a failure and use $\omega_u>0.1$ as a cut-off. Below that value the hazard increment is underestimated by less than one tenth. At $\omega_u=1$ the underestimation can reach one half, and at $\omega_u=10$ it is at least 90\% whatever the other units contribute. The cut-off concerns the bias, not how rarely the failure is observed. Among 42 units a failure with $\omega_u>0.1$ is observed in fewer than one fifth of replications, but among four units odds of 0.45 already exceed the cut-off, although the failure is observed in 69\% of replications.
+
+A cell from the June 2017 batch (Section~\ref{sec:matr}) serves as an example. It fails at cycle 300 with $\eta=55.5$ and 42 cells at risk, so that $\omega_u=1.3$. The failure is observed in 1.8\% of replications. To make up for the other replications its hazard increment would have to be $56.5/42=1.35$, but the weighted ratio gives only about $56.5/97.5=0.58$ (Figure~\ref{fig:study-design}, Panel~D).
+
+The quantity $\omega_u$ makes the practical violation of positivity described in Section~\ref{sec:background} measurable for this estimator. It scales the odds of the unit that fails by the number at risk, and Proposition~\ref{prop:loss} turns the result into bounds on the bias of the hazard increment. The same odds of 55 cause a large bias among 42 units and a negligible one among 4,000.
+
+\paragraph{General approximation}
+Let $\bar\eta^{\,\mathrm{risk}}_u$ and $\bar\eta^{\,\mathrm{fail}}_u$ be the mean censoring odds over $\mathcal R_u$ and over the units failing at $u$. If $\bar\eta^{\,\mathrm{risk}}_u/k_u\ll1$ and observed risk sets are nonempty, a second-order expansion of the ratio gives
+\begin{equation}
+E_C(\widehat\lambda_u)-\lambda_u
+\approx\delta_u
+:=\frac{d_u}{k_u^2}\left(\bar\eta^{\,\mathrm{risk}}_u-\bar\eta^{\,\mathrm{fail}}_u\right).
+\label{eq:ratio-bias-main}
+\end{equation}
+Carrying these errors through the product-limit curve gives an approximation to the bias in marginal RMST of order $1/k$, where $k\asymp N$ is the scale of the risk sets up to $H$ (Section~\SIref{app:bias-approx}{S3}). If replacement ignores condition, all units at risk have the same odds and the approximation is zero. If replacement follows degradation, the units that fail have higher odds than their peers, $\delta_u<0$, and marginal RMST is biased upward. For fixed odds the bias falls as $1/N$.
+
+The approximation explains the direction of the bias and its scaling under moderate weights. It overstates the magnitude when the scaled censoring odds are large, because it replaces $\eta/(k_u+\eta)$ by $\eta/k_u$, which has no upper limit.
+
+\paragraph{Exact decomposition over failure times}
+No approximation is needed to decompose the error over failure times. The discrete Duhamel equation \citep{gill1990} gives, for any two sets of hazard increments,
+\begin{equation}
+\widehat\mu_{\mathrm{known}}(H)-\mu_{0,N}(H)=\sum_{u\le H}
+\Bigl\{\prod_{v<u}(1-\widehat\lambda_v)\Bigr\}(\lambda_u-\widehat\lambda_u)
+\int_u^H\prod_{u<v\le t}(1-\lambda_v)\,dt .
+\label{eq:attribution}
+\end{equation}
+Averaging each term over replications gives the contribution of each failure time to the bias with known weights. The integral shows why early failures matter: an error made at $u$ is carried to every later time up to $H$.
+
+\paragraph{Predictions}
+Three consequences can be tested.
+\begin{enumerate}
+\item[P1.] The bias of the hazard increment at a failure time follows $\omega_u$. A few failures with large $\omega_u$ can therefore produce most of the bias in marginal RMST, even while most of the sample is still at risk.
+\item[P2.] The bias grows with the replacement hazard that units accumulate before failure, which depends jointly on $\beta$ and on the level that the degradation indicator has reached when replacement decisions are made. Adding units reduces it, but slowly until the number at risk is large relative to the odds of the units that fail.
+\item[P3.] Weight diagnostics do not reveal the magnitude of the bias. The bias at $u$ depends on the odds of the units that fail at $u$ in the \emph{complete} data, whereas diagnostics are computed on the units still \emph{observed} at $u$. A unit with large odds has usually been replaced by then.
+\end{enumerate}
+
+\section{Data and simulations}\label{sec:design}
+\subsection{Evaluation}\label{sec:metrics}
+Each replication draws one set of replacement times on fixed complete trajectories, and all estimators in a comparison share the same draws \citep{morris2019}. In the simulation studies, each run also generates a new sample of units, and error is measured against that sample's $\mu_{0,N}(H)$. Relative bias is the mean of $e_r$. We call the bias with known weights, as a percentage of the bias of the naive estimator, the \emph{residual share}. Accuracy is summarized by the mean absolute percentage error (MAPE), the mean of $|e_r|$, which rare extreme weights affect less than squared error. Monte Carlo standard errors (MCSE) are given in parentheses, and differences between percentages are in percentage points (pp). For the batteries, biases without weights and with known weights and comparisons of estimated weights each rest on 20,000 replications, and weight diagnostics on 2,000. Analyses that refit many models rest on 200, and we say so where we quote them.
+
+\subsection{Battery cells}\label{sec:matr}
+We analyze 124 lithium iron phosphate/graphite cells from three batches of the MATR Experimental Data Platform (Table~\ref{tab:matr-batches}) \citep{severson2019,attia2020}. June 2017 has directly observed end-of-life (EOL) crossings below 0.88~Ah, 80\% of nominal capacity, and is the primary benchmark. May 2017 and April 2018 use archive-reported cycle lives (Sections~\SIref{app:endpoint-rule}{S4.1}--\SIref{app:capacity}{S4.2}). The reference horizon $H_0$ is the batch median lifetime. We also give $H/t_{0.9}$, where $t_{0.9}$ is the 90th percentile of the complete failure times.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Data and replacement policies. Panel A: the three battery batches under the $\beta=1$ policy (40\% replaced over complete lives). $H_0$, batch median lifetime; $t_{0.9}$, 90th percentile of complete failure times; $\mu_{0,N}(H_0)$, complete-data marginal RMST; $\kappa$, calibrated baseline replacement hazard; replaced by $H_0$, exact expected proportion of cells replaced before $\min(T_i,H_0)$. Panel B: battery policies and simulation settings; values of $\beta$ cannot be compared across studies, because the degradation indicator is scaled differently.}
+\label{tab:matr-batches}
+\textit{Panel A: battery batches}\par\smallskip
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrlrrrrr@{}}
+\toprule
+Batch & $N$ & EOL source & $H_0$ (cycles) & $H_0/t_{0.9}$ & $\mu_{0,N}(H_0)$ (cycles) & $\kappa$ ($\times 10^{-4}$) & Replaced by $H_0$\\
+\midrule
+May 2017 & 41 & Archive-reported (5 merged) & 842.0 & 0.59 & 761.00 & 2.0699 & 26.5\%\\
+June 2017 & 43 & Directly observed $<0.88$~Ah & 481.0 & 0.93 & 456.53 & 3.4369 & 33.5\%\\
+April 2018 & 40 & Archive-reported & 964.5 & 0.72 & 892.05 & 5.2614 & 31.3\%\\
+\bottomrule
+\end{tabular}%
+}
+\medskip
+
+\textit{Panel B: policies and settings}\par\smallskip
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrl@{}}
+\toprule
+Policy or setting & Study & Unit of the indicator & $\beta$ & Hazard ratio per unit & Replaced\\
+\midrule
+$\beta=1$ policy & Batteries & Pooled IQR & 1 & 2.7 & 40\% (also 10--60\%)\\
+$\beta=4$ policies & Batteries & Pooled IQR & 4 & 55 & 40\%\\
+(40\%, $\beta=1$) & Simulation Study 1 & Unscaled & 1 & 2.7 & 40\%\\
+(80\%, $\beta=3$) & Simulation Study 1 & Unscaled & 3 & 20 & 80\%\\
+--- & Simulation Study 2 & IQR of the sample & 4 & 55 & 40--80\%\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The degradation indicator is the log ratio of the five-cycle trailing median of internal resistance (IR) to its median over cycles 1--50. It is scaled by the pooled unit-weighted IQR and centered at the 70th percentile. Replacement is possible from cycle 51. The $\beta=1$ policy, whose replacement hazard rises 2.7-fold per IQR of the indicator, allows replacement at every cycle. Three policies with $\beta=4$, a 55-fold rise per IQR, allow replacement at every cycle or only at inspections every 25 or 50 cycles. The first inspection is at cycle 51 unless stated otherwise. Because failures fall at different points of an inspection schedule, we also run every periodic policy with each possible first inspection, at cycles 51 to 75 or 51 to 100. Every policy is calibrated to replace 40\% of cells over their complete lives unless another proportion is stated. The $\beta=1$ policy is also run with proportions from 10\% to 60\%.
+
+On the replications of the $\beta=1$ policy we compare in-sample and five-fold cross-fitted censoring models without a penalty and with ridge penalties, a Jeffreys-prior penalty \citep{firth1993,kosmidis2021}, nested cross-validation, and weight truncation \citep{cole2008}. Further analyses vary the covariate supplied to the censoring model, its measurement error, the baseline hazard, and the EOL threshold. Fitting details are in Section~\SIref{app:notation}{S1}, and Table~\SIref{tab:analysis-overview}{S3} lists all analyses.
+
+\subsection{Simulation studies and a bearing check}\label{sec:sim-design}
+Simulation Study~1 varies $\beta$, the proportion replaced, and the sample size. Lifetimes are log-normal, centered near 60 epochs and bounded to $[12,120]$. The degradation indicator rises with relative lifetime $t/T_i$ and has a unit random effect, and replacement depends only on its realized value (Section~\SIref{app:simulation-validation}{S4.3}). The horizon $H=90$ is about $0.88\,t_{0.9}$. The setting with 40\% replacement and $\beta=1$, written (40\%, $\beta=1$), has $N=100$ unless stated. The setting with 80\% replacement and $\beta=3$, written (80\%, $\beta=3$), is run with $N$ from 25 to 800. Further scenarios with measurement error, misspecification, and other changes are listed in Table~\SIref{tab:simulation-design}{S2}. For four settings we also compute the coverage of bootstrap confidence intervals and the cost of age-replacement decisions based on the estimated curves (Section~\SIref{app:sim-inference}{S11.1}).
+
+Simulation Study~2 checks the results under a different failure mechanism, the first passage of a Wiener degradation process with random drift, with replacement depending on the current level and $\beta=4$ (Section~\SIref{app:first-passage}{S4.4}).
+
+The $\beta=1$ and $\beta=4$ policies always refer to the batteries, and settings in parentheses to Simulation Study~1 (Table~\ref{tab:matr-batches}, Panel~B).
+
+A further dataset, 15 XJTU-SY bearings run to failure \citep{wang2020}, serves one comparison that the batteries cannot give: the same units under a policy based on the raw vibration amplitude or on its logarithm. The policy again replaces 40\% of units over their complete lives. Section~\SIref{app:xjtu}{S8} gives the design and the full results.
+
+\FloatBarrier
+
+\section{Results}\label{sec:results}
+\subsection{Bias remains when the weights are known}\label{sec:june}
+With exact replacement probabilities, IPCW-KM still overstated complete-data RMST in every battery batch under the $\beta=1$ policy, by 0.1--1.0\%, against 2.0--2.9\% for naive Kaplan--Meier (Table~\ref{tab:matr-estimators}). Known weights removed 95\% of the bias of the naive estimator in May but only about half in June.
+
+The mean understates the typical error in June. The median error there was 1.55\% (Section~\SIref{app:mech-origin}{S6.1}), because a rare large underestimate offsets a common overestimate. Section~\ref{sec:origin} traces both to two cells.
+
+The weights themselves are not at fault. IPCW-HT uses the same weights linearly, and its mean error was within 0.03\% of zero in all three batches. It was less accurate, however: its MAPE exceeded that of IPCW-KM with known weights in every batch and that of naive Kaplan--Meier in June and April.
+
+Whether such a bias matters depends on the policy. Even with complete data, drawing a new sample of cells would give marginal RMST a standard error of 1.75--2.01\% (Table~\SIref{tab:matr-tv-baseline}{S31}). Under the $\beta=1$ policy, bias with known weights at $H_0$ amounts to 0.07--0.49 of a standard error, a minor part of the uncertainty in any single analysis. Under inspection every 25 cycles with $\beta=4$, averaged over inspection schedules, it amounts to 0.9--1.8 standard errors (Section~\ref{sec:large}). Unlike sampling error, it also does not average out when such analyses are repeated.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Error of marginal RMST in the battery batches at $H_0$ under the $\beta=1$ policy, with no weights and with known weights, in percent of complete-data RMST (20,000 replications, MCSE in parentheses). Bias is the mean of $e_r$ and MAPE the mean of $|e_r|$.}
+\label{tab:matr-estimators}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{May 2017} & \multicolumn{2}{c}{June 2017} & \multicolumn{2}{c}{April 2018}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Estimator & Bias & MAPE & Bias & MAPE & Bias & MAPE\\
+\midrule
+Naive Kaplan--Meier & 2.86 (0.01) & 2.86 & 2.01 ($<$0.01) & 2.01 & 2.55 (0.01) & 2.55\\
+IPCW-KM, known weights & 0.14 (0.01) & 1.44 & 0.98 (0.02) & 2.11 & 0.55 (0.02) & 2.40\\
+IPCW-HT, known weights & $-$0.02 (0.02) & 1.95 & 0.03 (0.07) & 3.20 & 0.01 (0.04) & 3.48\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The bias follows the scaled censoring odds (P1)}\label{sec:origin}
+Even a small bias can rest on very few units. Under the $\beta=1$ policy, two early failures produced almost all of the June bias. They occurred at cycles 300 and 335, when 42 and 41 cells were still at risk, and each cell had less than a 2\% chance of remaining unreplaced that long. Together they accounted for 98\% of the bias with known weights (Figure~\ref{fig:origin}, Panel~A). Removing them, with policy and horizon unchanged, left a bias with known weights of 0.02\% and lowered the bias of the naive estimator to 0.46\%. Both June biases therefore rest on two of 43 cells.
+
+The scaled censoring odds separate the batches, and the size of the risk set does not: 21 or 22 cells remained at risk at the last failure in each (Table~\ref{tab:origin}). June had two failures with $\omega_u>0.1$ (1.3 and 1.9). April also had two (0.4 and 0.7), and they accounted for 86\% of its bias. May had none, its largest $\omega_u$ was 0.07, and its small bias was spread over many failures.
+
+The relative bias $\ell_u$ of each hazard increment lay between the bounds of Proposition~\ref{prop:loss} and close to the upper one (Figure~\ref{fig:origin}, Panel~B). For the June failure at cycle 300 the hazard increment was underestimated by 57\%, equal to the upper bound to two digits, whereas the second-order approximation gives 129\%. The resulting approximation of the bias in marginal RMST was accordingly close to the simulated value in May but 2.5 times too high in June (Table~\SIref{tab:matr-bias-approx}{S11}). Under 25-cycle inspection with $\beta=4$, the values of $\omega_u$ for the same cells ranged from below 0.01 to beyond $10^3$, and most values of $\ell_u$ again lay close to the upper bound. At two June failures with $\omega_u<0.02$ they were slightly negative ($-2\%$ and $-4\%$), because other cells at risk had larger odds than the one that failed.
+
+By Proposition~\ref{prop:loss}, the hazard increment at a failure time with one failing unit and $\omega_u\le0.1$ is underestimated by less than one tenth, so each such failure can contribute only a limited bias. How much they contribute together, and how many failures exceed the cut-off, are empirical questions. Under the three $\beta=4$ policies, 4--9 of the 20--22 failures in each batch had $\omega_u>0.1$, and they produced 88--100\% of the bias. In the (80\%, $\beta=3$) setting of Simulation Study~1, where risk sets are small and odds extreme, most failures exceeded the cut-off. The bias arose early: in all six simulation settings examined, 64--85\% of it came from failures at which at least half of the sample was still at risk (Table~\SIref{tab:mech-scale}{S20}).
+
+Small biases differed in origin. In the (40\%, $\beta=1$) simulation setting, failures with $\omega_u>0.1$ produced only 4\% of a bias of 0.2\%, which was spread over many failures (Table~\SIref{tab:masked-share}{S14}). In April they produced 86\% of a bias of 0.55\%.
+
+What a single analysis would show in June depends on whether either of the two cells happens to remain unreplaced until it fails. In 97.0\% of replications neither did. Their failures were then missing from the data, and IPCW-KM with known weights overstated marginal RMST by 1.59\% on average. In the other 3.0\%, at least one was observed with a weight of 57 or 78, and the estimate fell 18.9\% below the complete-data value on average. The bias of 0.98\% is the mean of a common moderate overestimate and a rare large underestimate. The rare case also contributes about a quarter of the MAPE, which is why known weights did not lower the mean absolute error in June (2.11\% against 2.01\%).
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{What distinguishes the batches at $H_0$ under the $\beta=1$ policy. At risk, complete-data risk set at the last failure up to $H_0$; mean censoring odds, averaged over failures, of the cells that fail and of all cells at risk; number of failures with scaled censoring odds $\omega_u$ above 0.1; two-cell share, part of the bias with known weights due to the two most influential cells (200,000 replications); last column, bias with known weights after these two cells are removed (Table~\SIref{tab:mech-matr}{S13}).}
+\label{tab:origin}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Mean censoring odds} & No.\ with & Largest & Largest & Two-cell & Bias (\%)\\
+\cmidrule(lr){3-4}
+Batch & At risk & Failing & At risk & $\omega_u>0.1$ & $\omega_u$ & weight & share & without them\\
+\midrule
+May 2017 & 21 & 0.73 & 0.15 & 0 & 0.07 & 3.9 & 40\% & 0.10\\
+June 2017 & 22 & 6.64 & 0.43 & 2 & 1.88 & 78.0 & 98\% & 0.02\\
+April 2018 & 21 & 2.72 & 0.29 & 2 & 0.70 & 26.9 & 86\% & 0.09\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_2.pdf}
+\caption{The bias follows the scaled censoring odds $\omega_u=\eta/k_u$ (battery batches, $H_0$). Panel A: contribution of each failure time to the bias with known weights under the $\beta=1$ policy (Equation~\eqref{eq:attribution}; 200,000 replications, $\pm2$ MCSE); cycle numbers mark the four failures with $\omega_u>0.1$. Panel B: relative downward bias $\ell_u$ of the estimated hazard increment at failure times with one failing cell, under the $\beta=1$ policy (filled) and 25-cycle inspection with $\beta=4$ (open), with the bounds of Proposition~\ref{prop:loss} and the second-order approximation. Dotted vertical lines mark the cut-off $\omega_u=0.1$. Failures with $\omega_u<0.006$ are not drawn in Panel~B. The upper bound depends only on $\omega_u$ and holds for every point; the lower bound also depends on $k_u$, and the shaded band is drawn for $k_u=42$.}
+\label{fig:origin}
+\end{figure}
+
+\subsection{What makes the bias large, and when more units help (P2)}\label{sec:large}
+Prediction P2 held. The bias was large when the replacement hazard rose steeply with the degradation indicator and the indicator had increased substantially before failure, and where some units had extreme odds, more units removed it only slowly.
+
+\paragraph{Dependence on degradation and its level before failure}
+The residual share was much larger under policies with larger $\beta$ (Figure~\ref{fig:large}, Panel~A; Table~\SIref{tab:rules-precise}{S15}). With inspection at every cycle, it was 5--49\% at $\beta=1$ and 29--78\% at $\beta=4$, and the number of failures with $\omega_u>0.1$ rose from 0--2 to 4--7 per batch. The $\beta=4$ policies also come close to violating positivity. Some cumulative replacement hazards exceed 600, so positivity holds formally but the units concerned would practically never be observed to fail (Section~\SIref{app:rules-precise}{S7.1}). The bias under these policies therefore reflects near nonidentifiability as well as the finite sample size.
+
+A large $\beta$ has this effect only if the degradation indicator is far above $z_0$ by the time units fail. In the batteries, the median cell stood 3.9--4.9 IQRs above the centering constant $z_0$ at its last cycle before failure, which at $\beta=4$ multiplies the replacement hazard by more than a million. In Simulation Study~2, where failure is the crossing of a fixed level, the median unit stood only 0.6 IQR above $z_0$, a tenfold increase at the same $\beta$. With 100 units and 40\% replacement, virtually no failure there had $\omega_u>0.1$ at the median horizon, and the residual share was only 2--4\% (Section~\SIref{app:mech-wiener}{S7.5}). The bias became large (3.6--9.3\%) only when 80\% replacement, widely spread degradation rates, and a later horizon were combined. Failures with $\omega_u>0.1$ then produced 82--95\% of it (Table~\SIref{tab:masked-share}{S14}).
+
+The scale of the indicator on which the policy is based matters for the same reason. The battery indicator is a log ratio throughout, so we compared scales in the bearings. The residual share was about two thirds when the policy was based on raw vibration amplitude, which rises 5- to 18-fold before the test stops. When the policy was based on the logarithm of the amplitude, the bias with known weights was at most 0.2\% (Section~\SIref{app:xjtu}{S8}). Large censoring odds arise from the replacement policy and the degradation process, and transforming the covariate in the analysis model cannot remove them.
+
+\paragraph{Inspection interval}
+Under periodic inspection the bias depends on where failures fall in the inspection schedule, so we averaged it over all possible first inspections (Table~\SIref{tab:rules-precise}{S15}, Panel~B). At $\beta=4$, longer intervals raised the averaged bias most in May, from 1.24\% with inspection at every cycle to 2.46\% at 50 cycles. The increase was smaller in April and slight in June. Under the two inspection policies, the residual share was 48--87\%.
+
+The reason is the timing of the final increase in the indicator. Over the last 25 cycles before failure, the indicator of the median failing cell rose by 1.6--2.5 IQRs. With inspection at every cycle, replacement can occur throughout this increase, and most failures then have an intermediate probability of being replaced first. A periodic inspection detects the increase only if it happens to fall within it. To keep 40\% of cells replaced from fewer and earlier readings, the baseline hazard has to increase by a much larger factor than the interval. A cell inspected during its final increase is then almost certain to be replaced, whereas a cell whose increase falls between inspections usually remains unreplaced. Longer intervals thus move replacement probabilities from intermediate values to the two extremes, and failures that are almost certain to be preceded by replacement have very large censoring odds. The effect is largest in May, where only one failure was in that position with inspection at every cycle (Section~\SIref{app:rules-precise}{S7.1}).
+
+The schedule therefore determines which cells are replaced. At 25 cycles the May bias ranged from 0.71\% to 3.25\% over the 25 possible first inspections. At $\beta=1$ the same increase multiplies the hazard only 5- to 13-fold, and the averaged bias stayed close to its value with inspection at every cycle.
+
+\paragraph{Proportion replaced}
+Raising the proportion replaced under the $\beta=1$ policy from 10\% to 60\% increased the bias in every batch (Figure~\ref{fig:large}, Panel~B). The rise was steepest in June, from 0.05\% to 1.63\%, which raised the residual share from 6\% to 69\%. In Simulation Study~1 with $N=100$, raising either the proportion replaced from 40\% to 80\% or $\beta$ from 1 to 3 raised the bias from 0.15\% to about 2\%. Together the two changes raised it to 15.9\%, against 30.8\% for the naive estimator (Table~\SIref{tab:mech-scale}{S20}).
+
+\paragraph{More units}
+Adding units removed the bias only where the scaled censoring odds were small (Figure~\ref{fig:large}, Panels~C and~D). In the (40\%, $\beta=1$) setting of Simulation Study~1 it fell as $1/N$, from 1.01\% at $N=15$ to 0.04\% at $N=400$. In the (80\%, $\beta=3$) setting it fell only from 20.9\% at $N=25$ to 11.6\% at $N=800$, where a median of 134 units were still at risk at $H$. The residual share was still 38\% at $N=800$. Proposition~\ref{prop:loss} explains the difference: the underestimation of the hazard increment is certain to be less than one half once the number at risk exceeds the odds of the unit that fails, and the (80\%, $\beta=3$) setting contains units with extremely large odds. Copying each battery cell $m$ times, with censoring probabilities unchanged, gave the same contrast (Table~\SIref{tab:mech-scale}{S20}, Panel~C). The bias roughly halved with each doubling in May, but fell only from 0.98\% to 0.71\% with the first doubling in June.
+
+\paragraph{Horizon}
+A longer horizon raises the bias, because an error in the survival curve is carried to every later time (Equation~\eqref{eq:attribution}). In June under the $\beta=1$ policy, moving the horizon from 0.59 to 0.93 times $t_{0.9}$ raised the bias with known weights from 0.02\% to 0.95\%, and the other batches showed the same pattern (Table~\SIref{tab:mech-matr}{S13}, Panel~A). A late horizon does not by itself make the bias large. In Simulation Study~2 with 40--60\% replacement, bias with known weights was at most 0.54\% even at $0.88\,t_{0.9}$. How late a horizon can be thus depends on the units and the policy, which is why the bias assessment of Section~\ref{sec:audit-section} is made horizon by horizon.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_3.pdf}
+\caption{When the bias is large and whether more units remove it. Panels A and B: battery batches at $H_0$ (20,000 replications). Panel A: 40\% replaced, by inspection interval and $\beta$; for periodic policies, symbols are means and bars ranges over all possible first inspections. Panel B: $\beta=1$ policy by proportion replaced. Panel C: Simulation Study~1 by sample size. Panel D: $\beta=1$ policy with each cell copied $m$ times. In Panels C and D, dotted lines have slope $-1$ and error bars show $\pm2$ MCSE; the lower bar at $N=400$ is cut at the axis.}
+\label{fig:large}
+\end{figure}
+
+\subsection{Weight diagnostics do not reveal the magnitude of the bias (P3)}\label{sec:diagnostics}
+An analyst with a single field dataset would almost always be in the first of the two June cases described above, with the decisive failures missing. The weights would give little sign of it. In the batteries the usual diagnostics gave no sign of a problem under any policy, whatever the bias (Table~\ref{tab:battery-diag}). Replacing the $\beta=1$ policy by inspection every 25 cycles with $\beta=4$ changes neither the cells nor the proportion replaced. With the first inspection at cycle 51, it raised the bias with known weights by 1.1--3.1~pp. The 10th-percentile relative ESS of the in-sample weights nevertheless did not fall in any batch, and the median largest weight fell in May and April and rose only from 2.9 to 3.3 in June. May is the most telling case: this is the schedule with the largest bias of the 25, and its diagnostics are among the best in the table.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Weight diagnostics and bias with known weights in the battery batches at $H_0$ by replacement policy, 40\% replaced. Weight and ESS, medians over 2,000 replications of the largest in-sample weight and of the 10th-percentile relative effective sample size ($\mathrm{ESS}/n_u$) over the observed failure times; bias, bias with known weights in percent of complete-data RMST over 20,000 replications (Table~\SIref{tab:rules-precise}{S15}). The first inspection is at cycle 51.}
+\label{tab:battery-diag}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{May 2017} & \multicolumn{3}{c}{June 2017} & \multicolumn{3}{c}{April 2018}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Policy & Weight & ESS & Bias & Weight & ESS & Bias & Weight & ESS & Bias\\
+\midrule
+$\beta=1$, every cycle & 2.3 & 0.98 & 0.14 & 2.9 & 0.95 & 0.98 & 2.2 & 0.99 & 0.55\\
+$\beta=4$, every cycle & 3.0 & 0.96 & 1.20 & 3.1 & 0.95 & 1.85 & 2.6 & 0.96 & 2.68\\
+$\beta=4$, every 25 cycles & 1.8 & 1.00 & 3.25 & 3.3 & 0.95 & 2.04 & 1.4 & 1.00 & 3.64\\
+$\beta=4$, every 50 cycles & 1.9 & 0.99 & 2.41 & 3.0 & 0.88 & 1.93 & 3.5 & 0.95 & 2.88\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Simulation Study~1 adds a wider contrast, between two settings with 80\% replacement that differ in both sample size and $\beta$ (Figure~\ref{fig:diagnostics}; Table~\SIref{tab:sim-unpen-diag}{S28}). Going from $N=100$, $\beta=1$ to $N=25$, $\beta=3$ raised the bias with known weights about eightfold, from 2.73\% to 21.6\%, while the median 10th-percentile relative ESS rose from 0.63 to 0.69 and the median largest weight fell from 16.3 to 5.3.
+
+Diagnostics do carry some information. The simulation setting with $N=50$ and $\beta=3$ had a large bias and also the lowest relative ESS (0.55). Across 18 scenarios, the diagnostics of ridge-penalized weights ($\rho=16$) correlated moderately with the bias with known weights (absolute Spearman correlations 0.42--0.59; Section~\SIref{app:diagnostics}{S9}). They can signal instability, but they do not give the magnitude of the bias, and a good value does not rule out a large one. A ridge penalty also makes the diagnostics look better than those of unpenalized weights: with $\rho=16$, relative ESS was 0.89--0.95 in the (80\%, $\beta=3$) setting with $N=50$ and 25, where the bias of the penalized estimator was 28--30\%.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_4.pdf}
+\caption{Bias and weight diagnostics in five settings of Simulation Study~1, ordered by the bias with known weights. Panel A: bias without weights and with known weights (at least 6,000 replications per setting; Tables~\SIref{tab:sim-bias-approx}{S4} and~\SIref{tab:mech-scale}{S20}). Panels B and C: medians over 300 runs of the 10th-percentile relative effective sample size ($\mathrm{ESS}/n_u$) and of the largest weight at observed failure times (Table~\SIref{tab:sim-unpen-diag}{S28}). In Panels~B and~C the axes are oriented so that worse diagnostics lie to the right. Gray bands mark the two settings compared in the text: the last has about ten times the bias with known weights of the second but better diagnostics. The text quotes the biases of the 300 runs behind Panels~B and~C (2.73\% and 21.6\%), which differ from those in Panel~A by Monte Carlo error.}
+\label{fig:diagnostics}
+\end{figure}
+
+\subsection{Neither estimation nor correction removes the bias}\label{sec:ridge}
+\paragraph{Estimated weights}
+Estimated weights add the error due to weight estimation of Equation~\eqref{eq:decomposition} to the error with known weights. The two can cancel, but fitting the weights does not correct the bias with known weights. Under the $\beta=1$ policy, unpenalized in-sample fitting added 0.04--0.50~pp to it. Because estimation also lowers the variance, in-sample fitting had lower MAPE in every batch than naive Kaplan--Meier, known weights, and untruncated cross-fitting (Table~\SIref{tab:mech-paired}{S29}, Panel~A; Figure~\SIref{fig:matr-estimators}{S5}). Cross-fitting shifted estimates downward, because a heavily degraded unit that remains unreplaced receives a much larger weight when it is held out of the fit. Truncating the weights at 10 removed most of the damage (Section~\SIref{app:mech-paired}{S10.1}) and in June gave a slightly lower MAPE than in-sample fitting (1.61\% against 1.72\%). For samples and models of this size, either in-sample fitting or truncated cross-fitting is a reasonable default. In the (80\%, $\beta=3$) setting of Simulation Study~1, in-sample fitting had no advantage over cross-fitting (Table~\SIref{tab:sim-unpen-diag}{S28}).
+
+\paragraph{Model specification}
+A misspecified censoring model adds an error of its own, which can be large even where the bias with known weights is small. What the model contains mattered more than how it was fitted. When IR, the covariate that drives replacement, was left out, nearly all of the bias of the naive estimator remained in every batch (200 replications; Figure~\SIref{fig:fitting}{S4}). In Simulation Study~1, a baseline hazard that increased with time but was modeled as constant made in-sample weights overcorrect, with biases of $-2.8\%$ at 40\% replacement and $-3.7\%$ at 60\%. A four-bin piecewise-constant baseline brought both to $-0.5\%$. The bias with known weights was at most 0.7\% in these settings (Table~\SIref{tab:sim-tv-baseline}{S33}).
+
+\paragraph{Plug-in correction}
+Correcting the estimate from the observed data did not work either. Subtracting an estimate of $\delta_u$ removed the bias with known weights in May, but only about one sixth of it in June and half in April, and raised MAPE in every batch (Section~\SIref{app:mech-origin}{S6.1}). The correction needs the units with large odds to be observed failing, and they rarely are.
+
+\subsection{Consequences for intervals and replacement decisions}\label{sec:simulation}
+\paragraph{Confidence intervals}
+Here the target changes from the complete-data value $\mu_{0,N}(H)$ to the population value $\mu_0(H)$, which a field analysis would aim at. We evaluated 95\% normal bootstrap intervals for $\mu_0(H)$ that refit the censoring model in each resample (Tables~\SIref{tab:sim-inference-decision}{S34}, which also gives percentile intervals, and~\SIref{tab:mech-infer}{S35}). Weighting brought coverage to its nominal level in the (40\%, $\beta=1$) setting (Table~\ref{tab:intervals-regret}). In the (80\%, $\beta=3$) setting with $N=25$, weighted intervals covered the target in only 48\% of runs, whether the weights were known or estimated. Bias explains part of the shortfall: with a correct standard error, it alone would have given 75\% coverage for known and 65\% for in-sample weights. The bootstrap also understated the standard deviation by 21--30\%, because resampling cannot restore heavily degraded units whose failures were never observed.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Consequences of the bias in Simulation Study~1 (300 runs per setting). Coverage, percentage of runs in which the 95\% normal bootstrap interval contains the population value $\mu_0(H)$. Regret, relative excess cost rate in percent, range over the cost ratios $\varphi=3$, 5, and 10 (Tables~\SIref{tab:sim-inference-decision}{S34} and~\SIref{tab:mech-infer}{S35}).}
+\label{tab:intervals-regret}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Coverage (\%)} & \multicolumn{3}{c}{Regret (\%)}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Setting & Naive & Known & In-sample & Naive & In-sample & Complete data\\
+\midrule
+$N=100$, 40\%, $\beta=1$ & 59 & 95 & 95 & 2.5--5.7 & 1.6--4.3 & 1.3--2.9\\
+$N=100$, 80\%, $\beta=1$ & 9 & 89 & 93 & 11.1--24.9 & 4.3--12.3 & 1.3--3.4\\
+$N=100$, 40\%, $\beta=3$ & 6 & 86 & 89 & 4.7--14.3 & 2.4--8.1 & 1.3--3.2\\
+$N=25$, 80\%, $\beta=3$ & 6 & 48 & 48 & 17.2--92.3 & 12.7--76.7 & 2.9--9.1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Replacement ages}
+A single-unit age-replacement model shows what the bias costs. If a failure costs $\varphi$ times as much as a preventive replacement, the long-run cost rate of replacing at age $a$ is
+\begin{equation*}
+g(a)=\frac{S(a)+\varphi\{1-S(a)\}}{\int_0^a S(u)\,du}.
+\end{equation*}
+The model assumes immediate renewal to as-good-as-new condition and no downtime. For each estimated curve we chose the age between 12 and 90 epochs that minimizes $g$, with $\varphi=3$, 5, or 10. Regret, the relative excess cost rate, is the percentage by which the true cost rate at that age exceeds its minimum. Weighting lowered regret in every setting (Table~\ref{tab:intervals-regret}). In the (40\%, $\beta=1$) setting it brought regret to within 1.5 times its complete-data level. In the (80\%, $\beta=3$) setting most of the regret remained, because the weighted curve still understated the failure probability at $H$ by about 25~pp and set the replacement age 23--24 epochs too late.
+
+\FloatBarrier
+
+\section{Bias assessment before implementation}\label{sec:audit-section}
+The bias cannot be determined from field data, but it can be computed in advance wherever complete trajectories exist. This section turns the calculation into a procedure that shows at which horizons weighting is needed and at which it is supported, and then applies the procedure to the batteries.
+
+\subsection{Procedure}\label{sec:audit-method}
+Qualification and accelerated degradation tests often follow units without preventive replacement. A test that is time-censored at or after $H$ supplies $\min(T_i,H)$ and every degradation path up to $H$, which is all that is needed to compute the bias with known weights.
+
+Such a test also estimates marginal RMST directly. Where the test represents the units in service and is large enough, that estimate should be used, and no weighting is needed. Field data have to be weighted when materials, loads, or environment in service may differ from the test, or when the estimate is to be updated as the fleet ages. The assessment does not validate such an analysis. It addresses a narrower question: would the planned policy, horizon, and sample size let a weighted analysis recover marginal RMST if the field units degraded like those tested? The answer is conditional on the units tested. A planned analysis that does not meet the criterion given below has no support from the test data. For one that does, the censoring model and sequential exchangeability still have to be justified in the field. Where service is expected to be harsher than the test, the assessment can be repeated with a larger $\beta$ as a sensitivity analysis. With $\kappa$ recalibrated, this is the same as enlarging the scale of the indicator. We have not evaluated this extension.
+
+Unlike a parametric bootstrap on field data \citep{petersen2012}, the calculation needs no outcome model. The inputs are the $N$ test trajectories, the planned stochastic policy ($\kappa$, $\beta$, the degradation indicator, and the inspection times), the number of units $n$ planned for the field analysis, the candidate estimators, a tolerance $\varepsilon$ for relative bias, and a grid of horizons up to the longest one of interest.
+\begin{enumerate}
+\item \emph{Fix the target.} If the question concerns service delivered under the policy, estimate the restricted mean time to failure or preventive replacement; no weighting is needed and the assessment ends. If it concerns lifetime without preventive replacement, continue with marginal RMST.
+\item \emph{Identify influential failures.} Compute $G_i(u^-)$ from Equation~\eqref{eq:censor-survival} and list the failures with $\omega_u>0.1$ in a sample of $n$ units. By Proposition~\ref{prop:loss}, at no other single failure is the hazard increment underestimated by as much as one tenth.
+\item \emph{Simulate.} Take the trajectories as they are if $n=N$, and otherwise copy or resample them to $n$ units. Impose the policy repeatedly, and compute the bias with known weights at every horizon of the grid from the same draws. Add replications until its Monte Carlo error is small relative to $\varepsilon$.
+\item \emph{Resample and decompose.} Repeat the calculation on bootstrap resamples of the units, recalibrating $\kappa$ to the target proportion in each resample, to obtain the 2.5th--97.5th percentile interval of the biases with known weights. Decompose the bias over failure times with Equation~\eqref{eq:attribution}.
+\item \emph{Decide.} A horizon is \emph{acceptable} if the bias with known weights and its percentile interval both lie within $\pm\varepsilon$. This is a decision criterion and not a hypothesis test. Requiring the whole interval to lie within the tolerance guards against a result that rests on which few units happen to be in the test. Report the longest horizon up to which every grid point is acceptable, together with the bias of the naive estimator there. If that bias exceeds $\varepsilon$, weighting is needed at that horizon and the assessment supports it. If it does not, the horizon is acceptable only because selection has had little effect by then, and weighting is not needed. If the horizon is too short to be useful, change the policy or report a target that needs no weighting.
+\item \emph{Choose the estimator.} At the longest acceptable horizon, apply the candidate estimators to the simulated draws. Among those whose own bias is within $\varepsilon$, choose the one with the smallest mean absolute error. No weighting is always a candidate. Here too the Monte Carlo error has to be small relative to the distance from $\varepsilon$.
+\end{enumerate}
+
+\subsection{Application to the batteries}\label{sec:audit}
+We applied the procedure to the batteries as if they were qualification data for a field sample as large as the batch ($n=N$), with horizons from $0.50H_0$ to $H_0$ in steps of $0.05H_0$. We considered three policies: the $\beta=1$ policy, the same policy with 60\% replacement, and inspection every 25 cycles with $\beta=4$ and the first inspection at cycle 51. At $H_0$ this schedule gives the largest bias with known weights of the 25 possible ones in May and one of the five largest in June and April (Section~\SIref{app:rules-precise}{S7.1}), so the results for this policy are close to a worst case.
+
+We set the tolerance to $\varepsilon=1\%$, about half the standard error that the sampling of cells alone gives marginal RMST in these batches (1.75--2.01\%). A bias of half a standard error lowers the coverage of a nominal 95\% interval to about 92\%. A larger field sample would call for a smaller tolerance.
+
+\emph{Step~1: target.} Under the $\beta=1$ policy, the restricted mean time to failure or preventive replacement was 25--87 cycles, or 5.0--9.7\%, below marginal RMST (Table~\SIref{tab:targets}{S12}). Reading one as the other would cause a larger error than omitting the weights, which cost 2.0--2.9\%. We continue with marginal RMST.
+
+\emph{Steps~2 to~4: influential failures, simulation, and resampling.} Under the $\beta=1$ policy, Step~2 identified the two June and two April failures of Section~\ref{sec:origin} and none in May. With 200 replications the MCSE of the June bias with known weights was 0.20~pp, too large for a decision at $\varepsilon=1\%$. With 20,000 it was 0.02~pp.
+
+\emph{Step~5: decision.} Under the $\beta=1$ policy $H_0$ was acceptable only for the May batch (Table~\ref{tab:audit}; Figure~\ref{fig:audit}). The June bias of 0.98\% was just inside the tolerance, but it rested on two cells and the upper limit of its percentile interval was 1.94\%. April exceeded the tolerance narrowly, at the upper limit of its interval. The longest acceptable horizons were $0.75H_0$ (361 cycles) in June and $0.95H_0$ (916 cycles) in April. With 60\% replacement $H_0$ was still acceptable for May, and the longest acceptable horizons for June and April shrank to $0.70H_0$ and $0.65H_0$.
+
+Weighting was both needed and supported in only three of the nine cases: May at both proportions replaced, and April at 40\% (Table~\ref{tab:audit}, last column). At the other six longest acceptable horizons the bias of the naive estimator was itself below 1\%. These horizons were acceptable only because few cells had failed by then, and weighting was not needed there. In these six cases the bias of the naive estimator exceeded 1\% at 27 later horizons of the grid, and none of the 27 was acceptable. The pattern does not hinge on the tolerance. With $\varepsilon=0.5\%$ weighting was needed and supported in two cases, and with $\varepsilon=2\%$ in four (Section~\SIref{app:audit-resampling}{S12.1}). The assessment is thus informative in both directions: it identifies horizons at which the unweighted estimate is adequate, and beyond them it shows where the bias of the naive estimator is large but weighting cannot be relied on to remove it.
+
+Under 25-cycle inspection with $\beta=4$, $H_0$ was not acceptable for any batch, and the longest acceptable horizons were $0.60$--$0.70H_0$. Only one to three cells had failed by then, and known weights changed the estimate by less than 0.01~pp (the May entries in Table~\ref{tab:audit} are 0.356 and 0.354 before rounding). For this policy and schedule the assessment shows that weighting brings no improvement at any acceptable horizon, and that information on lifetime beyond that horizon has to come from another source.
+
+The longest acceptable horizon is not a fixed fraction of lifetime. In June and April it was $H/t_{0.9}=0.65$ and 0.47 under the $\beta=1$ policy with 60\% replacement, and it ranged from 0.41 to 0.65 under 25-cycle inspection with $\beta=4$ (Table~\SIref{tab:audit-resampling}{S36}). A horizon that is acceptable for one batch or policy cannot be assumed acceptable for another, even for the same type of cell.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Bias assessment for the batteries with tolerance $\varepsilon=1\%$ and $n=N$. Biases are in percent of complete-data RMST over 20,000 replications. All horizons of a row are evaluated on the same draws, which are those of Table~\ref{tab:matr-estimators} for the $\beta=1$ policy at 40\% and those of Table~\SIref{tab:rules-precise}{S15} otherwise. Interval, 2.5th--97.5th percentiles of the bias with known weights over 3,000 bootstrap resamples of cells, each with the policy recalibrated to its target replacement (Section~\SIref{app:audit-resampling}{S12.1}). Failures, number of cells that fail by the longest acceptable horizon. Last column, whether the bias of the naive estimator there exceeds $\varepsilon$, so that weighting is needed.}
+\label{tab:audit}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrlrrrrrl@{}}
+\toprule
+ & \multicolumn{4}{c}{At $H_0$} & \multicolumn{6}{c}{Longest acceptable horizon}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-11}
+Policy and batch & Naive & Known & Interval & Acceptable & $H/H_0$ & Cycles & Failures & Naive & Known & Naive${}>\varepsilon$\\
+\midrule
+\multicolumn{11}{@{}l}{\textit{$\beta=1$, every cycle, 40\% replaced}}\\
+\quad May 2017 & 2.86 & 0.14 & 0.05 to 0.28 & yes & 1.00 & 842 & 21 & 2.86 & 0.14 & yes\\
+\quad June 2017 & 2.01 & 0.98 & 0.01 to 1.94 & no & 0.75 & 361 & 3 & 0.56 & 0.33 & no\\
+\quad April 2018 & 2.55 & 0.55 & 0.03 to 1.03 & no & 0.95 & 916 & 16 & 2.12 & 0.48 & yes\\
+\midrule
+\multicolumn{11}{@{}l}{\textit{$\beta=1$, every cycle, 60\% replaced}}\\
+\quad May 2017 & 4.58 & 0.42 & 0.17 to 0.82 & yes & 1.00 & 842 & 21 & 4.58 & 0.42 & yes\\
+\quad June 2017 & 2.37 & 1.63 & 0.05 to 3.98 & no & 0.70 & 337 & 3 & 0.27 & 0.27 & no\\
+\quad April 2018 & 3.36 & 1.48 & 0.09 to 3.42 & no & 0.65 & 627 & 1 & 0.34 & 0.29 & no\\
+\midrule
+\multicolumn{11}{@{}l}{\textit{$\beta=4$, inspection every 25 cycles (first at cycle 51), 40\% replaced}}\\
+\quad May 2017 & 4.32 & 3.25 & 1.01 to 5.03 & no & 0.70 & 589 & 2 & 0.36 & 0.35 & no\\
+\quad June 2017 & 2.60 & 2.04 & 0.31 to 4.45 & no & 0.70 & 337 & 3 & 0.27 & 0.27 & no\\
+\quad April 2018 & 4.39 & 3.64 & 1.01 to 5.78 & no & 0.60 & 579 & 1 & 0.16 & 0.16 & no\\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{Figure_5.pdf}
+\caption{Bias assessment by horizon, under the $\beta=1$ policy and under 25-cycle inspection with $\beta=4$, both with 40\% replacement. Solid lines, bias with known weights of the batch; dashed and dash-dotted lines, bias of the naive estimator; bands, 2.5th--97.5th percentiles of the bias with known weights over 3,000 bootstrap resamples of cells; dotted line, tolerance $\varepsilon=1\%$. Open circles ($\beta=1$) and open diamonds ($\beta=4$) mark the longest acceptable horizon: black where the bias of the naive estimator exceeds the tolerance, so that weighting is needed, and gray where it does not. Lines rest on the same 20,000 replications as Table~\ref{tab:audit}, which also gives the $\beta=1$ policy with 60\% replacement.}
+\label{fig:audit}
+\end{figure}
+
+\emph{Step~6: estimator.} At these horizons the $\beta=1$ policy led to different choices (Table~\SIref{tab:audit-resampling}{S36}, Panel~B). In May, in-sample weighting had the lowest MAPE of the candidates (1.16\%), with a bias of 0.20\%. In April at $0.95H_0$ it again had the lowest MAPE (1.65\%), but its bias of 0.98\% (MCSE 0.01) cannot be told from the tolerance even with 20,000 replications. Truncated cross-fitting, with a bias of 0.78\% and a MAPE of 1.79\%, is the safer choice there. In June at $0.75H_0$, no weighting met the tolerance and had the lowest MAPE (0.56\%, against 0.61--0.79\% for the weighted estimators), so weighting would not be worthwhile.
+
+The result also depends on the planned sample size. With four copies of each cell, the June bias at $H_0$ under the $\beta=1$ policy was 0.44\% instead of 0.98\% (Table~\SIref{tab:mech-scale}{S20}, Panel~C). Under periodic inspection it depends on the schedule as well, so the assessment should use the inspection times that are actually planned.
+
+\FloatBarrier
+
+\section{Discussion}\label{sec:discussion}
+\subsection{What the results explain}
+Bias can remain after weighting for a reason that has nothing to do with the censoring model: the product-limit ratio cannot make up for failures that are usually missing from the data. The resulting bias is bounded by functions of the scaled censoring odds. Even a few units can therefore dominate the bias while most of the sample is still under observation, and a larger sample helps little until the number at risk is large relative to their censoring odds.
+
+This mechanism is consistent with several earlier observations. \citet{howe2011} found that estimated weights left survival too high in small samples with strong selection; the same happens here with exact weights. \citet{chen2026ipcw} found a bias with true weights at $n=100$ that shrank as $n$ grew, as expected where the scaled censoring odds are small. In the 3,000-person resampling design of \citet{landsiedel2025}, the smallest sampling probability was 0.2, which corresponds to odds of 4, and with thousands of people at risk the predicted bias is negligible. The direction is specific to dependent censoring. When all units face the same censoring probability, the bias in Equation~\eqref{eq:ratio-bias-main} vanishes. The small-sample bias that \citet{qin2025} report for Kaplan--Meier with independent censoring is downward and has another source, late risk sets that are exhausted.
+
+The ratio also has an advantage. The time-varying product-limit form trades some bias for stability. Under the $\beta=1$ policy it had lower MAPE than the unbiased linear estimator in every batch, including June, where two failures had $\omega_u>0.1$. We did not compare the two under $\beta=4$ policies in the batteries. Doubly robust estimators that add an outcome model \citep{bang2005,zhang2012,kawahara2020} may reduce the bias without the variance of the linear form. Where the censoring odds are large, they would have to extrapolate the outcome model to units that are never observed to fail, and this requires separate study.
+
+\subsection{Use in practice}
+Three points follow for lifetime estimation from field data with condition-based replacement.
+
+First, where complete trajectories exist, compare the censoring odds at each failure with the number at risk, and compute the bias for the planned policy and sample size, before planning a weighted analysis. Scaled censoring odds near or above~1 at an early failure indicate a problem that weight diagnostics are unlikely to show. Choose the horizon from this assessment, because a relative horizon that is acceptable for one batch or policy is no guide for another (Section~\ref{sec:audit}). At an acceptable horizon where the bias of the naive estimator is also within the tolerance, the unweighted estimate can be used.
+
+Second, the more strongly replacement depends on degradation and the further the indicator rises before failure, the less information field data contain about lifetime without preventive replacement. Collecting more data helps little, because every added unit is subject to the same policy. Where lifetime has to be estimated from field data, the remedy lies in the policy: exempting a random sample of units from replacement, or deferring replacement at random, raises the probability that heavily degraded units are observed to fail. We have not evaluated such designs, and safety will limit where they can be used.
+
+Third, when the weights have to be estimated from a small sample with a low-dimensional censoring model, in-sample fitting and cross-fitting with truncated weights are reasonable defaults, but neither removes the bias with known weights. If the assessment finds no useful horizon, the restricted mean time to failure or preventive replacement can still be reported without weights, or sensitivity bounds can be given.
+
+\subsection{Limitations}
+All replacement in this study was imposed by us. The batteries and bearings ran to failure in laboratory tests, and we had no data from a fleet under condition-based maintenance. The magnitudes reported here therefore depend on the assumed policies. The June result under the $\beta=1$ policy depends on two of 43 cells. It demonstrates the mechanism and should not be read as a typical magnitude. Under periodic inspection the bias of a batch also varies widely with the inspection schedule, and a single planned schedule can lie far from the average.
+
+The bias assessment has the same limitations. It describes units that degrade like those tested, under the policy as planned. Copying or resampling a small test adds no new degradation paths, so for a particular fleet the bias can lie above or below the computed value.
+
+The imposed policies are also stochastic. Industrial policies often replace at a deterministic control limit, which drives $G_i(u^-)$ to zero. Weighting then loses identification without extrapolation, unless inspection timing or scheduling delays supply genuine randomness. Our $\beta=4$ policies come close to this case (Section~\ref{sec:large}). Unrecorded cues or operator judgment that influence both failure and removal violate sequential exchangeability and cannot be corrected by weighting on recorded covariates.
+
+The study conditions on complete samples and sets most horizons at sample medians. Population inference from field data would need prespecified horizons and an adjustment for the bias described here. Our censoring models have at most five parameters, and with high-dimensional sensor data the comparison between in-sample fitting and cross-fitting could reverse. The cost calculations omit downtime, repair, and dependence between components. Combining the assessment with sensitivity bounds for unmeasured confounding \citep{scharfstein1999} is a natural next step.
+
+\section{Conclusion}\label{sec:conclusion}
+Knowing the replacement probabilities exactly does not remove the bias of IPCW Kaplan--Meier estimates of marginal RMST. The relative bias of the hazard increment at each failure is bounded by functions of its scaled censoring odds, and one or two early failures can decide the outcome of an analysis of 40 units. Under the $\beta=1$ policy the bias was at most 1.0\% with 40\% of cells replaced but reached 1.6\% with 60\%. Under $\beta=4$ policies with periodic inspection, about half or more of the bias of the naive estimator remained.
+
+For the analyst this means that good weight diagnostics are no evidence of a small bias, and that additional data collected under a policy that depends strongly on degradation reduce the bias only slowly. The horizon that a weighted analysis can support has to be established beforehand, from qualification-test trajectories observed without preventive replacement. In the batteries it lay between 0.60 and 1.00 times the median lifetime, and at six of the nine horizons the unweighted estimate was within the tolerance as well. We recommend this assessment before a policy is implemented and its data are used to set warranty limits or replacement ages.
+
+\section*{Conflicts of Interest}
+The author declares no conflicts of interest.
+
+\section*{Data availability}
+The XJTU-SY bearing data are described by \citet{wang2020}; the processed copy used here is publicly available from Mendeley Data \citep{xjtudata2021}. The MATR lithium iron phosphate battery data are available from the MATR Experimental Data Platform \citep{severson2019,attia2020,matrdata2019}. Raw files are not redistributed. The source code that supports the findings of this study, including the scripts, archived outputs, and derived trajectories cited in the Supporting Information, is publicly available at \url{https://github.com/isua163/ipcw-rmst}.
+
+\section*{Acknowledgments}
+The author gratefully acknowledges the Institute of Design Science and Basic Component at Xi'an Jiaotong University and Changxing Sumyoung Technology Co., Ltd. for making the XJTU-SY bearing datasets publicly available. The author also acknowledges Toyota Research Institute, Inc. for creating and maintaining the MATR Experimental Data Platform through which the MATR battery dataset was accessed.
+
+\begin{thebibliography}{99}\footnotesize
+
+\bibitem[Jardine et~al.(2006)]{jardine2006} A.~K.~S.~Jardine, D.~Lin, D.~Banjevic. A review on machinery diagnostics and prognostics implementing condition-based maintenance. \textit{Mech. Syst. Signal Process.}, 2006, 20(7):1483--1510. \doilink{10.1016/j.ymssp.2005.09.012}.
+
+\bibitem[Alaswad and Xiang(2017)]{alaswad2017} S.~Alaswad, Y.~Xiang. A review on condition-based maintenance optimization models for stochastically deteriorating system. \textit{Reliab. Eng. Syst. Saf.}, 2017, 157:54--63. \doilink{10.1016/j.ress.2016.08.009}.
+
+\bibitem[Cooke(1996)]{cooke1996b} R.~M.~Cooke. The design of reliability data bases, Part II: competing risk and data compression. \textit{Reliab. Eng. Syst. Saf.}, 1996, 51(2):209--223. \doilink{10.1016/0951-8320(95)00118-2}.
+
+\bibitem[Bedford(2004)]{bedford2004} T.~J.~Bedford. Assessing the impact of preventive maintenance based on censored data. \textit{Qual. Reliab. Eng. Int.}, 2004, 20(3):247--254. \doilink{10.1002/qre.565}.
+
+\bibitem[Langseth and Lindqvist(2006)]{langseth2006} H.~Langseth, B.~H.~Lindqvist. Competing risks for repairable systems: a data study. \textit{J. Stat. Plann. Inference}, 2006, 136(5):1687--1700. \doilink{10.1016/j.jspi.2004.10.032}.
+
+\bibitem[Quatrini et~al.(2020)]{quatrini2020} E.~Quatrini, F.~Costantino, G.~Di~Gravio, R.~Patriarca. Condition-based maintenance---an extensive literature review. \textit{Machines}, 2020, 8(2):31. \doilink{10.3390/machines8020031}.
+
+\bibitem[Zhao et~al.(2025)]{zhao2025} X.~Zhao, P.~Chen, L.~C.~Tang. Condition-based maintenance via Markov decision processes: A review. \textit{Front. Eng. Manag.}, 2025, 12(2):330--342. \doilink{10.1007/s42524-024-4130-7}.
+
+\bibitem[Ulansky and Raza(2025)]{ulansky2025} V.~Ulansky, A.~Raza. A historical survey of condition-based maintenance models with imperfect inspections: Cases of constant and non-constant probabilities of inspection outcomes. \textit{Reliab. Eng. Syst. Saf.}, 2025, 254:110544. \doilink{10.1016/j.ress.2024.110544}.
+
+\bibitem[Lei et~al.(2018)]{lei2018} Y.~Lei, N.~Li, L.~Guo, et~al. Machinery health prognostics: a systematic review from data acquisition to RUL prediction. \textit{Mech. Syst. Signal Process.}, 2018, 104:799--834. \doilink{10.1016/j.ymssp.2017.11.016}.
+
+\bibitem[Tian et~al.(2010)]{tian2010} Z.~Tian, L.~Wong, N.~Safaei. A neural network approach for remaining useful life prediction utilizing both failure and suspension histories. \textit{Mech. Syst. Signal Process.}, 2010, 24(5):1542--1555. \doilink{10.1016/j.ymssp.2009.11.005}.
+
+\bibitem[He et~al.(2022)]{he2022} R.~He, Z.~Tian, M.~J.~Zuo. A semi-supervised GAN method for RUL prediction using failure and suspension histories. \textit{Mech. Syst. Signal Process.}, 2022, 168:108657. \doilink{10.1016/j.ymssp.2021.108657}.
+
+\bibitem[Gao et~al.(2025)]{gao2025} Y.~Gao, S.~Li, D.~Wang, J.~Mao, L.~Ouyang. A neural network-based survival analysis model considering censored data for failure prediction. \textit{IEEE Trans. Autom. Sci. Eng.}, 2025, 22:24585--24598. \doilink{10.1109/TASE.2025.3640217}.
+
+\bibitem[B\'askay et~al.(2025)]{baskay2025} J.~B\'askay, T.~Mezei, P.~Banczerowski, et~al. Censoring sensitivity analysis for benchmarking survival machine learning methods. \textit{Sci}, 2025, 7(1):18. \doilink{10.3390/sci7010018}.
+
+\bibitem[Lillelund et~al.(2026)]{overcomingdc} C.~M.~Lillelund, S.-A.~Qi, R.~Greiner. Overcoming dependent censoring in the evaluation of survival models. In: \textit{Proceedings of the 42nd Conference on Uncertainty in Artificial Intelligence}, PMLR 337, 2026, pp.~3841--3866. \recordlink{https://proceedings.mlr.press/v337/lillelund26a.html}{https://proceedings.mlr.press/v337/lillelund26a.html}.
+
+\bibitem[Bahrini et~al.(2026)]{bahrini2026} G.~Bahrini, S.~Razakarivony, J.-F.~Dupuy, V.~Gares, M.~Barbet-Massin. When can we trust survival model evaluation? In: \textit{Proceedings of the 43rd International Conference on Machine Learning}, PMLR 306, 2026, pp.~5219--5244. \recordlink{https://proceedings.mlr.press/v306/bahrini26a.html}{https://proceedings.mlr.press/v306/bahrini26a.html}.
+
+\bibitem[Emura and Chen(2018)]{emura2018} T.~Emura, Y.-H.~Chen. \textit{Analysis of Survival Data with Dependent Censoring: Copula-Based Approaches}. Springer, Singapore, 2018. \doilink{10.1007/978-981-10-7164-5}.
+
+\bibitem[Deresa and Van~Keilegom(2021)]{deresa2021} N.~W.~Deresa, I.~Van~Keilegom. On semiparametric modelling, estimation and inference for survival data subject to dependent censoring. \textit{Biometrika}, 2021, 108(4):965--979. \doilink{10.1093/biomet/asaa095}.
+
+\bibitem[Deresa and Van~Keilegom(2024)]{deresa2024} N.~W.~Deresa, I.~Van~Keilegom. Copula-based Cox proportional hazards models for dependent censoring. \textit{J. Am. Stat. Assoc.}, 2024, 119(546):1044--1054. \doilink{10.1080/01621459.2022.2161387}.
+
+\bibitem[Czado and Van~Keilegom(2023)]{czado2023} C.~Czado, I.~Van~Keilegom. Dependent censoring based on parametric copulas. \textit{Biometrika}, 2023, 110(3):721--738. \doilink{10.1093/biomet/asac067}.
+
+\bibitem[Robins and Rotnitzky(1992)]{robins1992} J.~M.~Robins, A.~Rotnitzky. Recovery of information and adjustment for dependent censoring using surrogate markers. In: N.~P.~Jewell, K.~Dietz, V.~T.~Farewell (Eds.), \textit{AIDS Epidemiology: Methodological Issues}. Birkh\"auser, Boston, 1992, pp.~297--331. \doilink{10.1007/978-1-4757-1229-2_14}.
+
+\bibitem[Satten et~al.(2001)]{satten2001} G.~A.~Satten, S.~Datta, J.~Robins. Estimating the marginal survival function in the presence of time dependent covariates. \textit{Stat. Probab. Lett.}, 2001, 54(4):397--403. \doilink{10.1016/S0167-7152(01)00113-4}.
+
+\bibitem[Datta and Satten(2002)]{datta2002} S.~Datta, G.~A.~Satten. Estimation of integrated transition hazards and stage occupation probabilities for non-Markov systems under dependent censoring. \textit{Biometrics}, 2002, 58(4):792--802. \doilink{10.1111/j.0006-341X.2002.00792.x}.
+
+\bibitem[Wang and Schaubel(2018)]{wang2018rmst} X.~Wang, D.~E.~Schaubel. Modeling restricted mean survival time under general censoring mechanisms. \textit{Lifetime Data Anal.}, 2018, 24(1):176--199. \doilink{10.1007/s10985-017-9391-6}.
+
+\bibitem[Howe et~al.(2011)]{howe2011} C.~J.~Howe, S.~R.~Cole, J.~S.~Chmiel, A.~Mu\~noz. Limitation of inverse probability-of-censoring weights in estimating survival in the presence of strong selection bias. \textit{Am. J. Epidemiol.}, 2011, 173(5):569--577. \doilink{10.1093/aje/kwq385}.
+
+\bibitem[Willems et~al.(2018)]{willems2018} S.~J.~W.~Willems, A.~Schat, M.~S.~van~Noorden, M.~Fiocco. Correcting for dependent censoring in routine outcome monitoring data by applying the inverse probability censoring weighted estimator. \textit{Stat. Methods Med. Res.}, 2018, 27(2):323--335. \doilink{10.1177/0962280216628900}.
+
+\bibitem[Chen et~al.(2026)]{chen2026ipcw} R.~Chen, S.~Liu, S.~Zuo, L.~Zhao, H.~Zhang, X.~Tu, D.-T.~Chen, Q.~Mo. Weighting scheme and construction in IPCW survival estimation. \textit{arXiv:2610.38102}, version 1, 2026. \doilink{10.48550/arXiv.2610.38102}.
+
+\bibitem[Landsiedel et~al.(2025)]{landsiedel2025} K.~E.~Landsiedel, R.~V.~Phillips, M.~L.~Petersen, M.~J.~van~der~Laan. Hazard-based targeted maximum likelihood estimation for survival in resampling designs. \textit{arXiv:2511.15045}, version 1, 2025. \doilink{10.48550/arXiv.2511.15045}.
+
+\bibitem[S\"arndal et~al.(1992)]{sarndal1992} C.-E.~S\"arndal, B.~Swensson, J.~Wretman. \textit{Model Assisted Survey Sampling}. Springer, New York, 1992. \doilink{10.1007/978-1-4612-4378-6}.
+
+\bibitem[Franklin et~al.(2014)]{franklin2014} J.~M.~Franklin, S.~Schneeweiss, J.~M.~Polinski, J.~A.~Rassen. Plasmode simulation for the evaluation of pharmacoepidemiologic methods in complex healthcare databases. \textit{Comput. Stat. Data Anal.}, 2014, 72:219--226. \doilink{10.1016/j.csda.2013.10.018}.
+
+\bibitem[Tsiatis(1975)]{tsiatis1975} A.~Tsiatis. A nonidentifiability aspect of the problem of competing risks. \textit{Proc. Natl. Acad. Sci. USA}, 1975, 72(1):20--22. \doilink{10.1073/pnas.72.1.20}.
+
+\bibitem[Robins and Finkelstein(2000)]{robins2000} J.~M.~Robins, D.~M.~Finkelstein. Correcting for noncompliance and dependent censoring in an AIDS clinical trial with inverse probability of censoring weighted log-rank tests. \textit{Biometrics}, 2000, 56(3):779--788. \doilink{10.1111/j.0006-341X.2000.00779.x}.
+
+\bibitem[Hern\'an et~al.(2000)]{hernan2000} M.~A.~Hern\'an, B.~Brumback, J.~M.~Robins. Marginal structural models to estimate the causal effect of zidovudine on the survival of HIV-positive men. \textit{Epidemiology}, 2000, 11(5):561--570. \doilink{10.1097/00001648-200009000-00012}.
+
+\bibitem[Cole and Hern\'an(2008)]{cole2008} S.~R.~Cole, M.~A.~Hern\'an. Constructing inverse probability weights for marginal structural models. \textit{Am. J. Epidemiol.}, 2008, 168(6):656--664. \doilink{10.1093/aje/kwn164}.
+
+\bibitem[Petersen et~al.(2012)]{petersen2012} M.~L.~Petersen, K.~E.~Porter, S.~Gruber, Y.~Wang, M.~J.~van~der~Laan. Diagnosing and responding to violations in the positivity assumption. \textit{Stat. Methods Med. Res.}, 2012, 21(1):31--54. \doilink{10.1177/0962280210386207}.
+
+\bibitem[Young et~al.(2020)]{young2020} J.~G.~Young, M.~J.~Stensrud, E.~J.~Tchetgen~Tchetgen, M.~A.~Hern\'an. A causal framework for classical statistical estimands in failure-time settings with competing events. \textit{Stat. Med.}, 2020, 39(8):1199--1236. \doilink{10.1002/sim.8471}.
+
+\bibitem[Uno et~al.(2014)]{uno2014} H.~Uno, B.~Claggett, L.~Tian, et~al. Moving beyond the hazard ratio in quantifying the between-group difference in survival analysis. \textit{J. Clin. Oncol.}, 2014, 32(22):2380--2385. \doilink{10.1200/JCO.2014.55.2208}.
+
+\bibitem[Royston and Parmar(2013)]{royston2013} P.~Royston, M.~K.~B.~Parmar. Restricted mean survival time: an alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome. \textit{BMC Med. Res. Methodol.}, 2013, 13:152. \doilink{10.1186/1471-2288-13-152}.
+
+\bibitem[Robins(1986)]{robins1986} J.~M.~Robins. A new approach to causal inference in mortality studies with a sustained exposure period---application to control of the healthy worker survivor effect. \textit{Math. Modelling}, 1986, 7(9--12):1393--1512. \doilink{10.1016/0270-0255(86)90088-6}.
+
+\bibitem[Hern\'an et~al.(2004)]{hernan2004} M.~A.~Hern\'an, S.~Hern\'andez-D\'iaz, J.~M.~Robins. A structural approach to selection bias. \textit{Epidemiology}, 2004, 15(5):615--625. \doilink{10.1097/01.ede.0000135174.63482.43}.
+
+\bibitem[Horvitz and Thompson(1952)]{horvitz1952} D.~G.~Horvitz, D.~J.~Thompson. A generalization of sampling without replacement from a finite universe. \textit{J. Am. Stat. Assoc.}, 1952, 47(260):663--685.
+
+\bibitem[Chernozhukov et~al.(2018)]{chernozhukov2018} V.~Chernozhukov, D.~Chetverikov, M.~Demirer, et~al. Double/debiased machine learning for treatment and structural parameters. \textit{Econom. J.}, 2018, 21(1):C1--C68. \doilink{10.1111/ectj.12097}.
+
+\bibitem[Westling et~al.(2024)]{westling2024} T.~Westling, A.~Luedtke, P.~Gilbert, M.~Carone. Inference for treatment-specific survival curves using machine learning. \textit{J. Am. Stat. Assoc.}, 2024, 119(546):1541--1553. \doilink{10.1080/01621459.2023.2205060}.
+
+\bibitem[Hirano et~al.(2003)]{hirano2003} K.~Hirano, G.~W.~Imbens, G.~Ridder. Efficient estimation of average treatment effects using the estimated propensity score. \textit{Econometrica}, 2003, 71(4):1161--1189. \doilink{10.1111/1468-0262.00442}.
+
+\bibitem[Kish(1965)]{kish1965} L.~Kish. \textit{Survey Sampling}. Wiley, New York, 1965.
+
+\bibitem[Gill and Johansen(1990)]{gill1990} R.~D.~Gill, S.~Johansen. A survey of product-integration with a view toward application in survival analysis. \textit{Ann. Stat.}, 1990, 18(4):1501--1555. \doilink{10.1214/aos/1176347865}.
+
+\bibitem[Morris et~al.(2019)]{morris2019} T.~P.~Morris, I.~R.~White, M.~J.~Crowther. Using simulation studies to evaluate statistical methods. \textit{Stat. Med.}, 2019, 38(11):2074--2102. \doilink{10.1002/sim.8086}.
+
+\bibitem[Severson et~al.(2019)]{severson2019} K.~A.~Severson, P.~M.~Attia, N.~Jin, et~al. Data-driven prediction of battery cycle life before capacity degradation. \textit{Nat. Energy}, 2019, 4(5):383--391. \doilink{10.1038/s41560-019-0356-8}.
+
+\bibitem[Attia et~al.(2020)]{attia2020} P.~M.~Attia, A.~Grover, N.~Jin, et~al. Closed-loop optimization of fast-charging protocols for batteries with machine learning. \textit{Nature}, 2020, 578(7795):397--402. \doilink{10.1038/s41586-020-1994-5}.
+
+\bibitem[Firth(1993)]{firth1993} D.~Firth. Bias reduction of maximum likelihood estimates. \textit{Biometrika}, 1993, 80(1):27--38. \doilink{10.2307/2336755}.
+
+\bibitem[Kosmidis and Firth(2021)]{kosmidis2021} I.~Kosmidis, D.~Firth. Jeffreys-prior penalty, finiteness and shrinkage in binomial-response generalized linear models. \textit{Biometrika}, 2021, 108(1):71--82. \doilink{10.1093/biomet/asaa052}.
+
+\bibitem[Wang et~al.(2020)]{wang2020} B.~Wang, Y.~Lei, N.~Li, N.~Li. A hybrid prognostics approach for estimating remaining useful life of rolling element bearings. \textit{IEEE Trans. Reliab.}, 2020, 69(1):401--412. \doilink{10.1109/TR.2018.2882682}.
+
+\bibitem[Qin et~al.(2025)]{qin2025} Y.~Qin, H.~Sasinowska, L.~M.~Leemis. Bias in the Kaplan--Meier estimator for small samples. \textit{J. Qual. Technol.}, 2025, 57(5):476--486. \doilink{10.1080/00224065.2025.2544634}.
+
+\bibitem[Bang and Robins(2005)]{bang2005} H.~Bang, J.~M.~Robins. Doubly robust estimation in missing data and causal inference models. \textit{Biometrics}, 2005, 61(4):962--973. \doilink{10.1111/j.1541-0420.2005.00377.x}.
+
+\bibitem[Zhang and Schaubel(2012)]{zhang2012} M.~Zhang, D.~E.~Schaubel. Double-robust semiparametric estimator for differences in restricted mean lifetimes in observational studies. \textit{Biometrics}, 2012, 68(4):999--1009. \doilink{10.1111/j.1541-0420.2012.01759.x}.
+
+\bibitem[Kawahara et~al.(2020)]{kawahara2020} T.~Kawahara, T.~Shinozaki, Y.~Matsuyama. Doubly robust estimator of risk in the presence of censoring dependent on time-varying covariates: application to a primary prevention trial for coronary events with pravastatin. \textit{BMC Med. Res. Methodol.}, 2020, 20:204. \doilink{10.1186/s12874-020-01087-8}.
+
+\bibitem[Scharfstein et~al.(1999)]{scharfstein1999} D.~O.~Scharfstein, A.~Rotnitzky, J.~M.~Robins. Adjusting for nonignorable drop-out using semiparametric nonresponse models. \textit{J. Am. Stat. Assoc.}, 1999, 94(448):1096--1120. \doilink{10.1080/01621459.1999.10473862}.
+
+\bibitem[Nemani(2021)]{xjtudata2021} V.~Nemani. \textit{Bearing\_Dataset\_XJTU\_Processed} [dataset], version 1. Mendeley Data, 2021. \doilink{10.17632/mpn45f4gxc.1}.
+
+\bibitem[Toyota Research Institute(2019)]{matrdata2019} Toyota Research Institute. \textit{Data-driven prediction of battery cycle life before capacity degradation} [dataset]. MATR Experimental Data Platform, unversioned dataset record 1, 2019 (accessed July 26, 2026). \url{https://data.matr.io/1/}.
+\end{thebibliography}
+
+\end{document}

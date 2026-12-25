@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """In-sample arm (rho = 0) of the replacement-intensity and baseline-hazard sweeps
-(Tables S17 and S18, Figure 5A), on the 200 paired replications (seed 20261002).
+(Tables S17 and S18), on the 200 paired replications (seed 20261002).
 
 Reads results/matr_replacement_intensity/intensity_crossfitted.csv and writes
 intensity_summary.csv, which holds all arms.

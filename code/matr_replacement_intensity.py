@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Replacement-intensity and baseline-hazard sweeps, cross-fitted arms (Tables S17 and S18, Figure 5A).
+"""Replacement-intensity and baseline-hazard sweeps, cross-fitted arms (Tables S17 and S18).
 
 The cloglog policy is recalibrated to 10, 20, 30, 40, 50, and 60% expected replacement, and the
 40% baseline is multiplied by 0.5 and 2. All design points reuse the uniforms of the 200
-paired replications (seed 20261002), so the 40% point reproduces Table 4 and the points are
+paired replications (seed 20261002), so the 40% point reproduces Table S9 and the points are
 paired with one another. ``matr_replacement_intensity_insample.py`` adds the in-sample arm.
 
 Parts
@@ -203,7 +203,7 @@ def summarize(root: Path, out: Path):
     a = a[a.h_frac == 1.0].replace({"arm": {"ridge0": "rho0", "ridge4": "rho4", "ridge16": "rho16",
                                             "ridge0_cap10": "rho0_cap10"}})
     m = inten[inten.design == "target_0.40"].merge(a, on=["replicate", "batch", "arm"], suffixes=("", "_ref"))
-    checks = pd.DataFrame([dict(part="intensity 40% vs Table 4", rows=len(m),
+    checks = pd.DataFrame([dict(part="intensity 40% vs Table S9", rows=len(m),
                                 max_abs_diff=float((m.estimate - m.estimate_ref).abs().max()))])
     checks.to_csv(out / "reproduction_checks.csv", index=False)
     print(checks.to_string(index=False))

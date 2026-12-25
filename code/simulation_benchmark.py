@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simulation Study 1 (Table 2, Figure 4A, Tables S6, S7, and S27).
+"""Simulation Study 1 (Tables S2, S6, S7, and S27, Figure S1).
 
 The replacement mechanism is discrete in time and known, with the complementary log-log form
 of the fitted time-varying model. The script compares naive Kaplan-Meier, IPCW with a baseline
@@ -93,7 +93,7 @@ SCENARIOS = {
 # Scenario lists of the two reported designs.
 DESIGNS = {
     "comparison": ("reference", "small_n", "large_n", "measurement_noise", "additive_noise", "light_censoring",
-                   "heavy_censoring", "strong_selection", "coarse_updates", "quadratic_misspec"),   # Table S6, Figure 4A
+                   "heavy_censoring", "strong_selection", "coarse_updates", "quadratic_misspec"),   # Table S6, Figure S1
     "sweep": tuple(SCENARIOS),                                                                       # Tables S7 and S27
 }
 
@@ -366,7 +366,7 @@ def main():
         help="random seeds; accepts either comma-separated or space-separated values",
     )
     p.add_argument("--design", choices=sorted(DESIGNS), default="sweep",
-                   help="scenario list: comparison (Table S6, Figure 4A) or sweep (Tables S7 and S27)")
+                   help="scenario list: comparison (Table S6, Figure S1) or sweep (Tables S7 and S27)")
     p.add_argument("--scenarios", nargs="*", choices=sorted(SCENARIOS), default=None, help="default: all of the design")
     p.add_argument("--out-dir", type=Path, default=HERE.parent / "results" / "simulation")
     p.add_argument("--quick-check", action="store_true")

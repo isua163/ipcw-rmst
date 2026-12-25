@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """MATR replacement policy, folds, exact restricted-time estimands, and the 200 paired replications
-with cross-fitted ridge rho = 16 (Table 1, Table 7, Section 4.2).
+with cross-fitted ridge rho = 16 (Tables 1 and S12, Section 4.2).
 
 * Each batch keeps its own horizon; batches are never pooled in one product-limit curve.
 * One global IR scale and threshold is used; the baseline replacement hazard is calibrated
@@ -9,7 +9,7 @@ with cross-fitted ridge rho = 16 (Table 1, Table 7, Section 4.2).
 * H - RMTL_1(H) and the restricted mean time to failure or preventive replacement are exact functions of the imposed policy.
 * Weighted hazard increments are recorded at every failure time.
 
-``matr_estimators.py`` adds all other estimators on the same replications (Table 4).
+``matr_estimators.py`` adds all other estimators on the same replications (Table S9).
 """
 from __future__ import annotations
 

@@ -25,7 +25,7 @@ Sources
   Figure 4       bias: results/mechanism_checks/sim1_bias_vs_N.csv, sim1_bias_origin.csv,
                  results/simulation_supplement/sim_bias_approximation.csv;
                  diagnostics: figure_source_data/Figure_4BC.csv
-  Figure 5       results/rule_checks/bias_by_horizon.csv (same draws as Tables 2, 5, and S15)
+  Figure 5       results/rule_checks/bias_by_horizon.csv (same draws as Tables 2, 6, and S15)
   Figures S1-S4  figure_source_data/Figure_S1.csv ... Figure_S4.csv
   Figure S5      results/candidates_20000/replicates.csv.gz
 """

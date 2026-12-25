@@ -7,8 +7,8 @@ model uses IR, Tmax, or both. For every replication the script writes naive KM, 
 IPCW-KM, and the three fitted IPCW-KM estimates. The horizon is the batch median lifetime
 rounded to a full cycle, and replication r uses the seed 20260724 + 10000019 r.
 
-Called by matr_ridge_grid.py. Table S30 Panel A and Figure 3A-B come from matr_horizon_covariates.py
-and matr_insample_specification.py, which use the paired replications of Table 4.
+Called by matr_ridge_grid.py. Table S30 Panel A and Figure S4 come from matr_horizon_covariates.py
+and matr_insample_specification.py, which use the paired replications of Table S9.
 
 Usage:
     python code/matr_covariate_omission.py --root . --matr DATA/MATR --R 200 --ridge-slope 16 --out-dir OUT

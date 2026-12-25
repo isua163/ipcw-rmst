@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bias without weights and with known weights of the battery batches at every assessed horizon, on the draws that give
-the values at H_0 elsewhere in the paper (Figure 5; Table 5, both blocks of bias columns).
+the values at H_0 elsewhere in the paper (Figure 5; Table 6, both blocks of bias columns).
 
 The beta = 1 policy at 40% replacement replays the 20,000 replications of matr_estimators.py (seed 20261219,
 Table 2). The same policy at 60% replacement and 25-cycle inspection replay the 20,000 replications of
