@@ -63,9 +63,10 @@ Section~\MSref{sec:june}{5.1}, known weights & Section~\ref{app:matr-known}\\
 Section~\MSref{sec:origin}{5.2}, concentration of the bias in a few failures & Section~\ref{app:mechanism}\\
 Section~\MSref{sec:large}{5.3}, effects of the policy, the sample size, and the horizon & Sections~\ref{app:size} (batteries and simulations) and~\ref{app:xjtu} (bearings)\\
 Section~\MSref{sec:diagnostics}{5.4}, weight diagnostics & Section~\ref{app:diagnostics}, Table~\ref{tab:policy-sensitivity}\\
-Section~\MSref{sec:ridge}{5.5}, estimated weights and plug-in correction & Section~\ref{app:matr-spec}, Figure~\ref{fig:matr-estimators}; correction in Table~\ref{tab:mech-matr}, Panel~C; penalties in Section~\ref{app:ridge-figure}\\
+Section~\MSref{sec:ridge}{5.5}, estimated weights & Section~\ref{app:matr-spec}, Figure~\ref{fig:matr-estimators}; penalties in Section~\ref{app:ridge-figure}\\
 Section~\MSref{sec:simulation}{5.6}, intervals and decisions & Section~\ref{app:inference}\\
 Section~\MSref{sec:audit-section}{6}, calculation before a policy is implemented & Section~\ref{app:audit}, Table~\ref{tab:targets}\\
+Section~\MSref{sec:practice}{7.2}, plug-in correction & Section~\ref{app:mech-origin}, Table~\ref{tab:mech-matr}, Panel~C\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -758,7 +759,7 @@ April 2018 & 964.5 & 892.05 & 926.92 ($+34.87$) & 805.14 ($-86.91$)\\
 \FloatBarrier
 
 \section{Failures with large censoring odds as the source of the bias}\label{app:mechanism}
-This section supports Section~\MSref{sec:origin}{5.2} of the main manuscript, and the plug-in correction in Table~\ref{tab:mech-matr}, Panel~C, supports Section~\MSref{sec:ridge}{5.5}. The calculations use the derived battery trajectories and the simulation code of Sections~\ref{app:simulation} and~\ref{app:first-passage}. Known-weight calculations draw $I(C_i\ge u)$ from its exact distribution, using one unit exponential per cell compared with the cumulative replacement hazard before $u$. Unless stated otherwise, they use 20,000 replications per row.
+This section supports Section~\MSref{sec:origin}{5.2} of the main manuscript, and the plug-in correction in Table~\ref{tab:mech-matr}, Panel~C, supports Section~\MSref{sec:practice}{7.2}. The calculations use the derived battery trajectories and the simulation code of Sections~\ref{app:simulation} and~\ref{app:first-passage}. Known-weight calculations draw $I(C_i\ge u)$ from its exact distribution, using one unit exponential per cell compared with the cumulative replacement hazard before $u$. Unless stated otherwise, they use 20,000 replications per row.
 
 \subsection{Contributions of individual failures in the battery batches}\label{app:mech-origin}
 For any two sets of hazard increments,
@@ -1326,7 +1327,7 @@ EOL threshold & Batch & Recomputed $H$ & Naive (\%) & Known weights (\%) & Cross
 \FloatBarrier
 
 \section{XJTU-SY bearing small-sample evaluation}\label{app:xjtu}
-The bearings, introduced in Section~\MSref{sec:sim-design}{4.3} of the main manuscript, support its Section~\MSref{sec:large}{5.3}, where they show how much the scale on which a policy acts matters.
+This section supports Section~\MSref{sec:large}{5.3} of the main manuscript. It places 15 bearings under policies based on the raw vibration amplitude and on its logarithm, and shows how much the scale on which a policy acts matters. With known weights, about two thirds of the bias of the naive estimator remained when the policy was based on the raw amplitude, whereas the bias was at most 0.2\% when it was based on the logarithm (Table~\ref{tab:xjtu-scaled}).
 
 \subsection{Design}
 The XJTU-SY analysis contains 15 complete bearing trajectories, five per operating condition \citep{si-wang2020}. Each test was stopped when the maximum amplitude of the horizontal or vertical vibration exceeded ten times its maximum amplitude in normal operation; the failure time is the number of one-minute sampling intervals up to that stop. The failure event is therefore a threshold on the same vibration signal that drives the policy. The degradation indicator is the horizontal vibration root-mean-square (RMS) amplitude of each epoch, used on its raw scale without rescaling. Writing $v_{it}$ for the RMS amplitude of bearing $i$ at epoch $t$, the policy and censoring model observe $v_{it}\exp(0.5\,\xi_{it})$ with independent $\xi_{it}\sim\mathcal N(0,1)$. The policy of Equation~(\MSref{eq:policy-hazard}{5}) of the main manuscript acts on this observed signal with $\beta=1$ and centering constant $z_0$ at the 70th percentile, computed with equal total weight per bearing. A single baseline shared across the three operating conditions is calibrated to a 40\% overall target replacement proportion. Trajectory lengths differ by more than an order of magnitude across conditions, so much of the replacement hazard of the long trajectories falls after the horizon: on average over replications, 15.0\% of bearings are replaced before $\min(T_i,H)$. There is no initial baseline window: replacement may occur at any epoch before the last. The time horizon $H=161$ is the median complete trajectory length in sampling intervals. Because the failure times are test terminations and the sample is very small, this dataset serves as a small-sample numerical evaluation of fitting stability and practical positivity.

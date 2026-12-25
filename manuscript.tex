@@ -65,7 +65,7 @@ This paper quantifies and explains the bias that remains when the replacement pr
 
 The bias arises in the individual hazard increments, the estimated probabilities that a unit still at risk fails at a given failure time. Its size depends mainly on the odds that the failing unit is replaced before it fails, divided by the number of units still at risk.
 
-After setting out the observation model and the target (Section~\ref{sec:formulation}), we derive bounds on the relative bias of each hazard increment in terms of this ratio and divide the error in marginal RMST exactly among the failure times (Section~\ref{sec:methodology}). Unlike the classical large-sample approximation for a single ratio, the bounds hold for any number of units. In battery cells, bearings, and simulated lifetimes (Section~\ref{sec:design}), we examine how the bias depends on the policy, the sample size, and the horizon, whether weight diagnostics reveal it, and how it affects confidence intervals and replacement decisions (Section~\ref{sec:results}). Finally, from units tested without preventive replacement, we calculate the bias before a policy is implemented and find the longest horizon at which a planned analysis meets a bias tolerance (Section~\ref{sec:audit-section}). The prefix~S marks items in the Supporting Information (SI).
+After setting out the observation model and the target (Section~\ref{sec:formulation}), we derive bounds on the relative bias of each hazard increment in terms of this ratio and divide the error in marginal RMST exactly among the failure times (Section~\ref{sec:methodology}). Unlike the classical large-sample approximation for a single ratio, the bounds hold for any number of units. In battery cells and simulated lifetimes (Section~\ref{sec:design}), we examine how the bias depends on the policy, the sample size, and the horizon, whether weight diagnostics reveal it, and how it affects confidence intervals and replacement decisions (Section~\ref{sec:results}). Finally, from units tested without preventive replacement, we calculate the bias before a policy is implemented and find the longest horizon at which a planned analysis meets a bias tolerance (Section~\ref{sec:audit-section}). The prefix~S marks items in the Supporting Information (SI).
 
 \section{Observation model and target}\label{sec:formulation}
 \subsection{Identification under condition-based replacement}\label{sec:background}
@@ -230,14 +230,12 @@ The degradation indicator is the log ratio of the five-cycle trailing median of 
 
 Using the replications of the $\beta=1$ policy, we compare in-sample and five-fold cross-fitted censoring models without a penalty and with ridge penalties, a Jeffreys-prior penalty \citep{firth1993,kosmidis2021}, nested cross-validation, and weight truncation \citep{cole2008}. Further analyses vary the covariate supplied to the censoring model, its measurement error, the baseline hazard, and the EOL threshold. Fitting details are in Section~\SIref{app:notation}{S1}, and Table~\SIref{tab:analysis-overview}{S3} lists all analyses.
 
-\subsection{Simulation studies and bearing data}\label{sec:sim-design}
+\subsection{Simulation studies}\label{sec:sim-design}
 Simulation Study~1 varies $\beta$, the proportion replaced, and the sample size. Lifetimes are log-normal, centered near 60 epochs and bounded to $[12,120]$. The degradation indicator rises with relative lifetime $t/T_i$ and has a unit random effect, and replacement depends only on its realized value (Section~\SIref{app:simulation-validation}{S4.3}). The horizon $H=90$ is about $0.88\,t_{0.9}$. Further scenarios, including measurement error and misspecification, are listed in Table~\SIref{tab:simulation-design}{S2}. For four settings we also compute the coverage of bootstrap confidence intervals and the cost of age-replacement decisions based on the estimated curves (Section~\SIref{app:sim-inference}{S11.1}).
 
 Simulation Study~2 checks the results under a different failure mechanism, the first passage of a Wiener degradation process with random drift, with replacement depending on the current level and $\beta=4$ (Section~\SIref{app:first-passage}{S4.4}).
 
 In what follows, the $\beta=1$ and $\beta=4$ policies always refer to the batteries. Settings given by a proportion replaced and a value of $\beta$ refer to Simulation Study~1, with $N=100$ unless stated.
-
-A further dataset, 15 XJTU-SY bearings run to failure \citep{wang2020}, shows the effect of the scale of the indicator. The same units are placed under a policy based on the raw vibration amplitude and under one based on its logarithm, each replacing 40\% of units over their complete lives (Section~\SIref{app:xjtu}{S8}).
 
 \FloatBarrier
 
@@ -310,7 +308,7 @@ Known weights left a much larger part of the naive bias under policies with larg
 
 A large $\beta$ has this effect only if the degradation indicator is far above $z_0$ by the time units fail. In the batteries, the median cell stood 3.9--4.9 IQRs above $z_0$ at its last cycle before failure, which at $\beta=4$ multiplies the replacement hazard by more than a million. In Simulation Study~2, where failure is the crossing of a fixed level, the median unit stood only 0.6 IQR above $z_0$, a tenfold increase. With 100 units and 40\% replacement, only 2--4\% of the naive bias remained there at the median horizon (Section~\SIref{app:mech-wiener}{S7.5}). The known-weight bias became large (3.6--9.3\%) only when 80\% replacement, widely spread degradation rates, and a later horizon were combined.
 
-The scale of the indicator matters for the same reason. In the bearings, about two thirds of the naive bias remained when the policy was based on raw vibration amplitude, which rises 5- to 18-fold before the test stops, whereas the known-weight bias was at most 0.2\% when it was based on the logarithm (Section~\SIref{app:xjtu}{S8}). Transforming the covariate only in the analysis model does not help, because the large censoring odds arise from the policy and the degradation process.
+For the same reason, the bias also depends on the scale of the indicator on which the policy acts, as a comparison of raw and logarithmic vibration amplitude in 15 bearings \citep{wang2020} shows (Section~\SIref{app:xjtu}{S8}).
 
 \paragraph{Inspection interval}
 Under periodic inspection the bias depends on where failures fall in the inspection schedule, and with $\beta=4$ and 25-cycle intervals the May bias ranged from 0.71\% to 3.25\% over the 25 possible first inspections. We therefore averaged over all of them (Table~\SIref{tab:rules-precise}{S15}, Panel~B). Under the two inspection policies with $\beta=4$, the averaged bias was 1.9--3.2\%, or 48--87\% of the naive bias. Longer intervals raised it most in May, from 1.20\% with inspection at every cycle to 2.46\% at 50 cycles, less in April, and only slightly in June. At $\beta=1$ it changed little with the interval.
@@ -365,15 +363,12 @@ The lowest relative ESS in Figure~\ref{fig:diagnostics} (0.55) occurred in a set
 \label{fig:diagnostics}
 \end{figure}
 
-\subsection{Effects of weight estimation and plug-in correction}\label{sec:ridge}
+\subsection{Effects of weight estimation}\label{sec:ridge}
 \paragraph{Estimated weights}
 Under the $\beta=1$ policy, unpenalized in-sample fitting added 0.04--0.50~pp to the known-weight bias (Section~\ref{sec:compare}). Because estimation also lowers the variance, in-sample fitting had lower MAPE in every batch than naive Kaplan--Meier, known weights, and untruncated cross-fitting (Table~\SIref{tab:mech-paired}{S29}, Panel~A; Figure~\SIref{fig:matr-estimators}{S5}). Cross-fitting shifted estimates downward, because a heavily degraded unit that remains unreplaced receives a much larger weight when it is held out of the fit. Truncating the weights at 10 lowered the MAPE of cross-fitting in every batch (Section~\SIref{app:mech-paired}{S10.1}), in June to slightly below that of in-sample fitting (1.61\% against 1.72\%). In Simulation Study~1 with 80\% replacement and $\beta=3$, however, in-sample fitting had no advantage over cross-fitting (Table~\SIref{tab:sim-unpen-diag}{S28}).
 
 \paragraph{Model specification}
 A misspecified censoring model adds an error of its own, which can be large even where the known-weight bias is small. The covariates in the model mattered more than the fitting method: when internal resistance, which drives replacement, was left out, nearly all of the naive bias remained in every batch (200 replications; Figure~\SIref{fig:fitting}{S4}). In Simulation Study~1, modeling a baseline hazard that increased with time as constant gave in-sample biases of $-2.8\%$ and $-3.7\%$ at 40\% and 60\% replacement, against a known-weight bias of at most 0.7\%. A four-bin piecewise-constant baseline brought both to $-0.5\%$ (Table~\SIref{tab:sim-tv-baseline}{S33}).
-
-\paragraph{Plug-in correction}
-Subtracting an estimate of the second-order bias of each hazard increment (Section~\ref{sec:pl-bias}), computed from the observed data, removed the known-weight bias in May, about half of it in April, and about one sixth in June, but raised MAPE in every batch (Section~\SIref{app:mech-origin}{S6.1}). The correction relies on failures of units with large odds, which are rarely observed.
 
 \subsection{Consequences for confidence intervals and replacement ages}\label{sec:simulation}
 \paragraph{Confidence intervals}
@@ -482,8 +477,8 @@ Bias remains after weighting because replacement prevents most failures of heavi
 
 IPCW-KM is biased but more stable than the unbiased linear estimator, IPCW-HT. Under the $\beta=1$ policy, the only battery policy for which we compared them, it had lower MAPE in every batch, including June, where two failures had $\omega_u>0.1$. Under each $\beta=4$ policy, at least one failure in every batch has censoring odds above $10^{19}$ (Section~\SIref{app:rules-precise}{S7.1}) and would practically never be observed, so no feasible number of replications would show that IPCW-HT is unbiased. Doubly robust estimators that add an outcome model \citep{bang2005,zhang2012,kawahara2020} may reduce the bias without the variance of the linear form, but where the censoring odds are large they would have to extrapolate to units that are never observed to fail.
 
-\subsection{Use in practice}
-Where complete trajectories exist, the bias for a proposed policy and sample size should be computed before a weighted analysis of field data is undertaken, and the horizon should be chosen from the same calculation. A ratio $\omega_u$ near or above~1 at an early failure indicates a practical violation of positivity. In-sample fitting and truncated cross-fitting are reasonable defaults when a low-dimensional censoring model has to be estimated from a small sample (Section~\ref{sec:ridge}), but neither removes the known-weight bias.
+\subsection{Use in practice}\label{sec:practice}
+Where complete trajectories exist, the bias for a proposed policy and sample size should be computed before a weighted analysis of field data is undertaken, and the horizon should be chosen from the same calculation. A ratio $\omega_u$ near or above~1 at an early failure indicates a practical violation of positivity. In-sample fitting and truncated cross-fitting are reasonable defaults when a low-dimensional censoring model has to be estimated from a small sample (Section~\ref{sec:ridge}), but neither removes the known-weight bias. A plug-in correction for this bias, estimated from the observed data, raised MAPE in every battery batch (Section~\SIref{app:mech-origin}{S6.1}).
 
 Where replacement depends strongly on degradation, collecting more data helps little, because added units are subject to the same policy. The remedy is to change the policy. Exempting a random sample of units from replacement, or deferring replacement at random, raises the probability that heavily degraded units are observed to fail. We have not evaluated such designs, and safety will limit where they can be used.
 
@@ -505,7 +500,7 @@ Under a policy that depends strongly on degradation, neither more data nor good 
 The author declares no conflicts of interest.
 
 \section*{Data availability}
-The XJTU-SY bearing data are described by \citet{wang2020}; the processed copy used here is publicly available from Mendeley Data \citep{xjtudata2021}. The MATR lithium iron phosphate battery data are available from the MATR Experimental Data Platform \citep{severson2019,attia2020,matrdata2019}. Raw files are not redistributed. The source code that supports the findings of this study, including the scripts, archived outputs, and derived trajectories cited in the Supporting Information, is publicly available at \url{https://github.com/isua163/ipcw-rmst}.
+The XJTU-SY bearing data used in the Supporting Information are described by \citet{wang2020}; the processed copy used here is publicly available from Mendeley Data \citep{xjtudata2021}. The MATR lithium iron phosphate battery data are available from the MATR Experimental Data Platform \citep{severson2019,attia2020,matrdata2019}. Raw files are not redistributed. The source code that supports the findings of this study, including the scripts, archived outputs, and derived trajectories cited in the Supporting Information, is publicly available at \url{https://github.com/isua163/ipcw-rmst}.
 
 \section*{Acknowledgments}
 The author gratefully acknowledges the Institute of Design Science and Basic Component at Xi'an Jiaotong University and Changxing Sumyoung Technology Co., Ltd. for making the XJTU-SY bearing datasets publicly available. The author also acknowledges Toyota Research Institute, Inc. for creating and maintaining the MATR Experimental Data Platform through which the MATR battery dataset was accessed.
