@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Naive and known-weight bias of the battery batches at every audited horizon, on the draws that give
-the values at H_0 elsewhere in the paper (Figure 6; Table 5, both blocks of bias columns).
+the values at H_0 elsewhere in the paper (Figure 5; Table 5, both blocks of bias columns).
 
 The gradual rule at 40% replacement replays the 20,000 replications of matr_estimators.py (seed 20261219,
 Table 2). The same rule at 60% replacement and 25-cycle inspection replay the 20,000 replications of

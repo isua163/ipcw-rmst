@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the cell list of the four-batch Tmax analysis, results/matr_tmax_policy/units.csv (Table S44).
+"""Write the cell list of the four-batch Tmax analysis, results/matr_tmax_policy/units.csv (Table A7).
 
 The 169 cells are the 124 cells of the main analysis and the 45 eligible cells of the fourth
 batch (MATR-CLO), taken from results/matr_cohort/endpoint_review.csv. SHA-256 hashes of the

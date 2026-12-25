@@ -5,8 +5,8 @@ An implementation of the Table 2 design that is independent of simulation_benchm
 
 * Table S4: known-weight IPCW-KM bias against the second-order approximation of Section S3
   (300 samples x 20 censoring replications per scenario);
-* Table S41: cross-fitted IPCW-KM for ridge 0-64, with naive, known-weight, and in-sample IPCW-KM;
-* Table S42: weight truncation at 5, 10, 20, the 99th percentile, and exp(10);
+* Table A4: cross-fitted IPCW-KM for ridge 0-64, with naive, known-weight, and in-sample IPCW-KM;
+* Table A5: weight truncation at 5, 10, 20, the 99th percentile, and exp(10);
 * Table S28 and Figure 4B-C: bias and observed weight diagnostics under stronger selection and
   smaller samples (300 runs per setting; seeds 20261219-20261223).
 

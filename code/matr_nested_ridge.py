@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nested cross-validation of the ridge and cumulative censoring-survival accuracy for MATR (Table S39).
+"""Nested cross-validation of the ridge and cumulative censoring-survival accuracy for MATR (Table A2).
 
 For every candidate ridge the script reports held-out scores and the error of the fitted
 log censoring survival against its known value. Nested selection chooses the penalty within

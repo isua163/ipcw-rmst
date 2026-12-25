@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw Figures 1-6 and Figures S1-S4 from the archived results.
+"""Draw Figures 1-5 and Figures S1-S5 from the archived results.
 
 Run from the repository root:
     python code/build_figures.py
@@ -19,13 +19,13 @@ Sources
   Figure 2B      results/rule_checks/single_failure_loss.csv
   Figure 3A-B    results/rule_checks/rules.csv; both biases under the gradual rule (40% replaced):
                  results/matr_estimators/known_probability_precise.csv
+                 periodic rules: results/inspection_schedule/schedule_summary.csv
   Figure 3C      results/mechanism_checks/sim1_bias_vs_N.csv
   Figure 3D      results/mechanism_checks/matr_cell_replication.csv; m = 1: known_probability_precise.csv
   Figure 4       bias: results/mechanism_checks/sim1_bias_vs_N.csv, sim1_bias_origin.csv;
                  diagnostics: figure_source_data/Figure_4BC.csv
-  Figure 5       results/mechanism_checks/matr_paired_2000_replicates.csv;
-                 open diamonds: results/matr_estimators/known_probability_precise.csv
-  Figure 6       results/rule_checks/bias_by_horizon.csv (same draws as Tables 2, 5, and S15)
+  Figure S5      results/candidates_20000/replicates.csv.gz
+  Figure 5       results/rule_checks/bias_by_horizon.csv (same draws as Tables 2, 5, and S15)
   Figure S1      figure_source_data/Figure_S1.csv [Figure_4A.csv]
   Figure S2      figure_source_data/Figure_S2.csv [Figure_5B.csv]
   Figure S3      figure_source_data/Figure_S3.csv [Figure_3CD.csv]
@@ -204,7 +204,7 @@ def figure2(root):
     b.plot(g, up, color='0.2', lw=1.3, zorder=1)
     b.plot(g, 100 * g, color='0.45', lw=1.2, ls='--', zorder=1)
     b.set_ylim(-7, 105)
-    b.set_ylabel('Share of hazard step lost (%)')
+    b.set_ylabel('Fraction of hazard step lost (%)')
     h = [Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, label='gradual rule'),
          Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, markerfacecolor='white', markeredgewidth=0.9, label='steep, 25-cycle inspection'),
          Line2D([], [], color='0.2', lw=1.3, label='upper bound'), Rectangle((0, 0), 1, 1, color='0.9', lw=0, label='between the bounds ($k=42$)'),
@@ -238,15 +238,23 @@ def figure3(root):
     rules = ['per-cycle, beta=1', 'every 25, beta=1', 'per-cycle, beta=4', 'every 25, beta=4', 'every 50, beta=4']
     rlab = ['1\n1', '1\n25', '4\n1', '4\n25', '4\n50']
     pct = [10, 20, 30, 40, 50, 60]
+    # periodic rules: mean and range over all possible first inspections
+    sch = pd.read_csv(root / 'results/inspection_schedule/schedule_summary.csv').set_index(['beta', 'interval', 'batch'])
+    periodic = {'every 25, beta=1': (1.0, 25), 'every 25, beta=4': (4.0, 25), 'every 50, beta=4': (4.0, 50)}
     for r, (letter, title, names, xs, xl) in enumerate((
             ('A', 'Steepness and decision interval (40% replaced)', rules, range(5), rlab),
-            ('B', r'Share replaced ($\beta=1$, decision at every cycle)', [f'per-cycle, beta=1, {t}%' for t in pct], pct, [str(t) for t in pct]))):
+            ('B', r'Proportion replaced ($\beta=1$, decision at every cycle)', [f'per-cycle, beta=1, {t}%' for t in pct], pct, [str(t) for t in pct]))):
         sub = gs[r].subgridspec(1, 3, wspace=0.03)
         first = None
         for j, (b, (lab, _c, _m)) in enumerate(BATCH.items()):
             ax = fig.add_subplot(sub[0, j], sharey=first)
             first = first or ax
             v = pd.DataFrame([row(n, b) for n in names])
+            for i, n in enumerate(names):
+                if n in periodic:
+                    q1 = sch.loc[(*periodic[n], b)]
+                    v.loc[i, ['naive', 'naive_mcse', 'known', 'known_mcse']] = q1.naive, 0.0, q1.known, 0.0
+                    ax.vlines(i, q1.known_min, q1.known_max, color=C_KNOWN, lw=3.2, alpha=0.30, zorder=1)
             for st, kw in (('naive', NAIVE), ('known', KNOWN)):
                 ax.errorbar(list(xs), v[st], yerr=2 * v[st + '_mcse'], markersize=4.4, ls='none' if r == 0 else '-', lw=1.1, **kw)
             ax.axhline(0, **ZERO_LINE_KW)
@@ -262,7 +270,7 @@ def figure3(root):
             else:
                 ax.tick_params(labelleft=False)
             if j == 1:
-                ax.set_xlabel(r'$\beta$ / cycles between decisions ($\beta=1$ gradual, $\beta=4$ steep)' if r == 0 else 'Share replaced (%)')
+                ax.set_xlabel(r'$\beta$ / cycles between decisions ($\beta=1$ gradual, $\beta=4$ steep)' if r == 0 else 'Proportion replaced (%)')
                 if r == 0:
                     h, l = ax.get_legend_handles_labels()
             if r == 0 and j == 1:
@@ -340,38 +348,6 @@ ARMS = [('naive', 'No weights (naive)', 'o', C_NAIVE), ('known', 'Known weights'
 
 @_figure('Figure_5.pdf')
 def figure5(root):
-    d = pd.read_csv(root / 'results/mechanism_checks/matr_paired_2000_replicates.csv')
-    fig, axs = plt.subplots(1, 2, figsize=(WIDTH, 3.3), layout='constrained')
-    for off, (arm, lab, m, c) in zip(np.linspace(-0.33, 0.33, len(ARMS)), ARMS):
-        for i, b in enumerate(BATCH):
-            g = d[d.batch == b]
-            for ax, v in ((axs[0], g[arm] - g.known), (axs[1], g[arm].abs())):
-                if ax is axs[0] and arm in ('known', 'naive'):
-                    continue
-                ax.errorbar(i + off, v.mean(), yerr=2 * v.std(ddof=1) / math.sqrt(len(v)), fmt=m, color=c, markersize=4.8, label=lab if i == 0 else None)
-    # known-weight MAPE over 20,000 replications (Table 2)
-    k = pd.read_csv(root / 'results/matr_estimators/known_probability_precise.csv').query("arm == 'pl'").set_index('batch').mean_abs
-    known_x = np.arange(3) + np.linspace(-0.33, 0.33, len(ARMS))[1]
-    axs[1].plot(known_x, k[list(BATCH)], 'D', markersize=7.6, markerfacecolor='none', markeredgecolor=C_KNOWN, markeredgewidth=0.9,
-                label='Known weights, Table 2')
-    axs[0].axhline(0, **ZERO_LINE_KW)
-    axs[0].set_ylabel('Censoring-model error (pp)')
-    axs[1].set_ylabel('MAPE (%)')
-    axs[1].set_ylim(0, 3.3)
-    for ax in axs:
-        ax.set_xticks(range(3), [v[0] for v in BATCH.values()])
-        ax.set_xlim(-0.5, 2.5)
-    _title(axs[0], 'A', 'Shift from known weights')
-    _title(axs[1], 'B', 'Mean absolute percentage error')
-    h = dict(zip(*axs[1].get_legend_handles_labels()[::-1]))
-    first = ['No weights (naive)', 'Known weights', 'Known weights, Table 2']
-    names = first + [n for n in h if n not in first]
-    fig.legend([h[n] for n in names], names, loc='outside lower center', ncol=3, columnspacing=1.2, handletextpad=0.4)
-    return fig
-
-
-@_figure('Figure_6.pdf')
-def figure6(root):
     d = pd.read_csv(root / 'results/rule_checks/bias_by_horizon.csv')
     fig, axs = plt.subplots(1, 3, figsize=(WIDTH, 3.3), sharey=True, layout='constrained')
     for ax, (b, (lab, _c, _m)) in zip(axs, BATCH.items()):
@@ -495,6 +471,33 @@ def figure_s4(root):
     axs[1].tick_params(labelleft=True)
     axs[0].set_ylabel('Relative bias (%)')
     fig.legend(*axs[0].get_legend_handles_labels(), loc='outside lower center', ncol=3, columnspacing=1.2, handletextpad=0.4)
+    return fig
+
+
+@_figure('Figure_S5.pdf')
+def figure_s5(root):
+    d = pd.read_csv(root / 'results/candidates_20000/replicates.csv.gz').query("horizon == 'H0'")
+    fig, axs = plt.subplots(1, 2, figsize=(WIDTH, 3.3), layout='constrained')
+    for off, (arm, lab, m, c) in zip(np.linspace(-0.33, 0.33, len(ARMS)), ARMS):
+        for i, b in enumerate(BATCH):
+            g = d[d.batch == b]
+            for ax, v in ((axs[0], g[arm] - g.known), (axs[1], g[arm].abs())):
+                if ax is axs[0] and arm in ('known', 'naive'):
+                    continue
+                ax.errorbar(i + off, v.mean(), yerr=2 * v.std(ddof=1) / math.sqrt(len(v)), fmt=m, color=c, markersize=4.8, label=lab if i == 0 else None)
+    axs[0].axhline(0, **ZERO_LINE_KW)
+    axs[0].set_ylabel('Censoring-model error (pp)')
+    axs[1].set_ylabel('MAPE (%)')
+    axs[1].set_ylim(0, 3.3)
+    for ax in axs:
+        ax.set_xticks(range(3), [v[0] for v in BATCH.values()])
+        ax.set_xlim(-0.5, 2.5)
+    _title(axs[0], 'A', 'Shift from known weights')
+    _title(axs[1], 'B', 'Mean absolute percentage error')
+    h = dict(zip(*axs[1].get_legend_handles_labels()[::-1]))
+    first = ['No weights (naive)', 'Known weights']
+    names = first + [n for n in h if n not in first]
+    fig.legend([h[n] for n in names], names, loc='outside lower center', ncol=3, columnspacing=1.2, handletextpad=0.4)
     return fig
 
 

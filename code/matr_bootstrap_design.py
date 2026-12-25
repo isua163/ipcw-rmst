@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Outer cell resamples, grouped folds, and policy seeds of the MATR bootstrap (Section S13.7, Table S43).
+"""Outer cell resamples, grouped folds, and policy seeds of the MATR bootstrap (Table A6).
 
 Seeds: 20261201 (cells), 20261211 (folds), 20261221 (replacement policy).
 """

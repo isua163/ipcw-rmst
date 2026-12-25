@@ -72,6 +72,8 @@ def steps(mode: str, matr: str, xjtu: str) -> list[tuple[str, list[str]]]:
                 ("audit_rule_checks", ["code/run_rule_checks.py"]),
                 ("audit_bias_by_horizon", ["code/run_bias_by_horizon.py"]),
                 ("battery_diagnostics", ["code/run_battery_diagnostics.py"]),
+                ("audit_candidates_20000", ["code/run_candidates_20000.py"]),
+                ("inspection_schedule", ["code/run_inspection_schedule.py"]),
                 ("masked_failures", ["code/run_masked_failures.py", "--part", "batteries"]),
                 ("summaries", ["code/summarize_results.py"])]
     if mode == "xjtu-derived":
