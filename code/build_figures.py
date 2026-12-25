@@ -17,9 +17,9 @@ Sources
   Figure 1       schematic; Panel D: results/mechanism_checks/matr_event_contributions.csv (June, cycle 300)
   Figure 2A      results/mechanism_checks/matr_event_contributions.csv
   Figure 2B      results/rule_checks/single_failure_loss.csv
-  Figure 3A-B    results/rule_checks/rules.csv; both biases under the gradual rule (40% replaced):
+  Figure 3A-B    results/rule_checks/rules.csv; both biases under the beta=1 policy (40% replaced):
                  results/matr_estimators/known_probability_precise.csv
-                 periodic rules: results/inspection_schedule/schedule_summary.csv
+                 periodic policies: results/inspection_schedule/schedule_summary.csv
   Figure 3C      results/mechanism_checks/sim1_bias_vs_N.csv
   Figure 3D      results/mechanism_checks/matr_cell_replication.csv; m = 1: known_probability_precise.csv
   Figure 4       bias: results/mechanism_checks/sim1_bias_vs_N.csv, sim1_bias_origin.csv;
@@ -102,7 +102,7 @@ def figure1(root):
     t = np.linspace(0, 1, 180)
     y = 0.12 + 0.55 * t + 0.07 * np.sin(2 * np.pi * t)
     c, yc = 0.60, np.interp(0.60, t, y)
-    for j, (letter, title) in enumerate([('A', 'Field record'), ('B', 'Imposed rule on a complete record')]):
+    for j, (letter, title) in enumerate([('A', 'Field data'), ('B', 'Imposed policy on complete data')]):
         ax = fig.add_subplot(gs[0, j])
         _title(ax, letter, title)
         ax.plot(t[t <= c], y[t <= c], color=blue, lw=2.2)
@@ -111,15 +111,15 @@ def figure1(root):
         ax.plot([c, c], [0, yc], color=dark, ls='--', lw=0.9)
         ax.plot([1, 1], [0, y[-1]], color=red, ls=(0, (4, 3)), lw=1.0)
         ax.text(c - 0.02, 0.03, 'replaced at $C$', ha='right', va='bottom', fontsize=7.5)
-        ax.text(0.98, 0.03, 'fails at $T$\n(never seen)' if j == 0 else 'fails at $T$\n(known)', ha='right', va='bottom', color=red, fontsize=7.5)
+        ax.text(0.98, 0.03, 'fails at $T$\n(not observed)' if j == 0 else 'fails at $T$\n(known)', ha='right', va='bottom', color=red, fontsize=7.5)
         ax.text(0.02, 0.97, 'Observation ends at $\\min(T,C)$.\nThe true lifetime is unknown.' if j == 0 else
-                '$C$ is drawn from a known rule, so the weights\nare exact and the true lifetime is known.',
+                '$C$ is drawn from a known policy, so the weights\nare exact and the true lifetime is known.',
                 ha='left', va='top', fontsize=7.5, linespacing=1.25)
         ax.set(xlim=(0, 1.05), ylim=(0, 1.0), xticks=[], yticks=[], xlabel='Cycle')
         if j == 0:
             ax.set_ylabel('Degradation indicator')
     ax = fig.add_subplot(gs[1, :])
-    _title(ax, 'C', 'Paired comparison on the same replacement draws')
+    _title(ax, 'C', 'Paired comparison on the same replications')
     ax.set(xlim=(-0.002, 1.002), ylim=(0, 1))
     ax.axis('off')
 
@@ -130,42 +130,42 @@ def figure1(root):
     box(0.00, 0.15, 'Complete-data\nRMST', '#F7F7F7', '#777777')
     box(0.37, 0.18, 'IPCW-KM with\nknown weights', lgreen, green)
     box(0.80, 0.20, 'IPCW-KM with\nestimated weights', lblue, blue)
-    for a, b, lab, col in ((0.155, 0.365, 'known-weight error', green), (0.555, 0.795, 'censoring-model error', blue)):
+    for a, b, lab, col in ((0.155, 0.365, 'error with\nknown weights', green), (0.555, 0.795, 'censoring-model error', blue)):
         ax.add_patch(FancyArrowPatch((a, 0.70), (b, 0.70), arrowstyle='<|-|>', mutation_scale=9, color=col, lw=1.2, shrinkA=0, shrinkB=0))
-        ax.text((a + b) / 2, 0.80, lab, ha='center', va='bottom', fontsize=7.5)
+        ax.text((a + b) / 2, 0.80, lab, ha='center', va='bottom', fontsize=7.5, linespacing=1.1)
     ax.text(0.26, 0.58, 'focus of this paper', ha='center', va='center', fontsize=7.5, style='italic')
-    ax.text(0.5, 0.20, 'IPCW-HT uses the same known weights linearly and has no known-weight bias (reference).\n'
+    ax.text(0.5, 0.20, 'IPCW-HT uses the same known weights linearly and is unbiased (reference).\n'
             'Field data show neither error, because the complete-data value is missing.', ha='center', va='center', fontsize=7.5, linespacing=1.35)
 
-    # Panel D: one masked failure, with its numbers taken from the archived results
+    # Panel D: one failure with large scaled censoring odds, with its numbers taken from the archived results
     ev = pd.read_csv(root / 'results/mechanism_checks/matr_event_contributions.csv')
     q = ev[(ev.batch == 'MATR-06-30') & (ev.failure_time == 300)].iloc[0]
     eta, k = float(q.odds_failing), int(q.risk_set)
     sub = gs[2, :].subgridspec(1, 2, width_ratios=[1, 0.92], wspace=0.42)
     ax = fig.add_subplot(sub[0, 0])
-    _title(ax, 'D', 'A masked failure (June 2017 cell, cycle 300)')
+    _title(ax, 'D', 'A failure with $\\mathbf{\\omega_u=1.3}$ (June 2017 cell, cycle 300)')
     n, cols = round(1 + eta), 12
     for i in range(n):
         seen = i == n - 1
         ax.add_patch(Rectangle((i % cols, -(i // cols)), 0.78, 0.78, facecolor=red if seen else '#D5D9DE', edgecolor='none'))
     ax.set(xlim=(0, cols + 0.1), ylim=(-6.3, 1.0), aspect='equal', anchor='W')
     ax.axis('off')
-    ax.text(0, -4.55, f'Its failure is seen in 1 of {n} replacement draws.\nIn the others the cell is replaced first.', ha='left', va='top', fontsize=7.5, linespacing=1.3)
+    ax.text(0, -4.55, f'The failure is observed in 1 of {n} replications.\nIn the others the cell is replaced first.', ha='left', va='top', fontsize=7.5, linespacing=1.3)
     ax = fig.add_subplot(sub[0, 1])
     need, got = (1 + eta) / k, (1 + eta) / (k + eta)
     for y, v, c in ((1, need, '#D5D9DE'), (0, got, red)):
         ax.barh(y, v, height=0.52, color=c)
         ax.text(v + 0.025, y, f'{v:.2f}', va='center', ha='left', fontsize=7.8)
     ax.axvline(1, color='0.3', lw=0.9, ls=':')
-    ax.text(1.0, 1.62, 'largest possible step', ha='center', va='bottom', fontsize=7.2, color='0.3')
-    ax.set(xlim=(0, 1.55), ylim=(-0.5, 1.6), xticks=[0, 0.5, 1], xlabel='Hazard step when the failure is seen')
-    ax.set_yticks([1, 0], ['needed to offset\nthe other draws', 'given by\nIPCW-KM'])
+    ax.text(1.0, 1.62, 'largest possible increment', ha='center', va='bottom', fontsize=7.2, color='0.3')
+    ax.set(xlim=(0, 1.55), ylim=(-0.5, 1.6), xticks=[0, 0.5, 1], xlabel='Hazard increment if failure is observed')
+    ax.set_yticks([1, 0], ['needed to offset\nother replications', 'given by\nIPCW-KM'])
     ax.tick_params(axis='y', length=0)
     return fig
 
 
 def reference_rows(root):
-    """Naive and known-weight bias of the gradual rule over 20,000 replications (Table 2)."""
+    """Bias without weights and with known weights under the beta=1 policy over 20,000 replications (Table 2)."""
     k = pd.read_csv(root / 'results/matr_estimators/known_probability_precise.csv')
     n = pd.read_csv(root / 'results/rule_checks/rules.csv').query("rule == 'per-cycle, beta=1'").set_index('batch')
     k = k[k.arm == 'pl'].set_index('batch')
@@ -198,23 +198,23 @@ def figure2(root):
     a.set_ylabel('Contribution to bias (% of RMST)')
     a.set_ylim(-0.03, 0.58)
     a.legend(loc='upper left', handletextpad=0.3)
-    _title(a, 'A', 'Contribution of each failure')
+    _title(a, 'A', 'Contribution of each failure time')
     g, k = np.geomspace(0.006, 1000, 400), 42
     up, lo = 100 * g / (1 + g), 100 * np.clip(1 - k / (1 + g * k), -0.06, None)
     b.fill_between(g, lo, up, color='0.9', lw=0, zorder=0)
     b.plot(g, up, color='0.2', lw=1.3, zorder=1)
     b.plot(g, 100 * g, color='0.45', lw=1.2, ls='--', zorder=1)
     b.set_ylim(-7, 105)
-    b.set_ylabel('Fraction of hazard step lost (%)')
-    h = [Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, label='gradual rule'),
-         Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, markerfacecolor='white', markeredgewidth=0.9, label='steep, 25-cycle inspection'),
-         Line2D([], [], color='0.2', lw=1.3, label='upper bound'), Rectangle((0, 0), 1, 1, color='0.9', lw=0, label='between the bounds ($k=42$)'),
+    b.set_ylabel('Relative downward bias $\\ell_u$ (%)')
+    h = [Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, label=r'$\beta=1$, every cycle'),
+         Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, markerfacecolor='white', markeredgewidth=0.9, label=r'$\beta=4$, every 25 cycles'),
+         Line2D([], [], color='0.2', lw=1.3, label='upper bound'), Rectangle((0, 0), 1, 1, color='0.9', lw=0, label='between the bounds ($k_u=42$)'),
          Line2D([], [], color='0.45', lw=1.2, ls='--', label='second order')]
     fig.legend(handles=h, loc='outside lower right', ncol=3, columnspacing=1.2, handletextpad=0.5)
-    _title(b, 'B', 'Loss at each failure')
+    _title(b, 'B', 'Bias of each hazard increment')
     for ax in (a, b):
         ax.set_xscale('log')
-        ax.set_xlabel(r'Masking ratio $\eta/k$')
+        ax.set_xlabel(r'Scaled censoring odds $\omega_u=\eta/k_u$')
         ax.axvline(0.1, color='0.75', lw=0.8, ls=':', zorder=0)
     a.set_xlim(0.006, 4)
     a.set_xticks([0.01, 0.1, 1], ['0.01', '0.1', '1'])
@@ -239,12 +239,12 @@ def figure3(root):
     rules = ['per-cycle, beta=1', 'every 25, beta=1', 'per-cycle, beta=4', 'every 25, beta=4', 'every 50, beta=4']
     rlab = ['1', '25', '1', '25', '50']  # cycles between decisions
     pct = [10, 20, 30, 40, 50, 60]
-    # periodic rules: mean and range over all possible first inspections
+    # periodic policies: mean and range over all possible first inspections
     sch = pd.read_csv(root / 'results/inspection_schedule/schedule_summary.csv').set_index(['beta', 'interval', 'batch'])
     periodic = {'every 25, beta=1': (1.0, 25), 'every 25, beta=4': (4.0, 25), 'every 50, beta=4': (4.0, 50)}
     for r, (letter, title, names, xs, xl) in enumerate((
-            ('A', 'Steepness and decision interval (40% replaced)', rules, range(5), rlab),
-            ('B', r'Proportion replaced ($\beta=1$, decision at every cycle)', [f'per-cycle, beta=1, {t}%' for t in pct], pct, [str(t) for t in pct]))):
+            ('A', r'Inspection interval and $\beta$ (40% replaced)', rules, range(5), rlab),
+            ('B', r'Proportion replaced ($\beta=1$, inspection at every cycle)', [f'per-cycle, beta=1, {t}%' for t in pct], pct, [str(t) for t in pct]))):
         sub = gs[r].subgridspec(1, 3, wspace=0.03)
         first = None
         for j, (b, (lab, _c, _m)) in enumerate(BATCH.items()):
@@ -276,22 +276,22 @@ def figure3(root):
             else:
                 ax.tick_params(labelleft=False)
             if j == 1:
-                ax.set_xlabel(r'Cycles between decisions, by steepness $\beta$' if r == 0 else 'Proportion replaced (%)', labelpad=17 if r == 0 else None)
+                ax.set_xlabel(r'Inspection interval (cycles), by $\beta$' if r == 0 else 'Proportion replaced (%)', labelpad=17 if r == 0 else None)
                 if r == 0:
                     h, l = ax.get_legend_handles_labels()
             if r == 0 and j == 1:
                 ax.legend(h, l, loc='upper left', bbox_to_anchor=(0.0, 0.89), handletextpad=0.4, labelspacing=0.3)
     sub = gs[2].subgridspec(1, 2, wspace=0.08)
     c, d = fig.add_subplot(sub[0, 0]), fig.add_subplot(sub[0, 1])
-    for s, lab, col, m, at, ha in (('severe', r'severe: 80% replaced, $\beta=3$', '#7B2D43', 'D', (900, 27), 'right'),
-                                   ('reference', 'mild: 40% replaced,\n$\\beta=1$', '#3B6E8F', 'o', (14, 0.014), 'left')):
+    for s, lab, col, m, at, ha in (('severe', r'80% replaced, $\beta=3$', '#7B2D43', 'D', (900, 27), 'right'),
+                                   ('reference', '40% replaced,\n$\\beta=1$', '#3B6E8F', 'o', (14, 0.014), 'left')):
         z = sc[sc.setting == s]
         lo = np.minimum(2 * z.known_mcse, z.known - 0.0081).clip(lower=0)
         c.errorbar(z.N, z.known, yerr=[lo, 2 * z.known_mcse], fmt=m + '-', color=col, markersize=4.4)
         n = np.array([z.N.iloc[0], 800])
         c.plot(n, z.known.iloc[0] * z.N.iloc[0] / n, color=col, ls=':', lw=1.0)
         c.text(*at, lab, color=col, fontsize=7.4, ha=ha, va='bottom', linespacing=1.2)
-    c.set(xscale='log', yscale='log', xlim=(12, 1000), ylim=(0.008, 60), xlabel='Units $N$', ylabel='Known-weight bias (%)')
+    c.set(xscale='log', yscale='log', xlim=(12, 1000), ylim=(0.008, 60), xlabel='Units $N$', ylabel='Bias, known weights (%)')
     c.text(190, 3.1, 'slope $-1$', color='#7B2D43', fontsize=7.2, ha='left', va='bottom')
     c.minorticks_off()
     c.set_xticks([15, 25, 50, 100, 200, 400, 800], ['15', '25', '50', '100', '200', '400', '800'])
@@ -302,7 +302,7 @@ def figure3(root):
         z.loc[z.copies == 1, ['known', 'known_mcse']] = ref[key]['known'], ref[key]['known_mcse']
         d.errorbar(z.copies, z.known, yerr=2 * z.known_mcse, fmt=m + '-', color=col, markersize=4.4, label=lab)
         d.plot([1, 16], [z.known.iloc[0], z.known.iloc[0] / 16], color=col, ls=':', lw=1.0)
-    d.set(xscale='log', yscale='log', ylim=(0.0016, 2.2), xlabel='Copies of each cell, $m$', ylabel='Known-weight bias (%)')
+    d.set(xscale='log', yscale='log', ylim=(0.0016, 2.2), xlabel='Copies of each cell, $m$', ylabel='Bias, known weights (%)')
     d.text(16.5, 1.55, 'dotted: slope $-1$', color='0.3', fontsize=7.2, ha='right', va='center')
     d.minorticks_off()
     d.set_xticks([1, 2, 4, 8, 16], ['1', '2', '4', '8', '16'])
@@ -318,7 +318,7 @@ def figure4(root):
     o = pd.read_csv(root / 'results/mechanism_checks/sim1_bias_origin.csv').set_index(['setting', 'N'])
     ap = pd.read_csv(root / 'results/simulation_supplement/sim_bias_approximation.csv').set_index(['N', 'beta', 'target_replacement']).naive
     z = pd.read_csv(root / 'figure_source_data/Figure_4BC.csv').set_index('scenario')
-    # settings from the smallest to the largest known-weight bias
+    # settings from the smallest to the largest bias with known weights
     keys = ['reference_N100_40_b1', 'N100_80_b1', 'N100_40_b3', 'N50_80_b3', 'N25_80_b3']
     labs = [rf'$N={n}$, {t}%, $\beta={b}$' for n, t, b in ((100, 40, 1), (100, 80, 1), (100, 40, 3), (50, 80, 3), (25, 80, 3))]
     known = [s.known['reference', 100], o.known['heavy', 100], o.known['steep', 100], s.known['severe', 50], s.known['severe', 25]]
@@ -360,8 +360,8 @@ def figure5(root):
     fig, axs = plt.subplots(1, 3, figsize=(WIDTH, 3.3), sharey=True, layout='constrained')
     for ax, (b, (lab, _c, _m)) in zip(axs, BATCH.items()):
         for rule, name, col, m, dash, ring in (
-                ('every 25, beta=4', r'steep 25-cycle inspection ($\beta=4$)', '#7B2D43', 'D', (0, (6, 1.5, 1, 1.5)), 7.2),
-                ('per-cycle, beta=1', r'gradual rule ($\beta=1$)', '#3B6E8F', 'o', (0, (4, 2)), 8.2)):
+                ('every 25, beta=4', r'$\beta=4$, every 25 cycles', '#7B2D43', 'D', (0, (6, 1.5, 1, 1.5)), 7.2),
+                ('per-cycle, beta=1', r'$\beta=1$, every cycle', '#3B6E8F', 'o', (0, (4, 2)), 8.2)):
             z = d[(d.rule == rule) & (d.batch == b)]
             ax.fill_between(z.H_over_H0, z.p2_5, z.p97_5, color=col, alpha=0.11 if m == 'D' else 0.22, lw=0)
             for edge in (z.p2_5, z.p97_5):
@@ -385,7 +385,7 @@ def figure5(root):
     def mark(m, col, w):
         return Line2D([], [], color=col, marker=m, ls='none', ms=7.2 if m == 'D' else 8.2, mfc='none', mew=w)
     h += [mark('o', 'black', 1.5), (mark('o', '0.55', 1.0), mark('D', '0.55', 1.0))]
-    l += ['Longest passing horizon, weighting needed', 'Longest passing horizon, weighting not needed']
+    l += ['Longest acceptable horizon, weighting needed', 'Longest acceptable horizon, weighting not needed']
     o = [2, 3, 4, 0, 1, 5]
     fig.legend([h[i] for i in o], [l[i] for i in o], loc='outside lower center', ncol=2, columnspacing=1.2, handletextpad=0.5,
                handlelength=2.6, handler_map={tuple: HandlerTuple(ndivide=None, pad=0.6)})
@@ -507,7 +507,7 @@ def figure_s5(root):
     for ax in axs:
         ax.set_xticks(range(3), [v[0] for v in BATCH.values()])
         ax.set_xlim(-0.5, 2.5)
-    _title(axs[0], 'A', 'Shift from known weights')
+    _title(axs[0], 'A', 'Difference from known weights')
     _title(axs[1], 'B', 'Mean absolute percentage error')
     h = dict(zip(*axs[1].get_legend_handles_labels()[::-1]))
     first = ['No weights (naive)', 'Known weights']

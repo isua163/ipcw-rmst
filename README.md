@@ -1,6 +1,6 @@
-# Bias in inverse-probability-weighted restricted mean lifetime under condition-based replacement
+# Finite-sample bias in inverse-probability-weighted restricted mean lifetime estimation under condition-based replacement
 
-Code, archived results, and figure source data for the paper of the same title. The paper studies bias in inverse-probability-of-censoring-weighted (IPCW) estimates of net restricted mean lifetime when preventive replacement depends on condition, using MATR battery cells, XJTU-SY bearings, and two simulation studies.
+Code, archived results, and figure source data for the paper of the same title. The paper studies the finite-sample bias of inverse-probability-of-censoring-weighted (IPCW) estimates of net restricted mean lifetime when preventive replacement depends on condition, using MATR battery cells, XJTU-SY bearings, and two simulation studies.
 
 Table, figure, and section numbers refer to the manuscript and its Supporting Information (prefix S).
 
@@ -38,7 +38,7 @@ python code/reproduce.py figures    # figure source data, Figures 1-5 and S1-S5
 | --- | --- | --- |
 | `check`, `figures` | archived results | see above |
 | `simulation` | nothing | Simulation Studies 1 and 2 |
-| `matr-derived` | `results/derived_trajectories.npz` | MATR analyses based on the derived signals, including the audit calculations (`--only audit` runs these alone) |
+| `matr-derived` | `results/derived_trajectories.npz` | MATR analyses based on the derived signals, including the calculations for the bias assessment (`--only audit` runs these alone) |
 | `xjtu-derived` | `results/derived_trajectories.npz` | XJTU-SY policies on scaled signals |
 | `matr-raw` | MATR files | cohort reconstruction and the MATR analyses that read the raw files |
 | `bootstrap` | MATR files | cell bootstrap, 4,000 x 32 replications (long; can be split, see `matr_bootstrap_run.py`) |
@@ -68,18 +68,18 @@ Files are in `results/`. "Raw" marks scripts that read the public raw data.
 | Table 2 | `matr_estimators.py` | `matr_estimators/known_probability_precise.csv` | 20261219 (20,000 replications) |
 | Table 3 | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_riskset_vs_odds.csv`, `matr_event_contributions.csv`, `matr_influence.csv` | 20261601; contributions [20261224, 3, 0, batch] (200,000 replications) |
 | Table 4 | `run_battery_diagnostics.py`; bias: as Table S15 | `battery_diagnostics/summary.csv`, `replicates.csv.gz` | 20260730 + 10000019 r (2,000 replications) |
-| Table 5 | `run_bias_by_horizon.py`; ranges: `run_rule_checks.py --part audit` | `rule_checks/bias_by_horizon.csv` | gradual rule at 40%: 20261219 (the draws of Table 2); other rules: [20261801, k] (the draws of Table S15); ranges: [20261803, k] |
+| Table 5 | `run_bias_by_horizon.py`; ranges: `run_rule_checks.py --part audit` | `rule_checks/bias_by_horizon.csv` | beta=1 policy at 40%: 20261219 (the draws of Table 2); other policies: [20261801, k] (the draws of Table S15); ranges: [20261803, k] |
 | Section 5.2, error with and without the two influential June failures | `run_audit_checks.py` | `audit_checks/june_error_split.csv` | 777003 |
-| Section 5.2, share of the bias from masked failures | `run_masked_failures.py` | `masked_failures/` | see Table S14 |
+| Section 5.2, share of the bias from failures with large censoring odds | `run_masked_failures.py` | `masked_failures/` | see Table S14 |
 | Section 5.6 | `simulation_inference.py`, `run_mechanism_checks.py --part infer` | `simulation_inference/`, `mechanism_checks/sim1_inference_benchmarks.csv` | 20261501-20261504, 20261604 |
 | Figure 1 | `build_figures.py` | schematic; Panel D: `mechanism_checks/matr_event_contributions.csv` | none; the odds are exact |
 | Figure 2A | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_event_contributions.csv` | [20261224, 3, 0, batch] (200,000 replications) |
 | Figure 2B | `run_rule_checks.py --part loss` | `rule_checks/single_failure_loss.csv` | 20261802 |
-| Figure 3A-B | `run_rule_checks.py --part rules`; known weights under the gradual rule: `matr_estimators.py` | `rule_checks/rules.csv`; `matr_estimators/known_probability_precise.csv` | [20261801, k]; 20261219 |
-| Figure 3A, periodic rules | `run_inspection_schedule.py` | `inspection_schedule/schedule_summary.csv` | [20261902, beta, interval, first inspection - 51, batch] |
+| Figure 3A-B | `run_rule_checks.py --part rules`; known weights under the beta=1 policy: `matr_estimators.py` | `rule_checks/rules.csv`; `matr_estimators/known_probability_precise.csv` | [20261801, k]; 20261219 |
+| Figure 3A, periodic policies | `run_inspection_schedule.py` | `inspection_schedule/schedule_summary.csv` | [20261902, beta, interval, first inspection - 51, batch] |
 | Figure 3C | `run_mechanism_checks.py --part scale` | `mechanism_checks/sim1_bias_vs_N.csv` | 20261602 |
 | Figure 3D | `run_mechanism_checks.py --part mech`; m = 1: `matr_estimators.py` | `mechanism_checks/matr_cell_replication.csv`; `matr_estimators/known_probability_precise.csv` | 20261601; 20261219 |
-| Figure 4A | `run_mechanism_checks.py --part scale`; naive bias in two settings: `simulation_supplement.py` | `mechanism_checks/sim1_bias_vs_N.csv`, `sim1_bias_origin.csv`; `simulation_supplement/sim_bias_approximation.csv` | 20261602; 20261217-20261222 |
+| Figure 4A | `run_mechanism_checks.py --part scale`; bias of the naive estimator in two settings: `simulation_supplement.py` | `mechanism_checks/sim1_bias_vs_N.csv`, `sim1_bias_origin.csv`; `simulation_supplement/sim_bias_approximation.csv` | 20261602; 20261217-20261222 |
 | Figure 4B-C | `simulation_supplement.py` | `simulation_supplement/sim_corner_diagnostics_summary.csv` | 20261219-20261223 |
 | Figure 5 | `run_bias_by_horizon.py`; bands: `run_rule_checks.py --part audit` | `rule_checks/bias_by_horizon.csv` | as Table 5 |
 
@@ -99,7 +99,7 @@ All figures are drawn by `build_figures.py`, whose docstring lists the file read
 | Table S6 | `simulation_benchmark.py --design comparison` | `simulation/comparison_summary.csv`, `simulation/`, `simulation_ridge16/` | 20260811-20260813 |
 | Tables S7 and S27 | `simulation_benchmark.py --design sweep` | `simulation_expanded/` | 20260811-20260813 |
 | Table S8 | `first_passage_simulation.py` | `first_passage/` | 20261218-20261223 |
-| Table S9 | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/`, `matr_insample_fits/matr_insample_replicates.csv` | 20261002 (200 paired replications), 20261219 (20,000 known-weight replications) |
+| Table S9 | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/`, `matr_insample_fits/matr_insample_replicates.csv` | 20261002 (200 paired replications), 20261219 (20,000 replications with known weights) |
 | Table S10 | `matr_horizon_covariates.py`, `matr_insample_specification.py` | `matr_horizon_covariates/june_horizon_*`, `matr_insample_specification/june_horizon_*` | 20261002, 20261219 |
 | Table S11 | `matr_ridge_caps.py` (raw); `matr_estimators.py` | `matr_ridge_caps/bias_approximation.csv`, `matr_estimators/known_probability_precise.csv` | 20261002, 20261219 |
 | Table S12 | `matr_primary_analysis.py` (raw) | `matr_primary/restricted_time_estimands.csv` | exact values |
@@ -135,6 +135,8 @@ All figures are drawn by `build_figures.py`, whose docstring lists the file read
 | Figure S3 | `matr_estimators.py`, `matr_insample_fits.py` | `matr_estimators/estimator_summary.csv` | 20261002 |
 | Figure S4 | `matr_horizon_covariates.py`, `matr_insample_specification.py` | `*/covariate_omission_*` | 20261002 |
 
+File, folder, and column names in the archive keep the terms of an earlier version of the paper: `rule` is a replacement policy, `masked` marks a failure with scaled censoring odds above 0.1, `audit` is the bias assessment before implementation, `passing` means acceptable, and `ratio` in `rule_checks/single_failure_loss.csv` is the scaled censoring odds.
+
 `summarize_results.py` recomputes the summaries that are not written by an analysis script (its docstring lists them) and the files in `figure_source_data/` from the run-level files. The files in `mechanism_checks/`, `audit_checks/`, `rule_checks/`, `masked_failures/`, `inspection_schedule/`, and `candidates_20000/` are written by their own scripts.
 
 ## Names used in code and result files
@@ -142,8 +144,8 @@ All figures are drawn by `build_figures.py`, whose docstring lists the file read
 | Name | Meaning in the paper |
 | --- | --- |
 | `naive`, `naive_km` | naive Kaplan-Meier |
-| `oracle_*`, `known_pl`, `pl` | known-weight IPCW-KM |
-| `known_ht`, `oracle_ht_rmst`, `ht` | known-weight IPCW-HT |
+| `oracle_*`, `known_pl`, `pl` | IPCW-KM with known weights |
+| `known_ht`, `oracle_ht_rmst`, `ht` | IPCW-HT with known weights |
 | `insample_*`, `same_sample_*` | censoring model fitted in sample |
 | `crossfit_*`, `cf_*`, or no prefix | five-fold unit-level cross-fitted censoring model |
 | `ridge4`, `rho4`, ... | ridge penalty rho on the slopes |
@@ -159,7 +161,7 @@ All figures are drawn by `build_figures.py`, whose docstring lists the file read
 * `rule_checks/longest_passing_horizon.csv` and the batch biases in `audit_by_rule_and_horizon.csv` rest on separate draws and are no longer read by a table or figure of the main manuscript; `bias_by_horizon.csv` gives all horizons on the draws of Tables 2 and S15.
 * `build_figures.py` reads `Figure_S1.csv` ... `Figure_S4.csv` where they exist and otherwise the earlier names listed next.
 * The names in `figure_source_data/` are fixed labels and do not follow the figure numbers of the paper: `Figure_3AB.csv` holds Figure S4, `Figure_3CD.csv` holds Figure S3, `Figure_4A.csv` holds Figure S1, `Figure_4BC.csv` holds Figure 4B-C, and `Figure_5B.csv` holds Figure S2. `Figure_1.csv`, `Figure_2.csv` (200 paired replications), and `Figure_5A.csv` (June 2017) are summaries that no figure reads.
-* In `audit_checks/`, the June files are used in Sections 5.2 and S10.1. `audit_resampling*.csv` and `candidates_by_horizon*.csv` belong to an earlier version of the audit, at other horizons, and no table reads them; the current ones are in `rule_checks/`.
+* In `audit_checks/`, the June files are used in Sections 5.2 and S10.1. `audit_resampling*.csv` and `candidates_by_horizon*.csv` belong to an earlier version of the bias assessment, at other horizons, and no table reads them; the current ones are in `rule_checks/`.
 * The first 2,000 replications in `candidates_20000/` are those of `mechanism_checks/matr_paired_2000_replicates.csv`, and the first 200 of both are the 200 paired replications of the sensitivity analyses.
 * In `simulation/`, the arm `ipcw_tv_crossfit_ridge` was run with ridge 0; `simulation_ridge16/` repeats the design with ridge 16.
 * The N = 500 row of Table S7 uses the runs of Table S6.
