@@ -290,7 +290,7 @@ MATR-CLO & 0.514 & 0.359 & $-0.155$\\
 \FloatBarrier
 
 \subsection{Ridge penalties, weight truncation, and estimated coefficients}\label{app:matr-ridge-caps}
-Table~\ref{tab:matr-ridge-caps} and Figure~S3 evaluate ridge values from 0 to 64, the Jeffreys-prior penalty, and weight truncation at 10 and 20 on the 200 paired replications of Table~S9, for cross-fitted (Panels~A--B) and in-sample (Panel~C) IPCW-KM. A numerical cap of 10 on the log weight shifted no estimate by more than 0.002 pp and is omitted.
+Table~\ref{tab:matr-ridge-caps} and Figure~S3 evaluate ridge values from 0 to 64, the Jeffreys-prior penalty, and weight truncation at 10 and 20 on the 200 paired replications of Table~S9, for cross-fitted (Panels~A--B) and in-sample (Panel~C) IPCW-KM. Truncating the log weight at 10 shifted no estimate by more than 0.002 pp and is omitted.
 
 Under cross-fitting, a smaller penalty lowered relative bias in every batch, but MAPE behaved differently: it was lowest at $\rho=4$ in May, nearly flat in June, and lowest at $\rho=16$ in April. Truncating unpenalized cross-fitted weights at 10 gave the lowest cross-fitted MAPE in June and April at the price of positive bias. In May no known weight at an observed failure time exceeds 10, so the rows for known weights are unaffected by truncation. Unpenalized and Jeffreys-prior coefficients stay close to 1 on average, so the negative bias of cross-fitting comes from large weights in a minority of replications.
 
