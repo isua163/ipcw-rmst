@@ -160,6 +160,8 @@ def one_replicate(sc: Scenario, rng: np.random.Generator, tau_q=0.70):
                          ("ridge16", ridge_fitter(16.0)), ("firth", firth_fitter)):
         cum, slopes[name] = crossfit_cumhaz(observed, events, folds, fitter)
         est[name] = rmst_w(cum)
+    intercept, slopes["insample_ridge0"] = ridge_fitter(0.0)(*person_period(observed, events, np.arange(sc.n), policy_start=0))
+    est["insample_ridge0"] = rmst_w([fitted_cumhaz_before(o, intercept, slopes["insample_ridge0"], policy_start=0) for o in observed])
     # largest exact inverse probability among units with T_i >= u at event times u <= H
     fail_times = np.unique(life[life <= H])
     max_logw = 0.0

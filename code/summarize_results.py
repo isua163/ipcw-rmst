@@ -146,10 +146,10 @@ def first_passage(res: Path) -> pd.DataFrame:
     for s, g in d.groupby("scenario", sort=False):
         r = dict(scenario=s, n_rep=len(g), replaced_before_H=g.replaced_before_H.mean(),
                  p90_max_exact_w=np.exp(np.percentile(g.max_exact_logw, 90)))
-        for a in ("naive", "known_pl", "known_ht", "ridge0", "ridge4", "ridge16", "firth"):
+        for a in ("naive", "known_pl", "known_ht", "insample_ridge0", "ridge0", "ridge4", "ridge16", "firth"):
             e = g[f"err_{a}"]
             r.update({a: e.mean(), f"{a}_mcse": mcse(e), f"{a}_mae": e.abs().mean()})
-        r.update({f"slope_{a}": g[f"slope_{a}"].mean() for a in ("ridge0", "ridge4", "ridge16", "firth")})
+        r.update({f"slope_{a}": g[f"slope_{a}"].mean() for a in ("insample_ridge0", "ridge0", "ridge4", "ridge16", "firth")})
         rows.append(r)
     return pd.DataFrame(rows)
 
