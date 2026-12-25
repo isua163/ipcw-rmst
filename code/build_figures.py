@@ -58,7 +58,7 @@ SAVE_KW = dict(bbox_inches='tight', pad_inches=0.04)
 BATCH = {'MATR-05-12': ('May 2017', 'C0', 'o'), 'MATR-06-30': ('June 2017', 'C1', 's'), 'MATR-04-12': ('April 2018', 'C2', '^')}
 # estimators
 C_NAIVE, C_KNOWN, C_IN, C_CF, C_RIDGE = '0.45', 'C3', '#7761A8', 'black', '#17A2A2'
-NAIVE = dict(fmt='o', color=C_NAIVE, label='No weights (naive)')
+NAIVE = dict(fmt='o', color=C_NAIVE, label='Naive Kaplan–Meier')
 KNOWN = dict(fmt='D', color=C_KNOWN, label='Known weights')
 # archived names of the replacement policies, by beta and inspection interval in cycles (40% replaced)
 POLICIES = {(1, 1): 'per-cycle, beta=1', (1, 25): 'every 25, beta=1', (4, 1): 'per-cycle, beta=4', (4, 25): 'every 25, beta=4', (4, 50): 'every 50, beta=4'}
@@ -166,7 +166,7 @@ def figure1(root):
 
 
 def reference_rows(root):
-    """Bias without weights and with known weights under the beta=1 policy over 20,000 replications (Table 2)."""
+    """Naive bias and known-weight bias under the beta=1 policy over 20,000 replications (Table 2)."""
     k = pd.read_csv(root / 'results/matr_estimators/known_probability_precise.csv')
     n = _read(root, 'results/rule_checks/rules.csv').set_index(['policy', 'batch']).loc[POLICIES[1, 1]]
     k = k[k.arm == 'pl'].set_index('batch')
@@ -328,7 +328,7 @@ def figure4(root):
     y = np.arange(5.0)
     fig, axs = plt.subplots(1, 3, figsize=(WIDTH, 3.0), sharey=True, layout='constrained', width_ratios=[1.1, 1, 1])
     a, b, c = axs
-    a.plot(naive, y, 'o', color=C_NAIVE, markersize=4.8, label='No weights (naive)')
+    a.plot(naive, y, 'o', color=C_NAIVE, markersize=4.8, label='Naive Kaplan–Meier')
     a.plot(known, y, 'D', color=C_KNOWN, markersize=4.8, label='Known weights')
     a.axvline(0, **ZERO_LINE_KW)
     for tag, name, m, col, d in (('in0', 'In-sample', 'P', C_IN, -0.16), ('rho0', 'Cross-fitted', '^', C_CF, 0.0), ('rho16', r'Cross-fitted, $\rho=16$', 's', C_RIDGE, 0.16)):
@@ -351,7 +351,7 @@ def figure4(root):
     return fig
 
 
-ARMS = [('naive', 'No weights (naive)', 'o', C_NAIVE), ('known', 'Known weights', 'D', C_KNOWN), ('in0', 'In-sample', 'P', C_IN),
+ARMS = [('naive', 'Naive Kaplan–Meier', 'o', C_NAIVE), ('known', 'Known weights', 'D', C_KNOWN), ('in0', 'In-sample', 'P', C_IN),
         ('cf0', 'Cross-fitted', '^', C_CF), ('cf0_cap10', r'Cross-fitted, weights $\leq 10$', 'X', '#8C6D31'),
         ('cf16', r'Cross-fitted, $\rho=16$', 's', C_RIDGE)]
 
@@ -369,7 +369,7 @@ def figure5(root):
             for edge in (z.p2_5, z.p97_5):
                 ax.plot(z.H_over_H0, edge, color=col, lw=0.5, alpha=0.55, label='_nolegend_')
             ax.plot(z.H_over_H0, z.known, m, ls='-', color=col, markersize=3.6, lw=1.2, label='Known weights, ' + name)
-            ax.plot(z.H_over_H0, z.naive, ls=dash, color=col, lw=1.0, label='No weights, ' + name)
+            ax.plot(z.H_over_H0, z.naive, ls=dash, color=col, lw=1.0, label='Naive Kaplan–Meier, ' + name)
             ok = z[(z.known.abs() <= 1) & (z.p97_5 <= 1) & (z.p2_5 >= -1)]
             if len(ok):
                 q = ok.loc[ok.H_over_H0.idxmax()]
@@ -381,7 +381,7 @@ def figure5(root):
         ax.set_xticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
         ax.set_title(lab, loc='center', fontsize=8.2, pad=4)
     axs[0].set_ylabel('Relative bias (%)')
-    axs[1].set_xlabel(r'Horizon $H/H_0$')
+    axs[1].set_xlabel(r'Horizon $H/H_{\mathrm{ref}}$')
     axs[0].text(0.49, 1.06, r'tolerance $\varepsilon$', fontsize=7.2, va='bottom')
     h, l = axs[0].get_legend_handles_labels()
     def mark(m, col, w):
@@ -399,7 +399,7 @@ def figure_s1(root):
     est = pd.read_csv(root / 'figure_source_data/Figure_S1.csv')
     src = ['reference', 'measurement_noise', 'additive_noise', 'quadratic_misspec', 'strong_selection', 'heavy_censoring', 'small_n']
     lab = ['Correctly specified', 'Multiplicative error', 'Additive error', 'Quadratic omitted', r'Stronger selection ($\beta=2$)', '60% replacement', 'Small sample ($N=15$)']
-    arms = [('naive', 'No weights (naive)', 'o', C_NAIVE), ('in_sample', 'In-sample', 'P', C_IN), ('cross_fitted', 'Cross-fitted', '^', C_CF),
+    arms = [('naive', 'Naive Kaplan–Meier', 'o', C_NAIVE), ('in_sample', 'In-sample', 'P', C_IN), ('cross_fitted', 'Cross-fitted', '^', C_CF),
             ('known_weight', 'Known weights', 'D', C_KNOWN)]
     fig, ax = plt.subplots(figsize=(WIDTH, 3.3), layout='constrained')
     x = np.arange(7.0)
@@ -417,7 +417,7 @@ def figure_s1(root):
 @_figure('Figure_S2.pdf')
 def figure_s2(root):
     e = pd.read_csv(root / 'figure_source_data/Figure_S2.csv').set_index('batch').loc[['May', 'June', 'April']]
-    series = [('rmtl1_minus_net', r'$[H_0-\mathrm{RMTL}_1(H_0)]-$ marginal RMST', '#C77C2B'),
+    series = [('rmtl1_minus_net', r'$[H_{\mathrm{ref}}-\mathrm{RMTL}_1(H_{\mathrm{ref}})]-$ marginal RMST', '#C77C2B'),
               ('oper_minus_net', r'Time to failure or replacement $-$ marginal RMST', '#B4474E'),
               ('crossfit_jeffreys_minus_naive', r'Cross-fitted, Jeffreys-prior $-$ naive', '#9AA3AD'),
               ('crossfit_rho0_minus_naive', r'Cross-fitted $-$ naive', '#2B2B2B'), ('insample_rho0_minus_naive', r'In-sample $-$ naive', C_IN)]
@@ -472,7 +472,7 @@ def figure_s3(root):
 def figure_s4(root):
     data = pd.read_csv(root / 'figure_source_data/Figure_S4.csv')
     batches = ['May 2017', 'June 2017', 'April 2018']
-    arms = [('naive', 'No weights (naive)', 'o', C_NAIVE), ('Tmax', 'Model with Tmax only', 'v', '#8C6D31'), ('IR', 'Model with IR', 'p', C_IN),
+    arms = [('naive', 'Naive Kaplan–Meier', 'o', C_NAIVE), ('Tmax', 'Model with Tmax only', 'v', '#8C6D31'), ('IR', 'Model with IR', 'p', C_IN),
             ('IR_Tmax', 'Model with IR and Tmax', 'h', '#C46A9B'), ('known_weight', 'Known weights', 'D', C_KNOWN)]
     fig, axs = plt.subplots(1, 2, figsize=(WIDTH, 3.5), layout='constrained', sharey=True)
     for ax, letter, fitting, title in ((axs[0], 'A', 'in_sample', 'Covariates in the model: in-sample'),
@@ -513,7 +513,7 @@ def figure_s5(root):
     _title(axs[0], 'A', 'Difference from known weights')
     _title(axs[1], 'B', 'Mean absolute percentage error')
     h = dict(zip(*axs[1].get_legend_handles_labels()[::-1]))
-    first = ['No weights (naive)', 'Known weights']
+    first = ['Naive Kaplan–Meier', 'Known weights']
     names = first + [n for n in h if n not in first]
     fig.legend([h[n] for n in names], names, loc='outside lower center', ncol=3, columnspacing=1.2, handletextpad=0.4)
     return fig

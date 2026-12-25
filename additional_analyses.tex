@@ -46,7 +46,7 @@
 \noindent These secondary analyses accompany the code repository of the paper. No conclusion of the paper rests on them. Sections, tables, and equations with the prefix~S are in the Supporting Information; symbols and abbreviations are defined there.
 
 \subsection{Ridge grid \texorpdfstring{$\{4,16,64\}$}{\{4,16,64\}}}\label{app:ridge-grid}
-Complementing the full bias and MAPE grid of Table~\ref{tab:matr-ridge-caps}, Table~\ref{tab:ridge-grid} reports paired percentage-point and cycle-scale shifts from naive Kaplan--Meier alongside horizon-$H_0$ relative ESS summaries across $\rho\in\{4,16,64\}$ on the same 200 paired replications. The paired difference from naive Kaplan--Meier remains negative in every batch and shrinks as coefficient shrinkage grows.
+Complementing the full bias and MAPE grid of Table~\ref{tab:matr-ridge-caps}, Table~\ref{tab:ridge-grid} reports paired percentage-point and cycle-scale shifts from naive Kaplan--Meier alongside horizon-$H_{\mathrm{ref}}$ relative ESS summaries across $\rho\in\{4,16,64\}$ on the same 200 paired replications. The paired difference from naive Kaplan--Meier remains negative in every batch and shrinks as coefficient shrinkage grows.
 
 Across $\rho\in\{4,16,64\}$, the contrast between cross-fitted and in-sample fits runs from $-0.325$ to 0.084 percentage points in May, $-0.194$ to 0.024 in June, and $-0.631$ to 0.050 in April, spanning zero in every batch. All 9,000 fold fits completed with finite weights, and no log weight exceeded 30. The full grid down to $\rho=0$, 1, and 2 and Jeffreys-prior penalization on these same 200 paired replications is summarized in Section~\ref{app:matr-ridge-caps}.
 
@@ -56,7 +56,7 @@ At $\rho=4$, three maximum weighted hazard increments exceeded 0.80: the $\beta=
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\caption{Sensitivity to the ridge penalty when the fitted censoring model includes IR, the covariate that drives replacement, on the 200 paired MATR replications. Relative biases are percentages of complete-data RMST; paired differences report five-fold unit-level cross-fitted (CF) IPCW-KM minus naive in percentage points (pp) and cycles. Relative ESS ($\mathrm{ESS}/n_u$) and 95th-percentile maximum weight are taken across units at risk at $H_0$ (overall maximum weights at $H_0$ across $\rho\in\{4,16,64\}$ are 2.24 in May, 9.02 in June, and 2.39 in April; maximum at-risk weights at observed failure times appear in Table~\ref{tab:matr-ridge-caps}, Panels~B--C).}
+\caption{Sensitivity to the ridge penalty when the fitted censoring model includes IR, the covariate that drives replacement, on the 200 paired MATR replications. Relative biases are percentages of complete-data RMST; paired differences report five-fold unit-level cross-fitted (CF) IPCW-KM minus naive in percentage points (pp) and cycles. Relative ESS ($\mathrm{ESS}/n_u$) and 95th-percentile maximum weight are taken across units at risk at $H_{\mathrm{ref}}$ (overall maximum weights at $H_{\mathrm{ref}}$ across $\rho\in\{4,16,64\}$ are 2.24 in May, 9.02 in June, and 2.39 in April; maximum at-risk weights at observed failure times appear in Table~\ref{tab:matr-ridge-caps}, Panels~B--C).}
 \label{tab:ridge-grid}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llrrrrrrr@{}}
@@ -80,7 +80,7 @@ April & 64 & 2.418 & 2.368 & $-$0.083 & $-$0.74 & 0.250 & 0.996 & 1.97\\
 \FloatBarrier
 
 \subsection{Nested cross-validation and cumulative censoring-survival accuracy}\label{app:nested}
-In a supplementary nested-CV run over $\{4,16,64\}$, inner cross-validation selected $\rho=4$ in 99.1\%, 98.0\%, and 96.1\% of outer-fold evaluations in May, June, and April, showing that likelihood-based selection prefers light shrinkage (Table~S9 reports nested CV over $\{0,1,2,4,16\}$ on the 200 paired replications). Table~\ref{tab:nested-ridge} summarizes the selection frequencies, fitted errors, and cumulative censoring-survival diagnostics over the $\{4,16,64\}$ grid, including the cumulative-hazard regression slope (the ordinary least squares slope of $-\log\widehat G_i(u^-)$ on $-\log G_i(u^-)$). At $H_0$, those slopes remain close to 1, while negative mean log-$G$ errors ($\log\widehat G_i(H_0^-)-\log G_i(H_0^-)<0$) indicate modest overestimation of cumulative censoring hazard. Earlier evaluation times show wider batch-to-batch slope variation.
+In a supplementary nested-CV run over $\{4,16,64\}$, inner cross-validation selected $\rho=4$ in 99.1\%, 98.0\%, and 96.1\% of outer-fold evaluations in May, June, and April, showing that likelihood-based selection prefers light shrinkage (Table~S9 reports nested CV over $\{0,1,2,4,16\}$ on the 200 paired replications). Table~\ref{tab:nested-ridge} summarizes the selection frequencies, fitted errors, and cumulative censoring-survival diagnostics over the $\{4,16,64\}$ grid, including the cumulative-hazard regression slope (the ordinary least squares slope of $-\log\widehat G_i(u^-)$ on $-\log G_i(u^-)$). At $H_{\mathrm{ref}}$, those slopes remain close to 1, while negative mean log-$G$ errors ($\log\widehat G_i(H_{\mathrm{ref}}^-)-\log G_i(H_{\mathrm{ref}}^-)<0$) indicate modest overestimation of cumulative censoring hazard. Earlier evaluation times show wider batch-to-batch slope variation.
 
 \begin{table}[!htbp]
 \centering
@@ -104,7 +104,7 @@ April & 0.961 & 2.535 & 2.325 & 0.838\\
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Batch & Fraction of $H_0$ & Mean log-$G$ error & RMSE of $\log\widehat G$ & Slope ($-\log\widehat G$ on $-\log G$) & 10th-pct.\ $\mathrm{ESS}/n_u$ & 95th-pct.\ max log weight\\
+Batch & Fraction of $H_{\mathrm{ref}}$ & Mean log-$G$ error & RMSE of $\log\widehat G$ & Slope ($-\log\widehat G$ on $-\log G$) & 10th-pct.\ $\mathrm{ESS}/n_u$ & 95th-pct.\ max log weight\\
 \midrule
 May & 0.25 & $-0.006$ & 0.010 & 1.255 & 1.000 & 0.060\\
 May & 0.50 & $-0.015$ & 0.024 & 1.212 & 0.999 & 0.160\\
@@ -149,7 +149,7 @@ April & 3,202/6.81M & 15/1,000 & 0.00047 & 0.00049\\
 }
 \medskip
 
-\textit{Panel B: scoring and horizon-$H_0$ positivity diagnostics}\par\smallskip
+\textit{Panel B: scoring and horizon-$H_{\mathrm{ref}}$ positivity diagnostics}\par\smallskip
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
 Batch & Brier & Scaled Brier score & Neg.\ log-lik. & 10th-pct.\ $\mathrm{ESS}/n_u$ & 95th-pct.\ max weight\\
@@ -262,7 +262,7 @@ April 2018 & $-0.609$ $[-1.384,-0.216]$ & $-0.464$ $[-1.115,-0.071]$\\
 
 Paired differences from naive Kaplan--Meier carry moderate inner noise (9--51\% of raw variance), and June's adjusted interval for the paired change in $|e_r|$ still reaches zero ($-0.52$ to 0.02). With only 32 replications per resample, most of the raw variance of the bias with known weights was Monte Carlo noise, so its variation over cell resamples is reported from the longer runs of Section~S12.1 instead.
 
-Within the fixed June batch, every independent estimate of the bias with known weights at $H_0$ (from the matched-horizon runs in Table~S10, horizon sensitivity in Section~S7.3, and nested ridge selection) lies within 1.4 MCSE of the 20,000-replication figure of 0.977\% (MCSE 0.025). Comparing 2,000 against 4,000 outer resamples confirmed Monte Carlo stability (maximum percentile shift 0.062 percentage points, and 0.024 for paired differences from naive Kaplan--Meier).
+Within the fixed June batch, every independent estimate of the bias with known weights at $H_{\mathrm{ref}}$ (from the matched-horizon runs in Table~S10, horizon sensitivity in Section~S7.3, and nested ridge selection) lies within 1.4 MCSE of the 20,000-replication figure of 0.977\% (MCSE 0.025). Comparing 2,000 against 4,000 outer resamples confirmed Monte Carlo stability (maximum percentile shift 0.062 percentage points, and 0.024 for paired differences from naive Kaplan--Meier).
 
 \FloatBarrier
 

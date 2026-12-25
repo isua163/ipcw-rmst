@@ -158,6 +158,7 @@ Output files, folders, and columns, and the `--part` options that write them, ke
 | Name | Meaning in the paper |
 | --- | --- |
 | `naive`, `naive_km` | naive Kaplan-Meier |
+| `H0`, `H_over_H0` | reference horizon H_ref (batch median lifetime), and horizon as a fraction of H_ref |
 | `oracle_*`, `known_pl`, `pl` | IPCW-KM with known weights |
 | `known_ht`, `oracle_ht_rmst`, `ht` | IPCW-HT with known weights |
 | `insample_*`, `same_sample_*` | censoring model fitted in sample |
