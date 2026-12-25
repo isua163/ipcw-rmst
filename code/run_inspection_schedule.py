@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Known-weight bias by inspection interval, averaged over inspection schedules (Section 5.3; Figure 3A; Table S45).
+"""Known-weight bias by inspection interval, averaged over inspection schedules (Section 5.3; Figure 3A; Table S15, Panel B).
 
-A periodic rule needs a first inspection as well as an interval. The rules of Table S15 start at cycle 51. Here
+A periodic policy needs a first inspection as well as an interval. The policies of Table S15, Panel A, start at cycle 51. Here
 the first inspection runs over every cycle 51, ..., 50 + interval. The centering constant is recomputed on the
 inspected epochs and the baseline hazard recalibrated to 40% replacement for every schedule, as in
-run_rule_checks.py. For each failure up to H_0 the script records its replacement probability before failure.
+run_bias_by_policy.py. For each failure up to H_0 the script records its replacement probability before failure.
 
-schedule_sweep.csv   one row per rule, first inspection, and batch
+schedule_sweep.csv   one row per policy, first inspection, and batch
 schedule_summary.csv means and ranges over schedules
 terminal_rise.csv    rise of the signal over the last 25 and 50 cycles before the last decision epoch, cells failing by H_0
 
@@ -29,7 +29,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import run_rule_checks as rc  # noqa: E402
+import run_bias_by_policy as rc  # noqa: E402
 
 M, mc, core, RUN_IN, AMAX = rc.M, rc.mc, rc.core, rc.RUN_IN, rc.AMAX
 RULES = [(4.0, i) for i in (1, 5, 10, 25, 50, 75)] + [(1.0, i) for i in (1, 25, 50)]

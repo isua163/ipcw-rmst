@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Naive and known-weight bias of the battery batches at every audited horizon, on the draws that give
+"""Bias without weights and with known weights of the battery batches at every assessed horizon, on the draws that give
 the values at H_0 elsewhere in the paper (Figure 5; Table 5, both blocks of bias columns).
 
-The gradual rule at 40% replacement replays the 20,000 replications of matr_estimators.py (seed 20261219,
-Table 2). The same rule at 60% replacement and 25-cycle inspection replay the 20,000 replications of
-run_rule_checks.py --part rules (seed [20261801, k], Table S15). Biases at H_0 therefore equal the archived
-ones, which the script checks. The resampling ranges are those of run_rule_checks.py --part audit.
+The beta = 1 policy at 40% replacement replays the 20,000 replications of matr_estimators.py (seed 20261219,
+Table 2). The same policy at 60% replacement and 25-cycle inspection replay the 20,000 replications of
+run_bias_by_policy.py --part rules (seed [20261801, k], Table S15). Biases at H_0 therefore equal the archived
+ones, which the script checks. The resampling ranges are those of run_bias_by_policy.py --part audit.
 
 Reads results/derived_trajectories.npz, results/matr_primary/, and the three archived files named below (no raw
 data) and writes results/rule_checks/bias_by_horizon.csv. Run from the repository root (about 1 min):
@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import matr_estimators as est  # noqa: E402
-import run_rule_checks as rc  # noqa: E402
+import run_bias_by_policy as rc  # noqa: E402
 
 M = rc.M
 R = 20000

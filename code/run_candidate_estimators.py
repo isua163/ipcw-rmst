@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Candidate estimators and cell resampling at the audited horizons (Section 6.2; Section S12.1, Table S36).
+"""Candidate estimators and cell resampling at shortened horizons, from an earlier version of the bias assessment.
+
+No table reads the output. run_candidates_20000.py and run_bias_by_policy.py use the functions of this script for
+the current assessment (Section S12.1, Table S36).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
 results/audit_checks/. Run from the repository root:
 
-    python code/run_audit_horizons.py
+    python code/run_candidate_estimators.py
 
 candidates  The 2,000 paired replications of run_mechanism_checks.py (seed 20261002), evaluated at
             H_0 in every batch and at the shortened horizons of June (0.716 t_0.9) and April
             (0.587 t_0.9). The H_0 rows reproduce mechanism_checks/matr_paired_2000.csv.
-resample    Known-weight bias over 3,000 cell resamples for April at 0.587 t_0.9, with the function
-            and settings of run_audit_checks.py (seed [20261701, 5]).
+resample    Bias with known weights over 3,000 cell resamples for April at 0.587 t_0.9, with the function
+            and settings of run_replication_checks.py (seed [20261701, 5]).
 """
 from __future__ import annotations
 
@@ -26,7 +29,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import run_audit_checks as A  # noqa: E402
+import run_replication_checks as A  # noqa: E402
 import run_mechanism_checks as M  # noqa: E402
 
 mc = M.mc

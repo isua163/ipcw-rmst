@@ -1,29 +1,31 @@
 #!/usr/bin/env python3
-"""Known-weight bias by replacement rule and intensity, exact loss at single failures, and the audit
-for several rules (Sections 3.3, 5.1-5.3, and 6; Figures 2B, 3A-B, and 6; Tables 3, 5, S15, and S36).
+"""Bias with known weights by replacement policy and proportion replaced, bias of single hazard increments, and the
+bias assessment for several policies (Sections 3.3, 5.1-5.3, and 6; Figures 2B, 3A-B, and 5; Tables 5, S15, and S36).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
 results/rule_checks/. Run from the repository root:
 
-    python code/run_rule_checks.py              # about 10 min on 2 cores
-    python code/run_rule_checks.py --part rules
+    python code/run_bias_by_policy.py              # about 10 min on 2 cores
+    python code/run_bias_by_policy.py --part rules
 
-rules      Naive and known-weight bias at H_0 for per-cycle rules (beta = 1, 4) and inspections every
-           25 (beta = 1, 4) or 50 cycles (beta = 4), 40% replacement, and for the reference rule at 10-60%
-           replacement (20,000 exact-law replications per row, seed [20261801, k]), with censoring
-           odds, masked failures, and attribution to failures.
-loss       Share of the hazard step lost at failure times with one failing unit:
+The parts and the files keep earlier names: "rule" is a replacement policy, "loss" the relative downward bias of a
+hazard increment, "audit" the bias assessment, and "passing" means acceptable.
+
+rules      Bias without weights and with known weights at H_0 for replacement at every cycle (beta = 1, 4) and at
+           inspections every 25 (beta = 1, 4) or 50 cycles (beta = 4), 40% replaced, and for the beta = 1 policy
+           with 10-60% replaced (20,000 exact-law replications per row, seed [20261801, k]), with censoring odds,
+           failures with scaled censoring odds above 0.1, and contributions of the failures.
+loss       Relative downward bias of the hazard increment at failure times with one failing unit:
            1 - k E{1/(1 + eta + A)}, with A the weighted risk set of the other units, averaged over
            200,000 draws of A, beside the bounds 1 - k/(1 + eta) and eta/(k + eta) (seed 20261802).
-audit      Known-weight bias over 3,000 cell resamples (2,000 exact-law replications each) at horizons
-           0.50, 0.55, ..., 1.00 times H_0, for the reference rule, the reference rule at 60%
-           replacement, and 25-cycle inspection; rule recalibrated in each resample
-           (seed [20261803, k]). Naive and known-weight bias of the batch itself rest on 20,000
-           replications.
-candidates Estimators on the 2,000 paired replications (seed 20261002) at the longest horizon that passes
-           the audit under the reference rule (June, April), with the worker of run_audit_horizons.py, and
-           naive bias at the longest passing horizon under every audited rule (20,000 replications,
-           seed [20261804, k]).
+audit      Bias with known weights over 3,000 cell resamples (2,000 exact-law replications each) at horizons
+           0.50, 0.55, ..., 1.00 times H_0, for the beta = 1 policy with 40% and 60% replaced and for
+           25-cycle inspection with beta = 4; policy recalibrated in each resample (seed [20261803, k]).
+           Biases of the batch itself rest on 20,000 replications.
+candidates Estimators on the 2,000 paired replications (seed 20261002) at the longest acceptable horizon
+           under the beta = 1 policy (June, April), with the worker of run_candidate_estimators.py, and
+           bias of the naive estimator at the longest acceptable horizon under every assessed policy
+           (20,000 replications, seed [20261804, k]).
 """
 from __future__ import annotations
 
@@ -232,7 +234,7 @@ def part_audit(D, out, outer=3000, R=2000):
 
 
 def part_candidates(D, out, eps=1.0):
-    import run_audit_horizons as Z
+    import run_candidate_estimators as Z
 
     a = pd.read_csv(out / "audit_by_rule_and_horizon.csv")
     a = a[(a.known.abs() <= eps) & (a.p97_5 <= eps) & (a.p2_5 >= -eps)].sort_values("H_over_H0").groupby(["rule", "batch"], sort=False).tail(1)

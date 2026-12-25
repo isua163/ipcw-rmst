@@ -6,9 +6,9 @@ Run from the repository root:
     python code/build_figures.py --out-dir figures
     python code/build_figures.py --only 3 S4
 
-Figures S1-S4 read figure_source_data/Figure_S1.csv ... Figure_S4.csv or, where these are absent, the same
-tables under their earlier names (given in brackets below). results/rule_checks/ is written by
-run_rule_checks.py and run_bias_by_horizon.py.
+Labels in the figures use the terms of the paper. The archived files keep some earlier terms in their file,
+column, and key names. Those names appear below only where a file is read: in the list of sources, in POLICIES
+and COLUMNS, and in the key lists that pair an archived name with its label.
 
 Batches and estimators have separate colours: blue, orange, and green are the May, June, and April
 batches in every figure, and no estimator uses them.
@@ -22,14 +22,12 @@ Sources
                  periodic policies: results/inspection_schedule/schedule_summary.csv
   Figure 3C      results/mechanism_checks/sim1_bias_vs_N.csv
   Figure 3D      results/mechanism_checks/matr_cell_replication.csv; m = 1: known_probability_precise.csv
-  Figure 4       bias: results/mechanism_checks/sim1_bias_vs_N.csv, sim1_bias_origin.csv;
+  Figure 4       bias: results/mechanism_checks/sim1_bias_vs_N.csv, sim1_bias_origin.csv,
+                 results/simulation_supplement/sim_bias_approximation.csv;
                  diagnostics: figure_source_data/Figure_4BC.csv
-  Figure S5      results/candidates_20000/replicates.csv.gz
   Figure 5       results/rule_checks/bias_by_horizon.csv (same draws as Tables 2, 5, and S15)
-  Figure S1      figure_source_data/Figure_S1.csv [Figure_4A.csv]
-  Figure S2      figure_source_data/Figure_S2.csv [Figure_5B.csv]
-  Figure S3      figure_source_data/Figure_S3.csv [Figure_3CD.csv]
-  Figure S4      figure_source_data/Figure_S4.csv [Figure_3AB.csv]
+  Figures S1-S4  figure_source_data/Figure_S1.csv ... Figure_S4.csv
+  Figure S5      results/candidates_20000/replicates.csv.gz
 """
 from __future__ import annotations
 
@@ -62,6 +60,10 @@ BATCH = {'MATR-05-12': ('May 2017', 'C0', 'o'), 'MATR-06-30': ('June 2017', 'C1'
 C_NAIVE, C_KNOWN, C_IN, C_CF, C_RIDGE = '0.45', 'C3', '#7761A8', 'black', '#17A2A2'
 NAIVE = dict(fmt='o', color=C_NAIVE, label='No weights (naive)')
 KNOWN = dict(fmt='D', color=C_KNOWN, label='Known weights')
+# archived names of the replacement policies, by beta and inspection interval in cycles (40% replaced)
+POLICIES = {(1, 1): 'per-cycle, beta=1', (1, 25): 'every 25, beta=1', (4, 1): 'per-cycle, beta=4', (4, 25): 'every 25, beta=4', (4, 50): 'every 50, beta=4'}
+# archived column names and the quantities of the paper that they hold
+COLUMNS = {'rule': 'policy', 'ratio': 'scaled_odds', 'loss': 'relative_downward_bias'}
 BUILDERS = {}
 
 
@@ -72,10 +74,9 @@ def _title(ax, letter, text, pad=5.0, fontsize=None):
     ax.set_title(f'{letter}  {text}' if letter else text, **kw)
 
 
-def _read_source_csv(root, *names):
-    """Read the first of these files that exists."""
-    d = Path(root) / 'figure_source_data'
-    return pd.read_csv(next((d / n for n in names if (d / n).is_file()), d / names[0]))
+def _read(root, path):
+    """Read an archived table and give its columns the names of the paper."""
+    return pd.read_csv(root / path).rename(columns=COLUMNS)
 
 
 def _figure(filename):
@@ -130,7 +131,7 @@ def figure1(root):
     box(0.00, 0.15, 'Complete-data\nRMST', '#F7F7F7', '#777777')
     box(0.37, 0.18, 'IPCW-KM with\nknown weights', lgreen, green)
     box(0.80, 0.20, 'IPCW-KM with\nestimated weights', lblue, blue)
-    for a, b, lab, col in ((0.155, 0.365, 'error with\nknown weights', green), (0.555, 0.795, 'censoring-model error', blue)):
+    for a, b, lab, col in ((0.155, 0.365, 'error with\nknown weights', green), (0.555, 0.795, 'error due to\nweight estimation', blue)):
         ax.add_patch(FancyArrowPatch((a, 0.70), (b, 0.70), arrowstyle='<|-|>', mutation_scale=9, color=col, lw=1.2, shrinkA=0, shrinkB=0))
         ax.text((a + b) / 2, 0.80, lab, ha='center', va='bottom', fontsize=7.5, linespacing=1.1)
     ax.text(0.26, 0.58, 'focus of this paper', ha='center', va='center', fontsize=7.5, style='italic')
@@ -167,7 +168,7 @@ def figure1(root):
 def reference_rows(root):
     """Bias without weights and with known weights under the beta=1 policy over 20,000 replications (Table 2)."""
     k = pd.read_csv(root / 'results/matr_estimators/known_probability_precise.csv')
-    n = pd.read_csv(root / 'results/rule_checks/rules.csv').query("rule == 'per-cycle, beta=1'").set_index('batch')
+    n = _read(root, 'results/rule_checks/rules.csv').set_index(['policy', 'batch']).loc[POLICIES[1, 1]]
     k = k[k.arm == 'pl'].set_index('batch')
     return {b: dict(naive=n.naive[b], naive_mcse=n.naive_mcse[b], known=k['mean'][b], known_mcse=k.mcse[b]) for b in BATCH}
 
@@ -175,23 +176,23 @@ def reference_rows(root):
 @_figure('Figure_2.pdf')
 def figure2(root):
     ev = pd.read_csv(root / 'results/mechanism_checks/matr_event_contributions.csv')
-    ls = pd.read_csv(root / 'results/rule_checks/single_failure_loss.csv')
-    ev['x'] = ev.odds_failing / ev.risk_set
+    sf = _read(root, 'results/rule_checks/single_failure_loss.csv')
+    ev['scaled_odds'] = ev.odds_failing / ev.risk_set
     fig, (a, b) = plt.subplots(1, 2, figsize=(WIDTH, 3.2), layout='constrained')
     fig.set_constrained_layout_pads(w_pad=0.06)
     for key, (lab, col, m) in BATCH.items():
         e = ev[(ev.batch == key) & (ev.odds_failing > 0.005)]
-        a.errorbar(e.x, e.rmst_contribution_pct, yerr=2 * e.contribution_mcse, fmt=m, color=col, markersize=4.4, lw=0.9, label=lab)
-        for rule, fc in (('every 25, beta=4', 'white'), ('per-cycle, beta=1', col)):
-            f = ls[(ls.rule == rule) & (ls.batch == key) & (ls.ratio > 0.006) & (ls.ratio <= 1000)]
-            b.plot(f.ratio, 100 * f.loss, m, color=col, markersize=4.4, markerfacecolor=fc, markeredgewidth=0.9, zorder=3)
-    far = ls[(ls.rule == 'every 25, beta=4') & (ls.ratio > 1000)]
-    assert far.loss.min() > 0.999
+        a.errorbar(e.scaled_odds, e.rmst_contribution_pct, yerr=2 * e.contribution_mcse, fmt=m, color=col, markersize=4.4, lw=0.9, label=lab)
+        for policy, fc in ((POLICIES[4, 25], 'white'), (POLICIES[1, 1], col)):
+            f = sf[(sf.policy == policy) & (sf.batch == key) & (sf.scaled_odds > 0.006) & (sf.scaled_odds <= 1000)]
+            b.plot(f.scaled_odds, 100 * f.relative_downward_bias, m, color=col, markersize=4.4, markerfacecolor=fc, markeredgewidth=0.9, zorder=3)
+    far = sf[(sf.policy == POLICIES[4, 25]) & (sf.scaled_odds > 1000)]
+    assert far.relative_downward_bias.min() > 0.999
     b.annotate(f'{len(far)} more beyond $10^3$,\nall above 99.9%', (1000, 97), xytext=(900, 74), ha='right', va='center', fontsize=7.2,
                arrowprops=dict(arrowstyle='-|>', color='0.4', lw=0.7, shrinkA=0, shrinkB=1), linespacing=1.2)
     for _, q in ev.nlargest(4, 'rmst_contribution_pct').iterrows():
         low = int(q.failure_time) == 335
-        a.annotate(f'cycle {int(q.failure_time)}', (q.x, q.rmst_contribution_pct), xytext=(4, -32) if low else (-7, 0),
+        a.annotate(f'cycle {int(q.failure_time)}', (q.scaled_odds, q.rmst_contribution_pct), xytext=(4, -32) if low else (-7, 0),
                    textcoords='offset points', ha='center' if low else 'right', va='center', fontsize=7.2,
                    arrowprops=dict(arrowstyle='-', color='0.4', lw=0.7, shrinkA=1, shrinkB=9) if low else None)
     a.axhline(0, **ZERO_LINE_KW)
@@ -225,26 +226,24 @@ def figure2(root):
 
 @_figure('Figure_3.pdf')
 def figure3(root):
-    q = pd.read_csv(root / 'results/rule_checks/rules.csv').set_index(['rule', 'batch'])
+    q = _read(root, 'results/rule_checks/rules.csv').set_index(['policy', 'batch'])
     ref = reference_rows(root)
     sc = pd.read_csv(root / 'results/mechanism_checks/sim1_bias_vs_N.csv')
     rp = pd.read_csv(root / 'results/mechanism_checks/matr_cell_replication.csv')
 
-    def row(rule, b):
-        return ref[b] if rule in ('per-cycle, beta=1', 'per-cycle, beta=1, 40%') else q.loc[(rule, b)].to_dict()
+    def row(policy, b):
+        return ref[b] if policy in (POLICIES[1, 1], POLICIES[1, 1] + ', 40%') else q.loc[(policy, b)].to_dict()
 
     fig = plt.figure(figsize=(WIDTH, 7.0), layout='constrained')
     fig.set_constrained_layout_pads(w_pad=0.05, h_pad=0.07)
     gs = fig.add_gridspec(3, 1, height_ratios=[1, 1, 1.15])
-    rules = ['per-cycle, beta=1', 'every 25, beta=1', 'per-cycle, beta=4', 'every 25, beta=4', 'every 50, beta=4']
-    rlab = ['1', '25', '1', '25', '50']  # cycles between decisions
     pct = [10, 20, 30, 40, 50, 60]
     # periodic policies: mean and range over all possible first inspections
     sch = pd.read_csv(root / 'results/inspection_schedule/schedule_summary.csv').set_index(['beta', 'interval', 'batch'])
-    periodic = {'every 25, beta=1': (1.0, 25), 'every 25, beta=4': (4.0, 25), 'every 50, beta=4': (4.0, 50)}
+    periodic = {name: key for key, name in POLICIES.items() if key[1] > 1}
     for r, (letter, title, names, xs, xl) in enumerate((
-            ('A', r'Inspection interval and $\beta$ (40% replaced)', rules, range(5), rlab),
-            ('B', r'Proportion replaced ($\beta=1$, inspection at every cycle)', [f'per-cycle, beta=1, {t}%' for t in pct], pct, [str(t) for t in pct]))):
+            ('A', r'Inspection interval and $\beta$ (40% replaced)', list(POLICIES.values()), range(5), [str(interval) for _, interval in POLICIES]),
+            ('B', r'Proportion replaced ($\beta=1$, inspection at every cycle)', [f'{POLICIES[1, 1]}, {t}%' for t in pct], pct, [str(t) for t in pct]))):
         sub = gs[r].subgridspec(1, 3, wspace=0.03)
         first = None
         for j, (b, (lab, _c, _m)) in enumerate(BATCH.items()):
@@ -283,9 +282,9 @@ def figure3(root):
                 ax.legend(h, l, loc='upper left', bbox_to_anchor=(0.0, 0.89), handletextpad=0.4, labelspacing=0.3)
     sub = gs[2].subgridspec(1, 2, wspace=0.08)
     c, d = fig.add_subplot(sub[0, 0]), fig.add_subplot(sub[0, 1])
-    for s, lab, col, m, at, ha in (('severe', r'80% replaced, $\beta=3$', '#7B2D43', 'D', (900, 27), 'right'),
-                                   ('reference', '40% replaced,\n$\\beta=1$', '#3B6E8F', 'o', (14, 0.014), 'left')):
-        z = sc[sc.setting == s]
+    for beta, target, lab, col, m, at, ha in ((3, 0.8, r'80% replaced, $\beta=3$', '#7B2D43', 'D', (900, 27), 'right'),
+                                              (1, 0.4, '40% replaced,\n$\\beta=1$', '#3B6E8F', 'o', (14, 0.014), 'left')):
+        z = sc[(sc.beta == beta) & (sc.target == target)]
         lo = np.minimum(2 * z.known_mcse, z.known - 0.0081).clip(lower=0)
         c.errorbar(z.N, z.known, yerr=[lo, 2 * z.known_mcse], fmt=m + '-', color=col, markersize=4.4)
         n = np.array([z.N.iloc[0], 800])
@@ -314,15 +313,18 @@ def figure3(root):
 
 @_figure('Figure_4.pdf')
 def figure4(root):
-    s = pd.read_csv(root / 'results/mechanism_checks/sim1_bias_vs_N.csv').set_index(['setting', 'N'])
-    o = pd.read_csv(root / 'results/mechanism_checks/sim1_bias_origin.csv').set_index(['setting', 'N'])
-    ap = pd.read_csv(root / 'results/simulation_supplement/sim_bias_approximation.csv').set_index(['N', 'beta', 'target_replacement']).naive
+    by_setting = ['N', 'target', 'beta']
+    s = pd.read_csv(root / 'results/mechanism_checks/sim1_bias_vs_N.csv').set_index(by_setting)
+    o = pd.read_csv(root / 'results/mechanism_checks/sim1_bias_origin.csv').set_index(by_setting)
+    ap = pd.read_csv(root / 'results/simulation_supplement/sim_bias_approximation.csv').set_index(['N', 'target_replacement', 'beta'])
     z = pd.read_csv(root / 'figure_source_data/Figure_4BC.csv').set_index('scenario')
-    # settings from the smallest to the largest bias with known weights
-    keys = ['reference_N100_40_b1', 'N100_80_b1', 'N100_40_b3', 'N50_80_b3', 'N25_80_b3']
-    labs = [rf'$N={n}$, {t}%, $\beta={b}$' for n, t, b in ((100, 40, 1), (100, 80, 1), (100, 40, 3), (50, 80, 3), (25, 80, 3))]
-    known = [s.known['reference', 100], o.known['heavy', 100], o.known['steep', 100], s.known['severe', 50], s.known['severe', 25]]
-    naive = [s.naive['reference', 100], ap[100, 1.0, 0.8], ap[100, 3.0, 0.4], s.naive['severe', 50], s.naive['severe', 25]]
+    # settings (N, proportion replaced, beta) from the smallest to the largest bias with known weights, and their archived names
+    settings = {(100, 0.4, 1.0): 'reference_N100_40_b1', (100, 0.8, 1.0): 'N100_80_b1', (100, 0.4, 3.0): 'N100_40_b3', (50, 0.8, 3.0): 'N50_80_b3',
+                (25, 0.8, 3.0): 'N25_80_b3'}
+    keys = list(settings.values())
+    labs = [rf'$N={n}$, {100 * t:.0f}%, $\beta={b:.0f}$' for n, t, b in settings]
+    known = [s.known[k] if k in s.index else o.known[k] for k in settings]
+    naive = [s.naive[k] if k in s.index else ap.naive[k] for k in settings]
     y = np.arange(5.0)
     fig, axs = plt.subplots(1, 3, figsize=(WIDTH, 3.0), sharey=True, layout='constrained', width_ratios=[1.1, 1, 1])
     a, b, c = axs
@@ -356,13 +358,13 @@ ARMS = [('naive', 'No weights (naive)', 'o', C_NAIVE), ('known', 'Known weights'
 
 @_figure('Figure_5.pdf')
 def figure5(root):
-    d = pd.read_csv(root / 'results/rule_checks/bias_by_horizon.csv')
+    d = _read(root, 'results/rule_checks/bias_by_horizon.csv')
     fig, axs = plt.subplots(1, 3, figsize=(WIDTH, 3.3), sharey=True, layout='constrained')
     for ax, (b, (lab, _c, _m)) in zip(axs, BATCH.items()):
-        for rule, name, col, m, dash, ring in (
-                ('every 25, beta=4', r'$\beta=4$, every 25 cycles', '#7B2D43', 'D', (0, (6, 1.5, 1, 1.5)), 7.2),
-                ('per-cycle, beta=1', r'$\beta=1$, every cycle', '#3B6E8F', 'o', (0, (4, 2)), 8.2)):
-            z = d[(d.rule == rule) & (d.batch == b)]
+        for policy, name, col, m, dash, ring in (
+                (POLICIES[4, 25], r'$\beta=4$, every 25 cycles', '#7B2D43', 'D', (0, (6, 1.5, 1, 1.5)), 7.2),
+                (POLICIES[1, 1], r'$\beta=1$, every cycle', '#3B6E8F', 'o', (0, (4, 2)), 8.2)):
+            z = d[(d.policy == policy) & (d.batch == b)]
             ax.fill_between(z.H_over_H0, z.p2_5, z.p97_5, color=col, alpha=0.11 if m == 'D' else 0.22, lw=0)
             for edge in (z.p2_5, z.p97_5):
                 ax.plot(z.H_over_H0, edge, color=col, lw=0.5, alpha=0.55, label='_nolegend_')
@@ -371,8 +373,8 @@ def figure5(root):
             ok = z[(z.known.abs() <= 1) & (z.p97_5 <= 1) & (z.p2_5 >= -1)]
             if len(ok):
                 q = ok.loc[ok.H_over_H0.idxmax()]
-                useful = q.naive > 1
-                ax.plot(q.H_over_H0, q.known, m, ms=ring, mfc='none', mec='black' if useful else '0.55', mew=1.5 if useful else 1.0, zorder=5)
+                weighting_needed = q.naive > 1
+                ax.plot(q.H_over_H0, q.known, m, ms=ring, mfc='none', mec='black' if weighting_needed else '0.55', mew=1.5 if weighting_needed else 1.0, zorder=5)
         ax.axhline(1, color='0.3', lw=0.9, ls=':')
         ax.axhline(0, **ZERO_LINE_KW)
         ax.set_xlim(0.48, 1.03)
@@ -394,7 +396,7 @@ def figure5(root):
 
 @_figure('Figure_S1.pdf')
 def figure_s1(root):
-    est = _read_source_csv(root, 'Figure_S1.csv', 'Figure_4A.csv')
+    est = pd.read_csv(root / 'figure_source_data/Figure_S1.csv')
     src = ['reference', 'measurement_noise', 'additive_noise', 'quadratic_misspec', 'strong_selection', 'heavy_censoring', 'small_n']
     lab = ['Correctly specified', 'Multiplicative error', 'Additive error', 'Quadratic omitted', r'Stronger selection ($\beta=2$)', '60% replacement', 'Small sample ($N=15$)']
     arms = [('naive', 'No weights (naive)', 'o', C_NAIVE), ('in_sample', 'In-sample', 'P', C_IN), ('cross_fitted', 'Cross-fitted', '^', C_CF),
@@ -414,8 +416,9 @@ def figure_s1(root):
 
 @_figure('Figure_S2.pdf')
 def figure_s2(root):
-    e = _read_source_csv(root, 'Figure_S2.csv', 'Figure_5B.csv').set_index('batch').loc[['May', 'June', 'April']]
-    series = [('rmtl1_minus_net', r'$[H_0-\mathrm{RMTL}_1(H_0)]-$ net RMST', '#C77C2B'), ('oper_minus_net', r'Operating time $-$ net RMST', '#B4474E'),
+    e = pd.read_csv(root / 'figure_source_data/Figure_S2.csv').set_index('batch').loc[['May', 'June', 'April']]
+    series = [('rmtl1_minus_net', r'$[H_0-\mathrm{RMTL}_1(H_0)]-$ marginal RMST', '#C77C2B'),
+              ('oper_minus_net', r'Time to failure or replacement $-$ marginal RMST', '#B4474E'),
               ('crossfit_jeffreys_minus_naive', r'Cross-fitted, Jeffreys-prior $-$ naive', '#9AA3AD'),
               ('crossfit_rho0_minus_naive', r'Cross-fitted $-$ naive', '#2B2B2B'), ('insample_rho0_minus_naive', r'In-sample $-$ naive', C_IN)]
     fig, ax = plt.subplots(figsize=(WIDTH, 3.6), layout='constrained')
@@ -433,7 +436,7 @@ def figure_s2(root):
 @_figure('Figure_S3.pdf')
 def figure_s3(root):
     """Ridge penalties on a log2 scale, with 0 to the left and the Jeffreys-prior penalty to the right."""
-    reg = _read_source_csv(root, 'Figure_S3.csv', 'Figure_3CD.csv').astype({'penalty': str})
+    reg = pd.read_csv(root / 'figure_source_data/Figure_S3.csv').astype({'penalty': str})
     pos = {'1': 0.0, '2': 1.0, '4': 2.0, '16': 4.0, '64': 6.0}
     x0, xj = -1.4, 7.55
     dodge = {'May': -0.22, 'June': 0.0, 'April': 0.22}
@@ -467,14 +470,14 @@ def figure_s3(root):
 
 @_figure('Figure_S4.pdf')
 def figure_s4(root):
-    data = _read_source_csv(root, 'Figure_S4.csv', 'Figure_3AB.csv')
+    data = pd.read_csv(root / 'figure_source_data/Figure_S4.csv')
     batches = ['May 2017', 'June 2017', 'April 2018']
     arms = [('naive', 'No weights (naive)', 'o', C_NAIVE), ('Tmax', 'Model with Tmax only', 'v', '#8C6D31'), ('IR', 'Model with IR', 'p', C_IN),
             ('IR_Tmax', 'Model with IR and Tmax', 'h', '#C46A9B'), ('known_weight', 'Known weights', 'D', C_KNOWN)]
     fig, axs = plt.subplots(1, 2, figsize=(WIDTH, 3.5), layout='constrained', sharey=True)
-    for ax, letter, proto, title in ((axs[0], 'A', 'in_sample', 'Covariates in the model: in-sample'),
+    for ax, letter, fitting, title in ((axs[0], 'A', 'in_sample', 'Covariates in the model: in-sample'),
                                      (axs[1], 'B', 'cross_fitted', 'Covariates in the model: cross-fitted')):
-        sub = data[data.fitting.isin(['none', proto])]
+        sub = data[data.fitting.isin(['none', fitting])]
         for off, (k, name, m, c) in zip(np.linspace(-0.26, 0.26, len(arms)), arms):
             z = sub[sub.specification == k].set_index('batch').loc[batches]
             ax.errorbar(np.arange(3) + off, z['mean'], yerr=2 * z.mcse, fmt=m, color=c, markersize=5.0, label=name)
@@ -501,7 +504,7 @@ def figure_s5(root):
                     continue
                 ax.errorbar(i + off, v.mean(), yerr=2 * v.std(ddof=1) / math.sqrt(len(v)), fmt=m, color=c, markersize=4.8, label=lab if i == 0 else None)
     axs[0].axhline(0, **ZERO_LINE_KW)
-    axs[0].set_ylabel('Censoring-model error (pp)')
+    axs[0].set_ylabel('Error due to weight estimation (pp)')
     axs[1].set_ylabel('MAPE (%)')
     axs[1].set_ylim(0, 3.3)
     for ax in axs:

@@ -6,7 +6,7 @@ with cross-fitted ridge rho = 16 (Table 1, Table 7, Section 4.2).
 * One global IR scale and threshold is used; the baseline replacement hazard is calibrated
   within each batch to 40% expected replacement.
 * Censoring models are fitted within batch with five-fold unit-level cross-fitting.
-* H - RMTL_1(H) and restricted mean operating time are exact functions of the imposed policy.
+* H - RMTL_1(H) and the restricted mean time to failure or preventive replacement are exact functions of the imposed policy.
 * Weighted hazard increments are recorded at every failure time.
 
 ``matr_estimators.py`` adds all other estimators on the same replications (Table 4).

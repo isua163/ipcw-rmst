@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Candidate estimators on 20,000 paired replications (Figure S5; Table S29, Panel A; Table S36, Panel B).
 
-Extends the 2,000 paired replications of run_mechanism_checks.py --part paired and run_rule_checks.py --part
+Extends the 2,000 paired replications of run_mechanism_checks.py --part paired and run_bias_by_policy.py --part
 candidates to 20,000. The random stream is the same (seed 20261002), so the first 2,000 replications are the
 archived ones, which the script checks. Horizons: H_0 in every batch, 0.75 H_0 in June, 0.95 H_0 in April (the
-longest horizons that pass the audit under the gradual rule at 40% replacement).
+longest acceptable horizons under the beta = 1 policy at 40% replacement).
 
 Reads results/derived_trajectories.npz, results/matr_primary/, and
 results/rule_checks/candidates_by_horizon_replicates.csv (no raw data) and writes results/candidates_20000/.
@@ -30,7 +30,7 @@ import pandas as pd  # noqa: E402
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import run_audit_horizons as Z  # noqa: E402
+import run_candidate_estimators as Z  # noqa: E402
 
 M, mc, ARMS = Z.M, Z.mc, Z.ARMS
 SHORT = {"MATR-06-30": 0.75, "MATR-04-12": 0.95}

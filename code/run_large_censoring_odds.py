@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Share of known-weight bias from masked failures (Section S6.2, Table S14).
+"""Share of the bias with known weights from failures with large scaled censoring odds (Section S6.2, Table S14).
 
-A failure is masked when the censoring odds of the failing unit exceed one tenth of the number at
-risk. The bias is split over failure times with the telescoping identity of Section S6.1, and the
-part that arises at failure times with at least one masked failure is reported.
+The scaled censoring odds of a failure are the censoring odds of the failing unit divided by the number at risk.
+The bias is split over failure times with the telescoping identity of Section S6.1, and the part that arises at
+failure times with at least one failure whose scaled censoring odds exceed 0.1 is reported.
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
-results/masked_failures/. Run from the repository root:
+results/masked_failures/, where "masked" marks such a failure and "rule" is a replacement policy. Run from the
+repository root:
 
-    python code/run_masked_failures.py              # about 4 min on 2 cores
-    python code/run_masked_failures.py --part study1
+    python code/run_large_censoring_odds.py              # about 4 min on 2 cores
+    python code/run_large_censoring_odds.py --part study1
 
-batteries  MATR at H_0 under six rules (200,000 exact-law replications, seed [20261224, 3, rule, batch]).
+batteries  MATR at H_0 under six policies (200,000 exact-law replications, seed [20261224, 3, policy, batch]).
 study1     Simulation Study 1: the runs of run_mechanism_checks.py --part scale behind
            sim1_bias_origin.csv, with the same seeds (20261602).
 study2     Simulation Study 2: the samples of run_mechanism_checks.py --part wiener (seed 20261603), with
@@ -31,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import run_mechanism_checks as M  # noqa: E402
-import run_rule_checks as C  # noqa: E402
+import run_bias_by_policy as C  # noqa: E402
 import src.matr_ipcw as core  # noqa: E402
 
 mc, sim, rs, fp = M.mc, M.sim, M.rs, M.fp
@@ -95,7 +96,7 @@ def part_batteries(D, out, R=200000, **_):
 
 # ------------------------------------------------------------------ Simulation Study 1
 def _study1(a):
-    """The replications of run_mechanism_checks._origin_worker, with the part due to masked failures."""
+    """The replications of run_mechanism_checks._origin_worker, with the part due to failures with scaled censoring odds above 0.1."""
     name, N, beta, tgt, cohorts, ndraw, seed = a
     rng = np.random.default_rng([seed, 9, N, int(10 * beta), int(100 * tgt)])
     tau, lam0 = sim.calibrate(beta, tgt)

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""June error split, replication noise, and cell resampling for the audit (Sections 5.2, 6.2, S6.1, and S10.1,
-and S10.6; Tables 5 and S36).
+"""June error split, replication noise, and cell resampling (Sections 5.2 and S10.1).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
 results/audit_checks/. Run from the repository root:
 
-    python code/run_audit_checks.py            # about 11 min on one core
+    python code/run_replication_checks.py            # about 11 min on one core
 
-split     June 2017 at H_0: known-weight error by whether the cells failing at cycles 300 and 335
-          escape replacement (400,000 exact-law replications, seed 777003).
+split     June 2017 at H_0: error with known weights by whether the cells failing at cycles 300 and 335
+          remain unreplaced until failure (400,000 exact-law replications, seed 777003).
 chance    June 2017 at H_0: spread of means of 200 and 2,000 replications (400,000 exact-law
           replications, seed 777001), and an independent epoch-by-epoch simulation of 12,000
           replications with the code of the paired runs (seed 777002).
-resample  Known-weight bias over 3,000 cell resamples with the policy recalibrated to 40%
-          replacement in each (2,000 exact-law replications per resample, seeds [20261701, k]).
+resample  Bias with known weights over 3,000 cell resamples with the policy recalibrated to 40%
+          replacement in each (2,000 exact-law replications per resample, seeds [20261701, k]);
+          from an earlier version of the bias assessment and read by no table.
 """
 from __future__ import annotations
 

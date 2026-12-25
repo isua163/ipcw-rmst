@@ -11,8 +11,7 @@ Reads only results/ and needs no raw data. Run it after any analysis script to r
   results/xjtu_scaled_policy/    summary.csv
   results/simulation/            comparison_summary.csv
   results/simulation_expanded/   support_compact.csv, diagnostics_vs_error_*.csv
-  figure_source_data/            Figure_1.csv, Figure_2.csv, Figure_3AB.csv, Figure_3CD.csv,
-                                 Figure_4A.csv, Figure_4BC.csv, Figure_5A.csv, Figure_5B.csv
+  figure_source_data/            Figure_4BC.csv, Figure_S1.csv, Figure_S2.csv, Figure_S3.csv, Figure_S4.csv
 
 Files whose values have not changed are left as they are. With --check nothing is written: every
 table is recomputed and compared with the stored file.
@@ -243,32 +242,9 @@ def diagnostics_matr(res: Path) -> pd.DataFrame:
 COVARIATE_SETS = {"IR": "IR", "Tmax": "Tmax", "IR_Tmax": "IR+Tmax"}
 
 
-def figure_5a(res: Path) -> pd.DataFrame:
-    i = read(res / "matr_replacement_intensity/intensity_summary.csv")
-    i = i[(i.batch == "MATR-06-30") & i.design.str.startswith("target_")].copy()
-    i.insert(1, "target_pct", (100 * i.design.str.removeprefix("target_").astype(float)).round(6))
-    return i[["batch", "target_pct", "arm", "signed", "signed_mcse", "mae", "mae_mcse"]].reset_index(drop=True)
-
-
 def figures(res: Path, est: pd.DataFrame, pair: pd.DataFrame, targets: pd.DataFrame, sim: pd.DataFrame) -> dict[str, pd.DataFrame]:
     E, P = est.set_index(["batch", "arm"]), pair.set_index(["batch", "arm"])
-    kp = read(res / "matr_estimators/known_probability_precise.csv").set_index(["batch", "arm"])
     out = {}
-    j = "MATR-06-30"
-    rows = [dict(term=t, value=E.loc[(j, a), "mean"], mcse=E.loc[(j, a), "mcse"], value_20000=kp.loc[(j, q), "mean"],
-                 mcse_20000=kp.loc[(j, q), "mcse"]) for t, a, q in (("naive", "naive", "naive"), ("known_weight", "known_pl", "pl"))]
-    rows += [dict(term=t, value=P.loc[(j, a), "minus_known"], mcse=P.loc[(j, a), "minus_known_mcse"]) for t, a in
-             (("censoring_model_insample_rho0", "insample_ridge0"), ("censoring_model_crossfit_rho0", "ridge0"),
-              ("censoring_model_crossfit_rho16", "ridge16"))]
-    out["Figure_1.csv"] = pd.DataFrame(rows)
-
-    arms = [("naive", "naive"), ("known_weight", "known_pl"), ("insample_rho0", "insample_ridge0"), ("crossfit_rho0", "ridge0"),
-            ("crossfit_rho0_cap10", "ridge0_cap10"), ("crossfit_rho4", "ridge4"), ("crossfit_rho16", "ridge16")]
-    rows = [dict(batch=SHORT[b], estimator=n, **E.loc[(b, a), ["mean", "mcse", "mape", "mape_mcse"]].to_dict(), replications=200)
-            for b in BATCHES for n, a in arms]
-    rows += [dict(batch=SHORT[b], estimator="known_weight", mean=kp.loc[(b, "pl"), "mean"], mcse=kp.loc[(b, "pl"), "mcse"],
-                  mape=kp.loc[(b, "pl"), "mean_abs"], replications=20000) for b in BATCHES]
-    out["Figure_2.csv"] = pd.DataFrame(rows)
 
     cf = read(res / "matr_horizon_covariates/covariate_omission_rho0_summary.csv").set_index(["batch", "arm"])
     ins = read(res / "matr_insample_specification/covariate_omission_insample_rho0_summary.csv").set_index(["batch", "signal"])
@@ -280,7 +256,7 @@ def figures(res: Path, est: pd.DataFrame, pair: pd.DataFrame, targets: pd.DataFr
             i, c = ins.loc[(b, sig)], cf.loc[(b, f"{sig}_ridge0")]
             rows.append(dict(batch=LONG[b], specification=n, fitting="in_sample", mean=i.rel_bias, mcse=i.mcse))
             rows.append(dict(batch=LONG[b], specification=n, fitting="cross_fitted", mean=c["mean"], mcse=c["mcse"]))
-    out["Figure_3AB.csv"] = pd.DataFrame(rows)
+    out["Figure_S4.csv"] = pd.DataFrame(rows)
 
     rows = []
     for b in BATCHES:
@@ -290,14 +266,13 @@ def figures(res: Path, est: pd.DataFrame, pair: pd.DataFrame, targets: pd.DataFr
             c = E.loc[(b, a)]
             rows.append(dict(batch=SHORT[b], penalty="Jeffreys" if r == "firth" else r, insample_bias=x["mean"],
                              insample_mape=x["mape"], crossfit_bias=c["mean"], crossfit_mape=c["mape"]))
-    out["Figure_3CD.csv"] = pd.DataFrame(rows)
+    out["Figure_S3.csv"] = pd.DataFrame(rows)
 
     keep = ["reference", "measurement_noise", "additive_noise", "quadratic_misspec", "strong_selection", "heavy_censoring", "small_n"]
-    out["Figure_4A.csv"] = sim[sim.scenario.isin(keep) & sim.arm.isin(SIM_ARMS.values())].reset_index(drop=True)
+    out["Figure_S1.csv"] = sim[sim.scenario.isin(keep) & sim.arm.isin(SIM_ARMS.values())].reset_index(drop=True)
     out["Figure_4BC.csv"] = read(res / "simulation_supplement/sim_corner_diagnostics_summary.csv")
-    out["Figure_5A.csv"] = figure_5a(res)
     t = targets.set_index("batch")
-    out["Figure_5B.csv"] = pd.DataFrame([dict(
+    out["Figure_S2.csv"] = pd.DataFrame([dict(
         batch=SHORT[b], net_rmst=t.loc[b, "net_rmst"], rmtl1_minus_net=t.loc[b, "H_minus_RMTL1_minus_net"],
         oper_minus_net=t.loc[b, "operating_minus_net"],
         **{n: P.loc[(b, a), "minus_naive"] * t.loc[b, "net_rmst"] / 100 for n, a in
