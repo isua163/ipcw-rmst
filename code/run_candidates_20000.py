@@ -4,7 +4,7 @@
 Extends the 2,000 paired replications of run_mechanism_checks.py --part paired and run_bias_by_policy.py --part
 candidates to 20,000. The random stream is the same (seed 20261002), so the first 2,000 replications are the
 archived ones, which the script checks. Horizons: H_0 in every batch, 0.75 H_0 in June, 0.95 H_0 in April (the
-longest acceptable horizons under the beta = 1 policy at 40% replacement).
+longest horizons that meet the tolerance under the beta = 1 policy at 40% replacement).
 
 Reads results/derived_trajectories.npz, results/matr_primary/, and
 results/rule_checks/candidates_by_horizon_replicates.csv (no raw data) and writes results/candidates_20000/.

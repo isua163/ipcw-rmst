@@ -21,7 +21,7 @@ Sources
                  results/matr_estimators/known_probability_precise.csv
                  periodic policies: results/inspection_schedule/schedule_summary.csv
   Figure 3C      results/mechanism_checks/sim1_bias_vs_N.csv
-  Figure 3D      results/mechanism_checks/matr_cell_replication.csv; m = 1: known_probability_precise.csv
+  Figure 3D      results/mechanism_checks/matr_cell_replication.csv; one copy: known_probability_precise.csv
   Figure 4       bias: results/mechanism_checks/sim1_bias_vs_N.csv, sim1_bias_origin.csv,
                  results/simulation_supplement/sim_bias_approximation.csv;
                  diagnostics: figure_source_data/Figure_4BC.csv
@@ -138,13 +138,13 @@ def figure1(root):
     ax.text(0.5, 0.20, 'IPCW-HT uses the same known weights linearly and is unbiased (reference).\n'
             'Field data show neither error, because the complete-data value is missing.', ha='center', va='center', fontsize=7.5, linespacing=1.35)
 
-    # Panel D: one failure with large scaled censoring odds, with its numbers taken from the archived results
+    # Panel D: one failure with large censoring odds relative to the number at risk, with its numbers taken from the archived results
     ev = pd.read_csv(root / 'results/mechanism_checks/matr_event_contributions.csv')
     q = ev[(ev.batch == 'MATR-06-30') & (ev.failure_time == 300)].iloc[0]
     eta, k = float(q.odds_failing), int(q.risk_set)
     sub = gs[2, :].subgridspec(1, 2, width_ratios=[1, 0.92], wspace=0.42)
     ax = fig.add_subplot(sub[0, 0])
-    _title(ax, 'D', 'A failure with $\\mathbf{\\omega_u=1.3}$ (June 2017 cell, cycle 300)')
+    _title(ax, 'D', 'A June 2017 cell that fails at cycle 300')
     n, cols = round(1 + eta), 12
     for i in range(n):
         seen = i == n - 1
@@ -206,7 +206,7 @@ def figure2(root):
     b.plot(g, up, color='0.2', lw=1.3, zorder=1)
     b.plot(g, 100 * g, color='0.45', lw=1.2, ls='--', zorder=1)
     b.set_ylim(-7, 105)
-    b.set_ylabel('Relative downward bias $\\ell_u$ (%)')
+    b.set_ylabel('Relative downward bias (%)')
     h = [Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, label=r'$\beta=1$, every cycle'),
          Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, markerfacecolor='white', markeredgewidth=0.9, label=r'$\beta=4$, every 25 cycles'),
          Line2D([], [], color='0.2', lw=1.3, label='upper bound'), Rectangle((0, 0), 1, 1, color='0.9', lw=0, label='between the bounds ($k_u=42$)'),
@@ -215,7 +215,7 @@ def figure2(root):
     _title(b, 'B', 'Bias of each hazard increment')
     for ax in (a, b):
         ax.set_xscale('log')
-        ax.set_xlabel(r'Scaled censoring odds $\omega_u=\eta/k_u$')
+        ax.set_xlabel(r'Censoring odds / number at risk, $\omega_u=\eta/k_u$')
         ax.axvline(0.1, color='0.75', lw=0.8, ls=':', zorder=0)
     a.set_xlim(0.006, 4)
     a.set_xticks([0.01, 0.1, 1], ['0.01', '0.1', '1'])
@@ -301,7 +301,7 @@ def figure3(root):
         z.loc[z.copies == 1, ['known', 'known_mcse']] = ref[key]['known'], ref[key]['known_mcse']
         d.errorbar(z.copies, z.known, yerr=2 * z.known_mcse, fmt=m + '-', color=col, markersize=4.4, label=lab)
         d.plot([1, 16], [z.known.iloc[0], z.known.iloc[0] / 16], color=col, ls=':', lw=1.0)
-    d.set(xscale='log', yscale='log', ylim=(0.0016, 2.2), xlabel='Copies of each cell, $m$', ylabel='Bias, known weights (%)')
+    d.set(xscale='log', yscale='log', ylim=(0.0016, 2.2), xlabel='Copies of each cell', ylabel='Bias, known weights (%)')
     d.text(16.5, 1.55, 'dotted: slope $-1$', color='0.3', fontsize=7.2, ha='right', va='center')
     d.minorticks_off()
     d.set_xticks([1, 2, 4, 8, 16], ['1', '2', '4', '8', '16'])
@@ -341,7 +341,7 @@ def figure4(root):
     a.set_yticks(y, labs)
     a.set_ylim(4.55, -0.55)
     a.set(xlim=(-1.5, 35), xlabel='Relative bias (%)')
-    b.set(xlim=(1.03, 0.45), xlabel='10th-percentile '+r'$\mathrm{ESS}/n_u$'+'\n'+r'(worse $\rightarrow$)')
+    b.set(xlim=(1.03, 0.45), xlabel='10th-percentile relative ESS\n'+r'(worse $\rightarrow$)')
     c.set(xlim=(0, 23), xlabel='Median largest weight\n'+r'(worse $\rightarrow$)')
     _title(a, 'A', 'Bias')
     _title(b, 'B', 'Relative ESS')
@@ -387,7 +387,7 @@ def figure5(root):
     def mark(m, col, w):
         return Line2D([], [], color=col, marker=m, ls='none', ms=7.2 if m == 'D' else 8.2, mfc='none', mew=w)
     h += [mark('o', 'black', 1.5), (mark('o', '0.55', 1.0), mark('D', '0.55', 1.0))]
-    l += ['Longest acceptable horizon, weighting needed', 'Longest acceptable horizon, weighting not needed']
+    l += ['Longest horizon within tolerance, weighting needed', 'Longest horizon within tolerance, no weighting needed']
     o = [2, 3, 4, 0, 1, 5]
     fig.legend([h[i] for i in o], [l[i] for i in o], loc='outside lower center', ncol=2, columnspacing=1.2, handletextpad=0.5,
                handlelength=2.6, handler_map={tuple: HandlerTuple(ndivide=None, pad=0.6)})

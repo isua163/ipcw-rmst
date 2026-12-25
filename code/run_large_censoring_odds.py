@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Share of the bias with known weights from failures with large scaled censoring odds (Section S6.2, Table S14).
+"""Share of the bias with known weights from failures with large censoring odds relative to the number at risk (Section S6.2, Table S14).
 
-The scaled censoring odds of a failure are the censoring odds of the failing unit divided by the number at risk.
+omega of a failure is the ratio of the censoring odds of the failing unit to the number at risk.
 The bias is split over failure times with the telescoping identity of Section S6.1, and the part that arises at
-failure times with at least one failure whose scaled censoring odds exceed 0.1 is reported.
+failure times with at least one failure whose omega exceeds 0.1 is reported.
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
 results/masked_failures/, where "masked" marks such a failure and "rule" is a replacement policy. Run from the
@@ -96,7 +96,7 @@ def part_batteries(D, out, R=200000, **_):
 
 # ------------------------------------------------------------------ Simulation Study 1
 def _study1(a):
-    """The replications of run_mechanism_checks._origin_worker, with the part due to failures with scaled censoring odds above 0.1."""
+    """The replications of run_mechanism_checks._origin_worker, with the part due to failures with censoring odds above one tenth of the number at risk."""
     name, N, beta, tgt, cohorts, ndraw, seed = a
     rng = np.random.default_rng([seed, 9, N, int(10 * beta), int(100 * tgt)])
     tau, lam0 = sim.calibrate(beta, tgt)

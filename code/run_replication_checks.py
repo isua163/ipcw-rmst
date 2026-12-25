@@ -13,7 +13,7 @@ chance    June 2017 at H_0: spread of means of 200 and 2,000 replications (400,0
           replications with the code of the paired runs (seed 777002).
 resample  Bias with known weights over 3,000 cell resamples with the policy recalibrated to 40%
           replacement in each (2,000 exact-law replications per resample, seeds [20261701, k]);
-          from an earlier version of the bias assessment and read by no table.
+          from an earlier version of the calculation in Section 6 and read by no table.
 """
 from __future__ import annotations
 

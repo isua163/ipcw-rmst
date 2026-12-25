@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Candidate estimators and cell resampling at shortened horizons, from an earlier version of the bias assessment.
+"""Candidate estimators and cell resampling at shortened horizons, from an earlier version of the calculation in Section 6.
 
 No table reads the output. run_candidates_20000.py and run_bias_by_policy.py use the functions of this script for
-the current assessment (Section S12.1, Table S36).
+the current version (Section S12.1, Table S36).
 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
 results/audit_checks/. Run from the repository root:
