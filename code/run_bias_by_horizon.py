@@ -2,7 +2,7 @@
 """Bias without weights and with known weights of the battery batches at every assessed horizon, on the draws that give
 the values at H_0 elsewhere in the paper (Figure 5; Table 6, both blocks of bias columns).
 
-The beta = 1 policy at 40% replacement replays the 20,000 replications of matr_estimators.py (seed 20261219,
+The moderate policy (beta = 1) at 40% replacement replays the 20,000 replications of matr_estimators.py (seed 20261219,
 Table 2). The same policy at 60% replacement and 25-cycle inspection replay the 20,000 replications of
 run_bias_by_policy.py --part rules (seed [20261801, k], Table S15). Biases at H_0 therefore equal the archived
 ones, which the script checks. The resampling ranges are those of run_bias_by_policy.py --part audit.

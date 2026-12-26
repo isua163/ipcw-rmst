@@ -81,14 +81,14 @@ Files are in `results/`. "Raw" marks scripts that read the public raw data.
 | Table 3 | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_riskset_vs_odds.csv`, `matr_event_contributions.csv`, `matr_influence.csv` | 20261601; contributions [20261224, 3, 0, batch] (200,000 replications) |
 | Table 4 | `run_battery_diagnostics.py`; bias: as Table S15 | `battery_diagnostics/summary.csv`, `replicates.csv.gz` | 20260730 + 10000019 r (2,000 replications) |
 | Table 5 | `simulation_inference.py`, `run_mechanism_checks.py --part infer` | `simulation_inference/`, `mechanism_checks/sim1_inference_benchmarks.csv` | 20261501-20261504, 20261604 |
-| Table 6 | `run_bias_by_horizon.py`; ranges: `run_bias_by_policy.py --part audit` | `rule_checks/bias_by_horizon.csv` | beta=1 policy at 40%: 20261219 (the draws of Table 2); other policies: [20261801, k] (the draws of Table S15); ranges: [20261803, k] |
+| Table 6 | `run_bias_by_horizon.py`; ranges: `run_bias_by_policy.py --part audit` | `rule_checks/bias_by_horizon.csv` | moderate policy (beta = 1) at 40%: 20261219 (the draws of Table 2); other policies: [20261801, k] (the draws of Table S15); ranges: [20261803, k] |
 | Section 5.2, error by whether the two June failures that contribute most to the bias are observed | `run_replication_checks.py` | `audit_checks/june_error_split.csv` | 777003 |
 | Section 5.2, share of the bias from failures whose censoring odds exceed one tenth of the number at risk | `run_large_censoring_odds.py` | `masked_failures/` | see Table S14 |
 | Section 5.6 | `simulation_inference.py`, `run_mechanism_checks.py --part infer` | `simulation_inference/`, `mechanism_checks/sim1_inference_benchmarks.csv` | 20261501-20261504, 20261604 |
 | Figure 1 | `build_figures.py` | schematic; Panel D: `mechanism_checks/matr_event_contributions.csv` | none; the odds are exact |
 | Figure 2A | `run_mechanism_checks.py --part mech` | `mechanism_checks/matr_event_contributions.csv` | [20261224, 3, 0, batch] (200,000 replications) |
 | Figure 2B | `run_bias_by_policy.py --part loss` | `rule_checks/single_failure_loss.csv` | 20261802 |
-| Figure 3A-B | `run_bias_by_policy.py --part rules`; known weights under the beta=1 policy: `matr_estimators.py` | `rule_checks/rules.csv`; `matr_estimators/known_probability_precise.csv` | [20261801, k]; 20261219 |
+| Figure 3A-B | `run_bias_by_policy.py --part rules`; known weights under the moderate policy (beta = 1): `matr_estimators.py` | `rule_checks/rules.csv`; `matr_estimators/known_probability_precise.csv` | [20261801, k]; 20261219 |
 | Figure 3A, periodic policies | `run_inspection_schedule.py` | `inspection_schedule/schedule_summary.csv` | [20261902, beta, interval, first inspection - 51, batch] |
 | Figure 3C | `run_mechanism_checks.py --part scale` | `mechanism_checks/sim1_bias_vs_N.csv` | 20261602 |
 | Figure 3D | `run_mechanism_checks.py --part mech`; one copy: `matr_estimators.py` | `mechanism_checks/matr_cell_replication.csv`; `matr_estimators/known_probability_precise.csv` | 20261601; 20261219 |

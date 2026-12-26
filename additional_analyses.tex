@@ -46,11 +46,11 @@
 \noindent These secondary analyses accompany the code repository of the paper. No conclusion of the paper rests on them. Sections, tables, and equations with the prefix~S are in the Supporting Information; symbols and abbreviations are defined there.
 
 \subsection{Ridge grid \texorpdfstring{$\{4,16,64\}$}{\{4,16,64\}}}\label{app:ridge-grid}
-Complementing the full bias and MAPE grid of Table~\ref{tab:matr-ridge-caps}, Table~\ref{tab:ridge-grid} reports paired percentage-point and cycle-scale shifts from naive Kaplan--Meier alongside horizon-$H_{\mathrm{ref}}$ relative ESS summaries across $\rho\in\{4,16,64\}$ on the same 200 paired replications. The paired difference from naive Kaplan--Meier remains negative in every batch and shrinks as coefficient shrinkage grows.
+Table~\ref{tab:ridge-grid} gives the difference between cross-fitted IPCW-KM and naive Kaplan--Meier for ridge penalties $\rho\in\{4,16,64\}$ on the 200 paired replications, in percentage points and in cycles, with relative ESS at $H_{\mathrm{ref}}$. Weighting lowered the estimate in every batch, and by less as the penalty grew. Table~\ref{tab:matr-ridge-caps} covers the full grid from $\rho=0$ and the Jeffreys-prior penalty.
 
-Across $\rho\in\{4,16,64\}$, the contrast between cross-fitted and in-sample fits runs from $-0.325$ to 0.084 percentage points in May, $-0.194$ to 0.024 in June, and $-0.631$ to 0.050 in April, spanning zero in every batch. All 9,000 fold fits completed with finite weights, and no log weight exceeded 30. The full grid down to $\rho=0$, 1, and 2 and Jeffreys-prior penalization on these same 200 paired replications is summarized in Section~\ref{app:matr-ridge-caps}.
+Cross-fitted and in-sample fits differed by $-0.325$ to 0.084 percentage points in May, $-0.194$ to 0.024 in June, and $-0.631$ to 0.050 in April, so neither was consistently higher. All 9,000 fold fits converged with finite weights, and no log weight exceeded 30.
 
-At $\rho=4$, three maximum weighted hazard increments exceeded 0.80: the $\beta=0$ May control and the $\beta=1$ June and April analyses. With $\beta=1$, the 95th percentiles of the maximum increment are 0.204, 0.131, and 0.225 (maxima 0.589, 0.997, and 0.997). Every fit converged by damped Newton without fallback. These large increments occur at isolated late-event steps after normal Newton convergence. The $\beta=0$ May case shows they can arise in small risk sets even when replacement does not depend on degradation.
+At $\rho=4$, the largest weighted hazard increment over all replications exceeded 0.80 in three analyses: June and April with $\beta=1$, and the May control with $\beta=0$. Such increments are rare: with $\beta=1$, the 95th percentiles of the maximum increment are 0.20, 0.13, and 0.23 in May, June, and April, against maxima of 0.589, 0.997, and 0.997. They occur at isolated late failures and do not reflect failed fits, since every fit converged by damped Newton iteration without fallback. The $\beta=0$ case shows that small risk sets can produce them even when replacement does not depend on degradation.
 
 \begin{table}[!htbp]
 \centering
@@ -80,7 +80,9 @@ April & 64 & 2.418 & 2.368 & $-$0.083 & $-$0.74 & 0.250 & 0.996 & 1.97\\
 \FloatBarrier
 
 \subsection{Nested cross-validation and cumulative censoring-survival accuracy}\label{app:nested}
-In a supplementary nested-CV run over $\{4,16,64\}$, inner cross-validation selected $\rho=4$ in 99.1\%, 98.0\%, and 96.1\% of outer-fold evaluations in May, June, and April, showing that likelihood-based selection prefers light shrinkage (Table~S9 reports nested CV over $\{0,1,2,4,16\}$ on the 200 paired replications). Table~\ref{tab:nested-ridge} summarizes the selection frequencies, fitted errors, and cumulative censoring-survival diagnostics over the $\{4,16,64\}$ grid, including the cumulative-hazard regression slope (the ordinary least squares slope of $-\log\widehat G_i(u^-)$ on $-\log G_i(u^-)$). At $H_{\mathrm{ref}}$, those slopes remain close to 1, while negative mean log-$G$ errors ($\log\widehat G_i(H_{\mathrm{ref}}^-)-\log G_i(H_{\mathrm{ref}}^-)<0$) indicate modest overestimation of cumulative censoring hazard. Earlier evaluation times show wider batch-to-batch slope variation.
+When the penalty is chosen from $\{4,16,64\}$ by inner cross-validation on the censoring likelihood, the smallest value, $\rho=4$, is selected in 96--99\% of outer folds (Table~\ref{tab:nested-ridge}, Panel~A). Table~S9 gives the results for the grid $\{0,1,2,4,16\}$ on the 200 paired replications.
+
+Panel~B compares the estimated with the true probabilities of remaining unreplaced. At $H_{\mathrm{ref}}$, the ordinary least squares slope of $-\log\widehat G_i(u^-)$ on $-\log G_i(u^-)$ is close to 1, and the mean error of $\log\widehat G_i$ is slightly negative, so the cumulative censoring hazard is modestly overestimated. At earlier times the slope varies more between batches.
 
 \begin{table}[!htbp]
 \centering
@@ -123,17 +125,19 @@ April & 1.00 & $-0.046$ & 0.088 & 1.027 & 0.995 & 0.585\\
 \FloatBarrier
 
 \subsection{Within-fold covariate rescaling: held-out scoring, positivity at failure times, and truncation of log weights}\label{app:fold-specific}
-Held-out mean calibration, proper scoring rules, scaled Brier score, and practical positivity at observed failure times under within-fold rescaling ($\rho=16$, recomputing the IQR scale and centering from censored training histories within each fold) are summarized in Table~\ref{tab:fold-scores}.
+In the main analyses, the IQR scale and the centering constant of the indicator come from the full sample. Here they are recomputed within each fold from the censored training histories, with $\rho=16$. Table~\ref{tab:fold-scores} gives held-out calibration, scoring rules, and weight diagnostics.
 
-Relative to full-sample scaling on the same 200 replications and folds, within-fold rescaling shifted cross-fitted $\rho=16$ relative bias by $-0.196$ percentage points in May (MCSE 0.009; 1.074\% to 0.878\%), $+0.082$ in June (0.041; 1.643\% to 1.725\%), and $-1.814$ in April (0.286; 1.868\% to 0.054\%). The paired difference in absolute percentage error was $-0.090$ (0.015) in May, $-0.012$ (0.041) in June, and $+0.562$ (0.296) in April, where MAPE reached 2.576\%, above the naive April value of 2.503\%. Because censoring removes late high-resistance cycles and narrows the within-fold IQR, rescaling inflates the standardized covariate values, weakens the effective ridge penalty acting on the scaled slope, and reintroduces extreme out-of-fold weights in April (Table~\ref{tab:fold-scores}, Panel~C). Under full-sample scaling ($\rho=16$, cross-fitted), the median and 10th-percentile minimum observed risk-set sizes at failure times are identical (19/16 cells in May, 17/14 in June, and 17/14 in April); these counts accompany relative ESS because a high relative ESS does not imply a large risk set.
+Rescaling within folds had little effect in May and June and destabilized April. On the same replications and folds, it changed cross-fitted relative bias by $-0.20$ percentage points in May (MCSE 0.01), $+0.08$ in June (0.04), and $-1.81$ in April (0.29), where the bias fell from 1.87\% to 0.05\%. MAPE nevertheless rose in April by 0.56 percentage points (0.30) to 2.58\%, above the 2.50\% of naive Kaplan--Meier; in May it fell by 0.09 (0.02), and in June the change ($-0.01$, MCSE 0.04) was within Monte Carlo error.
 
-In April under within-fold rescaling ($\rho=16$), truncating the log weights at 30 and 20 (weights of approximately $1.1\times10^{13}$ and $4.9\times10^{8}$) changed no weight and left all summaries identical to the untruncated fit (relative bias 0.05428\%, MAPE 2.57608\%, maximum failure-time weight 214,817.99, maximum weighted hazard increment 0.999827, with 1/200 replications exceeding 0.999). Truncating at 10 (weight $2.2\times10^{4}$) reduced the maximum weight of that single replication to 22,026.47 and its maximum increment to 0.998311 (0/200 $\ge 0.999$) but shifted relative bias and MAPE by only $1.3\times10^{-4}$ percentage points (to 0.05441\% and 2.57595\%). Because even this threshold permits weights above $2\times10^{4}$, truncation of log weights at these values rarely changes any weight. Conventional truncation of the weights at small fixed thresholds and at percentiles is evaluated in Sections~\ref{app:matr-ridge-caps} and~\ref{app:sim-trunc}.
+The reason is that censoring removes late cycles with high resistance and so narrows the IQR within each fold. The rescaled covariate values are larger, the penalty on the slope is effectively weaker, and extreme out-of-fold weights return in April (Table~\ref{tab:fold-scores}, Panel~C). A high relative ESS does not imply a large risk set, so the sizes matter too: under either scaling, the smallest observed risk set at a failure time has a median of 19, 17, and 17 cells in May, June, and April, and a 10th percentile of 16, 14, and 14.
+
+Truncating the log weights did not help. In April, thresholds of 30 and 20 changed no weight. A threshold of 10, a weight of about $2.2\times10^4$, affected a single replication, whose largest weight was about $2.1\times10^5$, and changed relative bias and MAPE by about $10^{-4}$ percentage points. Sections~\ref{app:matr-ridge-caps} and~\ref{app:sim-trunc} evaluate truncation at small weights and at percentiles.
 
 \begin{table}[!htbp]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\caption{Held-out mean calibration, proper scoring rules, scaled Brier score, and practical positivity diagnostics under within-fold rescaling ($\rho=16$). Panels~A--B aggregate 1,000 held-out evaluations per batch (5 folds $\times$ 200 replications): Brier denotes the pooled discrete-time one-step Brier score for the censoring hazard, Neg.\ log-lik.\ denotes the mean discrete-time negative log-likelihood (both strictly proper scoring rules), and the scaled Brier score (Brier skill score) equals 1 minus the ratio of fitted to null Brier score (ratios 0.992, 0.994, and 0.997). Panel~C summarizes extreme-weight diagnostics across observed failure times (taking per-replication minima/maxima first; maximum weighted hazard increments shown to six decimal places because extreme steps approach 1.0).}
+\caption{Held-out mean calibration, proper scoring rules, scaled Brier score, and practical positivity diagnostics under within-fold rescaling ($\rho=16$). Panels~A--B aggregate 1,000 held-out evaluations per batch (5 folds $\times$ 200 replications): Brier denotes the pooled discrete-time one-step Brier score for the censoring hazard, Neg.\ log-lik.\ denotes the mean discrete-time negative log-likelihood (both strictly proper scoring rules), and the scaled Brier score (Brier skill score) equals 1 minus the ratio of fitted to null Brier score (ratios 0.992, 0.994, and 0.997). Panel~C summarizes extreme-weight diagnostics across observed failure times (taking per-replication minima/maxima first; maximum weighted hazard increments shown to four decimal places because extreme steps approach 1.0).}
 \label{tab:fold-scores}
 \textit{Panel A: event counts and probability calibration}\par\smallskip
 \resizebox{\textwidth}{!}{%
@@ -166,9 +170,9 @@ April & 0.00047 & 0.003 & 0.00368 & 0.995 & 1.71\\
 \toprule
 Batch & \shortstack{Median min.\\event risk set} & \shortstack{10th-pct.\ min.\\event risk set} & \shortstack{5th-pct.\ min.\\$\mathrm{ESS}/n_u$} & \shortstack{95th-pct.\ max\\at-risk weight} & \shortstack{Overall max\\at-risk weight} & \shortstack{Max weighted\\hazard increment} & \shortstack{Replications with max\\at-risk weight $>100$}\\
 \midrule
-May & 19 & 16 & 0.870 & 3.73 & 7.06 & 0.245211 & 0/200\\
-June & 17 & 14 & 0.895 & 3.63 & 16.18 & 0.266340 & 0/200\\
-April & 17 & 14 & 0.200 & 21.97 & $2.15\times10^{5}$ & 0.999827 & 6/200\\
+May & 19 & 16 & 0.870 & 3.73 & 7.06 & 0.2452 & 0/200\\
+June & 17 & 14 & 0.895 & 3.63 & 16.18 & 0.2663 & 0/200\\
+April & 17 & 14 & 0.200 & 21.97 & $2.15\times10^{5}$ & 0.9998 & 6/200\\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -176,7 +180,9 @@ April & 17 & 14 & 0.200 & 21.97 & $2.15\times10^{5}$ & 0.999827 & 6/200\\
 \FloatBarrier
 
 \subsection{Extended ridge grid in Simulation Study 1}\label{app:sim-ridge}
-To map the bias--variance trade-off across light and heavy shrinkage in simulation, Table~\ref{tab:sim-ridge} evaluates a ridge grid from $\rho=0$ to $\rho=64$ (300 runs, $N=100$, $\beta=1$, 40\% and 80\% replacement). Relative bias rises monotonically from $\rho=1$ upward. At 40\% replacement, $\rho=1$ gives both the smallest relative bias (0.10\%) and the smallest cross-fitted MAPE (1.32\%), whereas $\rho=16$ adds about 3 percentage points of bias. At 80\% replacement, $\rho=1$ again minimizes relative bias, $\rho=2$ and 4 minimize MAPE (4.45\%), and $\rho=16$ adds about 9 percentage points. Because the simulated covariate is unscaled and its training folds hold more censoring events than MATR folds, these numerical values of $\rho$ do not transfer directly to MATR. They illustrate the qualitative bias--variance trade-off. On MATR (Section~\ref{app:matr-ridge-caps}), relative bias likewise declines as $\rho$ drops, while cross-fitted MAPE is lowest at $\rho=4$ in May, $\rho=16$ in April, and nearly flat in June, and in-sample unpenalized fits achieve lower MAPE than cross-fitted fits across all three batches.
+Table~\ref{tab:sim-ridge} varies the ridge penalty from $\rho=0$ to 64 in Simulation Study~1 (300 runs, $N=100$, $\beta=1$, 40\% and 80\% replacement). Light penalties were best. Relative bias rose steadily from $\rho=1$ upward, and $\rho=1$ gave the smallest bias in both settings. MAPE was lowest at $\rho=1$ with 40\% replacement (1.32\%) and at $\rho=2$ and 4 with 80\% (4.45\%). At $\rho=16$, bias was about 3 and 8 percentage points.
+
+These values of $\rho$ do not transfer directly to the batteries, because the simulated covariate is unscaled and its training folds hold more censoring events. On the batteries (Section~\ref{app:matr-ridge-caps}), relative bias also fell with $\rho$, but cross-fitted MAPE was lowest at $\rho=4$ in May and $\rho=16$ in April and nearly flat in June. Unpenalized in-sample fits had lower MAPE than cross-fitted fits in all three batches.
 
 \begin{table}[!htbp]
 \centering

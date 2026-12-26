@@ -12,20 +12,20 @@ The parts and the files keep earlier names: "rule" is a replacement policy, "los
 hazard increment, "audit" the bias check of Section 6, and "passing" means that a horizon meets the tolerance.
 
 rules      Bias without weights and with known weights at H_0 for replacement at every cycle (beta = 1, 4) and at
-           inspections every 25 (beta = 1, 4) or 50 cycles (beta = 4), 40% replaced, and for the beta = 1 policy
+           inspections every 25 (beta = 1, 4) or 50 cycles (beta = 4), 40% replaced, and for the moderate policy (beta = 1)
            with 10-60% replaced (20,000 exact-law replications per row, seed [20261801, k]), with censoring odds,
            failures with censoring odds above one tenth of the number at risk, and contributions of the failures.
 loss       Relative downward bias of the hazard increment at failure times with one failing unit:
            1 - k E{1/(1 + eta + A)}, with A the weighted risk set of the other units, averaged over
            200,000 draws of A, beside the bounds 1 - k/(1 + eta) and eta/(k + eta) (seed 20261802).
 audit      Bias with known weights over 3,000 cell resamples (2,000 exact-law replications each) at horizons
-           0.50, 0.55, ..., 1.00 times H_0, for the beta = 1 policy with 40% and 60% replaced and for
+           0.50, 0.55, ..., 1.00 times H_0, for the moderate policy (beta = 1) with 40% and 60% replaced and for
            25-cycle inspection with beta = 4; policy recalibrated in each resample (seed [20261803, k]).
            Biases of the batch itself rest on 20,000 replications.
 enlarged   The same as audit for a field sample four times as large as the batch: each resample draws as many cells
            as the batch holds and is then copied four times (seed [20261803, k]; Section S12.1).
 candidates Estimators on the 2,000 paired replications (seed 20261002) at the longest horizon that meets the tolerance
-           under the beta = 1 policy (June, April), with the worker of run_candidate_estimators.py, and
+           under the moderate policy (June, April), with the worker of run_candidate_estimators.py, and
            bias of the naive estimator at the longest horizon that meets the tolerance under every policy
            (20,000 replications, seed [20261804, k]).
 """

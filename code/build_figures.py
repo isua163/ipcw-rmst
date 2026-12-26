@@ -10,6 +10,9 @@ Labels in the figures use the terms of the paper. The archived files keep some e
 column, and key names. Those names appear below only where a file is read: in the list of sources, in POLICIES
 and COLUMNS, and in the key lists that pair an archived name with its label.
 
+Battery policies: the moderate policy has beta=1 and allows replacement at every cycle; the strong policies have
+beta=4 and allow it at every cycle or at inspections every 25 or 50 cycles. The archived files name them by beta.
+
 Batches and estimators have separate colours: blue, orange, and green are the May, June, and April
 batches in every figure, and no estimator uses them.
 
@@ -17,7 +20,7 @@ Sources
   Figure 1       schematic; Panel D: results/mechanism_checks/matr_event_contributions.csv (June, cycle 300)
   Figure 2A      results/mechanism_checks/matr_event_contributions.csv
   Figure 2B      results/rule_checks/single_failure_loss.csv
-  Figure 3A-B    results/rule_checks/rules.csv; both biases under the beta=1 policy (40% replaced):
+  Figure 3A-B    results/rule_checks/rules.csv; both biases under the moderate policy (40% replaced):
                  results/matr_estimators/known_probability_precise.csv
                  periodic policies: results/inspection_schedule/schedule_summary.csv
   Figure 3C      results/mechanism_checks/sim1_bias_vs_N.csv
@@ -164,7 +167,7 @@ def figure1(root):
 
 
 def reference_rows(root):
-    """Naive bias and known-weight bias under the beta=1 policy over 20,000 replications (Table 2)."""
+    """Naive bias and known-weight bias under the moderate policy over 20,000 replications (Table 2)."""
     k = pd.read_csv(root / 'results/matr_estimators/known_probability_precise.csv')
     n = _read(root, 'results/rule_checks/rules.csv').set_index(['policy', 'batch']).loc[POLICIES[1, 1]]
     k = k[k.arm == 'pl'].set_index('batch')
@@ -205,8 +208,8 @@ def figure2(root):
     b.plot(g, 100 * g, color='0.45', lw=1.2, ls='--', zorder=1)
     b.set_ylim(-7, 105)
     b.set_ylabel('Relative downward bias (%)')
-    h = [Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, label=r'$\beta=1$, every cycle'),
-         Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, markerfacecolor='white', markeredgewidth=0.9, label=r'$\beta=4$, every 25 cycles'),
+    h = [Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, label='moderate policy'),
+         Line2D([], [], color='0.2', marker='o', ls='none', markersize=4.4, markerfacecolor='white', markeredgewidth=0.9, label='strong policy, every 25 cycles'),
          Line2D([], [], color='0.2', lw=1.3, label='upper bound'), Rectangle((0, 0), 1, 1, color='0.9', lw=0, label='between the bounds ($k_u=42$)'),
          Line2D([], [], color='0.45', lw=1.2, ls='--', label='second order')]
     fig.legend(handles=h, loc='outside lower right', ncol=3, columnspacing=1.2, handletextpad=0.5)
@@ -240,8 +243,8 @@ def figure3(root):
     sch = pd.read_csv(root / 'results/inspection_schedule/schedule_summary.csv').set_index(['beta', 'interval', 'batch'])
     periodic = {name: key for key, name in POLICIES.items() if key[1] > 1}
     for r, (letter, title, names, xs, xl) in enumerate((
-            ('A', r'Inspection interval and $\beta$ (40% replaced)', list(POLICIES.values()), range(5), [str(interval) for _, interval in POLICIES]),
-            ('B', r'Proportion replaced ($\beta=1$, inspection at every cycle)', [f'{POLICIES[1, 1]}, {t}%' for t in pct], pct, [str(t) for t in pct]))):
+            ('A', 'Inspection interval (40% replaced)', list(POLICIES.values()), range(5), [str(interval) for _, interval in POLICIES]),
+            ('B', 'Proportion replaced (moderate policy)', [f'{POLICIES[1, 1]}, {t}%' for t in pct], pct, [str(t) for t in pct]))):
         sub = gs[r].subgridspec(1, 3, wspace=0.03)
         first = None
         for j, (b, (lab, _c, _m)) in enumerate(BATCH.items()):
@@ -262,7 +265,7 @@ def figure3(root):
             if r == 0:
                 ax.set_xlim(-0.5, 4.5)
                 ax.axvline(1.5, ymax=0.62 if j == 1 else 1.0, color='0.8', lw=0.8, zorder=0)
-                for x0, x1, name in ((-0.3, 1.3, r'$\beta=1$'), (1.7, 4.3, r'$\beta=4$')):
+                for x0, x1, name in ((-0.3, 1.3, 'moderate'), (1.7, 4.3, 'strong')):
                     ax.plot([x0, x1], [-0.155] * 2, transform=ax.get_xaxis_transform(), color='0.35', lw=0.8, clip_on=False)
                     ax.annotate(name, ((x0 + x1) / 2, -0.155), xycoords=ax.get_xaxis_transform(), xytext=(0, -2.5),
                                 textcoords='offset points', ha='center', va='top', fontsize=7.2)
@@ -273,7 +276,7 @@ def figure3(root):
             else:
                 ax.tick_params(labelleft=False)
             if j == 1:
-                ax.set_xlabel(r'Inspection interval (cycles), by $\beta$' if r == 0 else 'Proportion replaced (%)', labelpad=17 if r == 0 else None)
+                ax.set_xlabel('Inspection interval (cycles)' if r == 0 else 'Proportion replaced (%)', labelpad=17 if r == 0 else None)
                 if r == 0:
                     h, l = ax.get_legend_handles_labels()
             if r == 0 and j == 1:
@@ -355,8 +358,8 @@ def figure5(root):
     fig, axs = plt.subplots(1, 3, figsize=(WIDTH, 3.3), sharey=True, layout='constrained')
     for ax, (b, (lab, _c, _m)) in zip(axs, BATCH.items()):
         for policy, name, col, m, dash, ring in (
-                (POLICIES[4, 25], r'$\beta=4$, every 25 cycles', '#7B2D43', 'D', (0, (6, 1.5, 1, 1.5)), 7.2),
-                (POLICIES[1, 1], r'$\beta=1$, every cycle', '#3B6E8F', 'o', (0, (4, 2)), 8.2)):
+                (POLICIES[4, 25], 'strong policy, every 25 cycles', '#7B2D43', 'D', (0, (6, 1.5, 1, 1.5)), 7.2),
+                (POLICIES[1, 1], 'moderate policy', '#3B6E8F', 'o', (0, (4, 2)), 8.2)):
             z = d[(d.policy == policy) & (d.batch == b)]
             ax.fill_between(z.H_over_H0, z.p2_5, z.p97_5, color=col, alpha=0.11 if m == 'D' else 0.22, lw=0)
             for edge in (z.p2_5, z.p97_5):
