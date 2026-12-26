@@ -136,6 +136,7 @@ All figures are drawn by `build_figures.py`, whose docstring lists the file read
 | Table S33 | `simulation_inference.py` | `simulation_inference/sim1_time_varying_baseline.csv` | 20261401-20261403 |
 | Table S34 | `simulation_inference.py` | `simulation_inference/sim1_bootstrap_ci_coverage.csv`, `sim1_decision_regret.csv`; optimal ages and runs at the upper age limit (Section S11.1): `sim1_replacement_ages.csv` | 20261501-20261504 |
 | Table S36, Panel A | `run_bias_by_policy.py --part audit` | `rule_checks/audit_by_rule_and_horizon.csv` | [20261803, k] |
+| Section S12.1, field samples four times as large | `run_bias_by_policy.py --part enlarged` | `rule_checks/audit_four_copies.csv` | [20261803, k] |
 | Table S37 | none | list of seeds and scripts | none |
 | Table A1 | `matr_ridge_grid.py` (raw) | `matr_ridge_grid/` | 20261002 |
 | Table A2 | `matr_nested_ridge.py` (raw) | `matr_nested_ridge/` | 20260725 |

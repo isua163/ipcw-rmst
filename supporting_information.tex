@@ -2000,7 +2000,7 @@ $N=25$, 80\%, $\beta=3$ & Complete-data KM & $-$0.01 & 0.94 & 91.7 & 95.0 & 2.93
 This section supports Section~\MSref{sec:audit-section}{6} of the main manuscript. The exact differences between marginal RMST and the restricted mean time to failure or preventive replacement used in choosing the target are in Table~\ref{tab:targets}.
 
 \subsection{Cell resampling and candidate estimators}\label{app:audit-resampling}
-For the bias check in Section~\MSref{sec:audit}{6.2} of the main manuscript, each of the 3,000 resamples is a bootstrap sample of as many cells as the batch holds, for which we recalibrate the policy to its target replacement. The planned field sample equals the batch in size, so no resample is enlarged by copying. The known-weight bias is then computed from 2,000 replications drawn from the exact distribution of $I(C_i\ge u)$. All horizons from $0.50H_{\mathrm{ref}}$ to $H_{\mathrm{ref}}$ in steps of $0.05H_{\mathrm{ref}}$ are evaluated on the same draws. Monte Carlo error accounts for at most 8\% of the variance between resamples at the horizons of Table~\ref{tab:audit-resampling}. The exception is May under the $\beta=1$ policy (43\% at 40\% replacement and 15\% at 60\%), where the bias hardly varies. In every case, all horizons below the longest one that met the tolerance also met it. The table gives that horizon, the next one on the grid, and $H_{\mathrm{ref}}$. The biases of the batches themselves in Table~\MSref{tab:audit}{6} and Figure~\MSref{fig:audit}{5} of the main manuscript are evaluated at every horizon of the grid. They use the 20,000 replications of its Table~\MSref{tab:matr-estimators}{2} for the $\beta=1$ policy at 40\%, and those of Table~\ref{tab:rules-precise} for the other policies. The policy with $\beta=4$ has its first inspection at cycle 51.
+For the bias check in Section~\MSref{sec:audit}{6.2} of the main manuscript, each of the 3,000 resamples is a bootstrap sample of as many cells as the batch holds, for which we recalibrate the policy to its target replacement. The planned field sample equals the batch in size, so no resample is enlarged by copying, except in the paragraph on larger samples below. The known-weight bias is then computed from 2,000 replications drawn from the exact distribution of $I(C_i\ge u)$. All horizons from $0.50H_{\mathrm{ref}}$ to $H_{\mathrm{ref}}$ in steps of $0.05H_{\mathrm{ref}}$ are evaluated on the same draws. Monte Carlo error accounts for at most 8\% of the variance between resamples at the horizons of Table~\ref{tab:audit-resampling}. The exception is May under the $\beta=1$ policy (43\% at 40\% replacement and 15\% at 60\%), where the bias hardly varies. In every case, all horizons below the longest one that met the tolerance also met it. The table gives that horizon, the next one on the grid, and $H_{\mathrm{ref}}$. The biases of the batches themselves in Table~\MSref{tab:audit}{6} and Figure~\MSref{fig:audit}{5} of the main manuscript are evaluated at every horizon of the grid. They use the 20,000 replications of its Table~\MSref{tab:matr-estimators}{2} for the $\beta=1$ policy at 40\%, and those of Table~\ref{tab:rules-precise} for the other policies. The policy with $\beta=4$ has its first inspection at cycle 51.
 
 \paragraph{Other tolerances} The same values give the longest horizons that meet other tolerances, in multiples of $H_{\mathrm{ref}}$ and in the order May, June, April. An asterisk marks horizons at which the naive bias exceeds the tolerance, so that weighting is needed.
 \begin{center}
@@ -2017,7 +2017,36 @@ $\beta=4$, every 25 cycles, 40\% replaced & 0.65, 0.65, 0.60 & 0.70, 0.70, 0.60 
 \end{center}
 Weighting was needed at the longest horizon that meets the tolerance in two, three, and four of the nine cases.
 
-Panel~B evaluates the candidate estimators under the $\beta=1$ policy on the 20,000 paired replications of Table~\ref{tab:mech-paired}, at $H_{\mathrm{ref}}$ and at the longest horizon that meets the tolerance. The rows at $H_{\mathrm{ref}}$ are those of that table, and Figure~\ref{fig:matr-estimators} draws them. In June at $0.75H_{\mathrm{ref}}$, the MAPE of naive Kaplan--Meier was lower than that of every weighted estimator; the paired difference from the closest, cross-fitting with $\rho=16$, was $-0.050$~pp (MCSE 0.003). In April at $0.95H_{\mathrm{ref}}$, in-sample fitting had the lowest MAPE, but its bias (0.983\%, MCSE 0.013) lies only 1.3 MCSE inside the tolerance. Truncated cross-fitting, whose MAPE was 0.134~pp higher (MCSE 0.007), had a bias of 0.780\% (0.014).
+\paragraph{Field samples four times as large} We repeated the calculation of Table~\ref{tab:audit-resampling}, Panel~A, for a field sample four times as large as the batch. Each of 3,000 resamples again draws as many cells as the batch holds and is then copied four times, so its spread still reflects the size of the batch. The tolerance is $\varepsilon=1\%$.
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+ & \multicolumn{2}{c}{Interval at $H_{\mathrm{ref}}$ (\%)} & \multicolumn{2}{c}{Longest $H/H_{\mathrm{ref}}$} & \multicolumn{2}{c}{At the longest horizon, fourfold}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Policy and batch & Batch size & Fourfold & Batch size & Fourfold & Naive bias (\%) & Naive${}>\varepsilon$\\
+\midrule
+\multicolumn{7}{@{}l}{\textit{$\beta=1$, every cycle, 40\% replaced}}\\
+\quad May 2017 & 0.05 to 0.28 & 0.00 to 0.09 & 1.00 & 1.00 & 2.82 & yes\\
+\quad June 2017 & 0.01 to 1.94 & 0.00 to 0.91 & 0.75 & 1.00 & 2.00 & yes\\
+\quad April 2018 & 0.03 to 1.03 & 0.01 to 0.35 & 0.95 & 1.00 & 2.52 & yes\\
+\midrule
+\multicolumn{7}{@{}l}{\textit{$\beta=1$, every cycle, 60\% replaced}}\\
+\quad May 2017 & 0.17 to 0.82 & 0.03 to 0.24 & 1.00 & 1.00 & 4.55 & yes\\
+\quad June 2017 & 0.05 to 3.98 & 0.01 to 3.82 & 0.70 & 0.70 & 0.27 & no\\
+\quad April 2018 & 0.09 to 3.42 & 0.02 to 2.26 & 0.65 & 0.70 & 0.52 & no\\
+\midrule
+\multicolumn{7}{@{}l}{\textit{$\beta=4$, every 25 cycles, 40\% replaced}}\\
+\quad May 2017 & 1.01 to 5.03 & 0.52 to 4.75 & 0.70 & 0.70 & 0.36 & no\\
+\quad June 2017 & 0.31 to 4.45 & 0.17 to 4.23 & 0.70 & 0.70 & 0.27 & no\\
+\quad April 2018 & 1.01 to 5.78 & 0.87 to 5.44 & 0.60 & 0.60 & 0.16 & no\\
+\bottomrule
+\end{tabular}
+\end{center}
+A larger sample narrowed the intervals markedly under the $\beta=1$ policy with 40\% replacement and little under the policy with $\beta=4$, in line with the scaling in Table~\ref{tab:mech-scale}. Weighting was needed at the longest horizon in four of the nine cases, against three at the size of the batch.
+
+\paragraph{Candidate estimators} Table~\ref{tab:audit-resampling}, Panel~B, evaluates the candidate estimators under the $\beta=1$ policy on the 20,000 paired replications of Table~\ref{tab:mech-paired}, at $H_{\mathrm{ref}}$ and at the longest horizon that meets the tolerance. The rows at $H_{\mathrm{ref}}$ are those of that table, and Figure~\ref{fig:matr-estimators} draws them. In June at $0.75H_{\mathrm{ref}}$, the MAPE of naive Kaplan--Meier was lower than that of every weighted estimator; the paired difference from the closest, cross-fitting with $\rho=16$, was $-0.050$~pp (MCSE 0.003). In April at $0.95H_{\mathrm{ref}}$, in-sample fitting had the lowest MAPE, but its bias (0.983\%, MCSE 0.013) lies only 1.3 MCSE inside the tolerance. Truncated cross-fitting, whose MAPE was 0.134~pp higher (MCSE 0.007), had a bias of 0.780\% (0.014).
 
 \begin{table}[!htbp]
 \centering
@@ -2128,7 +2157,7 @@ Script & Used for\\
 \midrule
 \texttt{run\_mechanism\_checks.py} & Sections~\ref{app:mech-origin}, \ref{app:mech-scale}, \ref{app:mech-wiener}, and~\ref{app:mech-infer}; Table~\ref{tab:mech-paired}, Panels~B and~C\\
 \texttt{run\_replication\_checks.py} & Runs of more than 20,000 replications in the text of Sections~\ref{app:mech-origin} and~\ref{app:mech-paired}\\
-\texttt{run\_bias\_by\_policy.py} & Bias of single hazard increments (Section~\ref{app:bias-approx}); Table~\ref{tab:rules-precise}, Panel~A; Table~\ref{tab:audit-resampling}, Panel~A\\
+\texttt{run\_bias\_by\_policy.py} & Bias of single hazard increments (Section~\ref{app:bias-approx}); Table~\ref{tab:rules-precise}, Panel~A; Table~\ref{tab:audit-resampling}, Panel~A; larger field samples (Section~\ref{app:audit-resampling})\\
 \texttt{run\_large\_censoring\_odds.py} & Section~\ref{app:masked-share}\\
 \texttt{run\_inspection\_schedule.py} & Table~\ref{tab:rules-precise}, Panel~B\\
 \texttt{run\_battery\_diagnostics.py} & Main Table~\MSref{tab:battery-diag}{4}\\

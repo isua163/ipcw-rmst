@@ -5,11 +5,11 @@ bias by horizon for several policies (Sections 3.3, 5.1-5.3, and 6; Figures 2B, 
 Reads results/derived_trajectories.npz and results/matr_primary/ (no raw data) and writes
 results/rule_checks/. Run from the repository root:
 
-    python code/run_bias_by_policy.py              # about 10 min on 2 cores
+    python code/run_bias_by_policy.py              # about 20 min on 2 cores
     python code/run_bias_by_policy.py --part rules
 
 The parts and the files keep earlier names: "rule" is a replacement policy, "loss" the relative downward bias of a
-hazard increment, "audit" the calculation of Section 6, and "passing" means that a horizon meets the tolerance.
+hazard increment, "audit" the bias check of Section 6, and "passing" means that a horizon meets the tolerance.
 
 rules      Bias without weights and with known weights at H_0 for replacement at every cycle (beta = 1, 4) and at
            inspections every 25 (beta = 1, 4) or 50 cycles (beta = 4), 40% replaced, and for the beta = 1 policy
@@ -22,6 +22,8 @@ audit      Bias with known weights over 3,000 cell resamples (2,000 exact-law re
            0.50, 0.55, ..., 1.00 times H_0, for the beta = 1 policy with 40% and 60% replaced and for
            25-cycle inspection with beta = 4; policy recalibrated in each resample (seed [20261803, k]).
            Biases of the batch itself rest on 20,000 replications.
+enlarged   The same as audit for a field sample four times as large as the batch: each resample draws as many cells
+           as the batch holds and is then copied four times (seed [20261803, k]; Section S12.1).
 candidates Estimators on the 2,000 paired replications (seed 20261002) at the longest horizon that meets the tolerance
            under the beta = 1 policy (June, April), with the worker of run_candidate_estimators.py, and
            bias of the naive estimator at the longest horizon that meets the tolerance under every policy
@@ -175,17 +177,19 @@ def rel_error(num, den, T, ev, HS):
 
 
 def _audit(a):
-    k, rule, b, outer, R = a
+    """Bias over cell resamples; each resample of the batch is copied `copies` times to the planned sample size."""
+    k, rule, b, outer, R, copies = a
     D = _D
     rng = np.random.default_rng([20261803, k])
     beta, interval, target = RULES[rule]
     cum, tot, _ = cum_intensity(D, b, beta, interval)
-    life, n = D["life"][D["idx"][b]].astype(int), len(tot)
+    life, tested = D["life"][D["idx"][b]].astype(int), len(tot)
+    n = tested * copies
     HS = GRID * D["H"][b]
     m, v = np.zeros((outer, len(HS))), np.zeros((outer, len(HS)))
     for q in range(outer + 1):  # the last pass uses the batch itself with 20,000 replications
         full = q == outer
-        p = np.arange(n) if full else rng.integers(0, n, n)
+        p = np.tile(np.arange(tested) if full else rng.integers(0, tested, tested), copies)
         lam, T = calibrate(tot[p], target), life[p]
         ev = np.unique(T[T <= HS[-1]])
         reps = 20 if full else 1
@@ -226,11 +230,15 @@ def _audit(a):
     return rows
 
 
-def part_audit(D, out, outer=3000, R=2000):
-    tasks = [(3 * i + j, r, b, outer, R) for i, r in enumerate(AUDIT) for j, b in enumerate(M.BATCHES)]
+def part_audit(D, out, outer=3000, R=2000, copies=1, name="audit_by_rule_and_horizon"):
+    tasks = [(3 * i + j, r, b, outer, R, copies) for i, r in enumerate(AUDIT) for j, b in enumerate(M.BATCHES)]
     with ProcessPoolExecutor(2, initializer=_init, initargs=(D,)) as ex:
         rows = [x for y in ex.map(_audit, tasks) for x in y]
-    M.save(out, "audit_by_rule_and_horizon", rows)
+    M.save(out, name, rows)
+
+
+def part_enlarged(D, out):
+    part_audit(D, out, copies=4, name="audit_four_copies")
 
 
 def part_candidates(D, out, eps=1.0):
@@ -256,12 +264,12 @@ def part_candidates(D, out, eps=1.0):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--part", choices=["rules", "loss", "audit", "candidates"])
+    ap.add_argument("--part", choices=["rules", "loss", "audit", "enlarged", "candidates"])
     a = ap.parse_args()
     root = HERE.parent
     out = root / "results" / "rule_checks"
     out.mkdir(parents=True, exist_ok=True)
     D = mc.load_matr_design(root / "results" / "derived_trajectories.npz", root)
-    for n, f in (("rules", part_rules), ("loss", part_loss), ("audit", part_audit), ("candidates", part_candidates)):
+    for n, f in (("rules", part_rules), ("loss", part_loss), ("audit", part_audit), ("enlarged", part_enlarged), ("candidates", part_candidates)):
         if a.part in (None, n):
             f(D, out)
