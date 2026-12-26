@@ -11,7 +11,7 @@ Reads only results/ and needs no raw data. Run it after any analysis script to r
   results/xjtu_scaled_policy/    summary.csv
   results/simulation/            comparison_summary.csv
   results/simulation_expanded/   support_compact.csv, diagnostics_vs_error_*.csv
-  figure_source_data/            Figure_4BC.csv, Figure_S1.csv, Figure_S2.csv, Figure_S3.csv, Figure_S4.csv
+  figure_source_data/            Figure_4.csv, Figure_S1.csv, Figure_S2.csv, Figure_S3.csv, Figure_S4.csv
 
 Files whose values have not changed are left as they are. With --check nothing is written: every
 table is recomputed and compared with the stored file.
@@ -270,7 +270,7 @@ def figures(res: Path, est: pd.DataFrame, pair: pd.DataFrame, targets: pd.DataFr
 
     keep = ["reference", "measurement_noise", "additive_noise", "quadratic_misspec", "strong_selection", "heavy_censoring", "small_n"]
     out["Figure_S1.csv"] = sim[sim.scenario.isin(keep) & sim.arm.isin(SIM_ARMS.values())].reset_index(drop=True)
-    out["Figure_4BC.csv"] = read(res / "simulation_supplement/sim_corner_diagnostics_summary.csv")
+    out["Figure_4.csv"] = read(res / "simulation_supplement/sim_corner_diagnostics_summary.csv")
     t = targets.set_index("batch")
     out["Figure_S2.csv"] = pd.DataFrame([dict(
         batch=SHORT[b], net_rmst=t.loc[b, "net_rmst"], rmtl1_minus_net=t.loc[b, "H_minus_RMTL1_minus_net"],

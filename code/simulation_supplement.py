@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simulation Study 1, multi-replication run (Sections S3 and S4.3; Tables S4, S28, A4, and A5; Figure 4B-C).
+"""Simulation Study 1, multi-replication run (Sections S3 and S4.3; Tables S4, S28, A4, and A5; Figure 4).
 
 An implementation of the Table S2 design that is independent of simulation_benchmark.py:
 
@@ -7,7 +7,7 @@ An implementation of the Table S2 design that is independent of simulation_bench
   (300 samples x 20 censoring replications per scenario);
 * Table A4: cross-fitted IPCW-KM for ridge 0-64, with naive, known-weight, and in-sample IPCW-KM;
 * Table A5: weight truncation at 5, 10, 20, the 99th percentile, and exp(10);
-* Table S28 and Figure 4B-C: bias and observed weight diagnostics under stronger selection and
+* Table S28 and Figure 4: bias and observed weight diagnostics under stronger selection and
   smaller samples (300 runs per setting; seeds 20261219-20261223).
 
 Usage (about 2 min):
@@ -299,7 +299,7 @@ def ridge_truncation_table(R=300):
 
 
 def corner_diagnostics_table(R=300):
-    """Table S28 and Figure 4B-C: high-selection stress test with in-sample rho=0, CF rho=0, CF rho=16."""
+    """Table S28 and Figure 4: high-selection stress test with in-sample rho=0, CF rho=0, CF rho=16."""
     settings = [
         ("reference_N100_40_b1", 100, 1.0, 0.40, 20261219),
         ("N100_80_b1",           100, 1.0, 0.80, 20261220),

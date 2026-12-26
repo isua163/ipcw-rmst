@@ -12,7 +12,7 @@ Table, figure, and section numbers refer to `manuscript.pdf` and `supporting_inf
 | `supporting_information.tex`, `supporting_information.pdf` | Supporting Information, Tables S1-S37 and Figures S1-S5 |
 | `code/` | analysis scripts, `reproduce.py`, shared modules in `code/src/`, tests in `code/tests/` |
 | `results/` | derived trajectories, run-level results, and summaries |
-| `figure_source_data/` | source data of Figures 4B-C and S1-S4; the other figures are drawn directly from `results/` |
+| `figure_source_data/` | source data of Figures 4 and S1-S4; the other figures are drawn directly from `results/` |
 | `figures/` | Figures 1-5 and S1-S5 as PDF |
 | `additional_analyses.pdf` | secondary analyses, Tables A1-A8 (source: `additional_analyses.tex`) |
 | `validation/` | report of the MATR cohort reconstruction |
@@ -92,8 +92,7 @@ Files are in `results/`. "Raw" marks scripts that read the public raw data.
 | Figure 3A, periodic policies | `run_inspection_schedule.py` | `inspection_schedule/schedule_summary.csv` | [20261902, beta, interval, first inspection - 51, batch] |
 | Figure 3C | `run_mechanism_checks.py --part scale` | `mechanism_checks/sim1_bias_vs_N.csv` | 20261602 |
 | Figure 3D | `run_mechanism_checks.py --part mech`; one copy: `matr_estimators.py` | `mechanism_checks/matr_cell_replication.csv`; `matr_estimators/known_probability_precise.csv` | 20261601; 20261219 |
-| Figure 4A | `run_mechanism_checks.py --part scale`; bias of the naive estimator in two settings: `simulation_supplement.py` | `mechanism_checks/sim1_bias_vs_N.csv`, `sim1_bias_origin.csv`; `simulation_supplement/sim_bias_approximation.csv` | 20261602; 20261217-20261222 |
-| Figure 4B-C | `simulation_supplement.py` | `simulation_supplement/sim_corner_diagnostics_summary.csv` | 20261219-20261223 |
+| Figure 4 | `simulation_supplement.py` | `simulation_supplement/sim_corner_diagnostics_summary.csv` | 20261219-20261223 |
 | Figure 5 | `run_bias_by_horizon.py`; bands: `run_bias_by_policy.py --part audit` | `rule_checks/bias_by_horizon.csv` | as Table 6 |
 
 All figures are drawn by `build_figures.py`, whose docstring lists the file read for each panel.
@@ -135,7 +134,7 @@ All figures are drawn by `build_figures.py`, whose docstring lists the file read
 | Table S31 | `matr_baseline_policy_checks.py` | `matr_baseline_policy_checks/matr_tv_baseline_and_inference.csv` | 20261002 |
 | Table S32 | `matr_estimators.py`, `matr_insample_specification.py` | `matr_estimators/estimator_summary.csv` (arms `noise_*`, `lag10_*`, `inspect25_*`), `matr_insample_specification/measurement_error_*` | 20261002 |
 | Table S33 | `simulation_inference.py` | `simulation_inference/sim1_time_varying_baseline.csv` | 20261401-20261403 |
-| Table S34 | `simulation_inference.py` | `simulation_inference/sim1_bootstrap_ci_coverage.csv`, `sim1_decision_regret.csv` | 20261501-20261504 |
+| Table S34 | `simulation_inference.py` | `simulation_inference/sim1_bootstrap_ci_coverage.csv`, `sim1_decision_regret.csv`; optimal ages and runs at the upper age limit (Section S11.1): `sim1_replacement_ages.csv` | 20261501-20261504 |
 | Table S36, Panel A | `run_bias_by_policy.py --part audit` | `rule_checks/audit_by_rule_and_horizon.csv` | [20261803, k] |
 | Table S37 | none | list of seeds and scripts | none |
 | Table A1 | `matr_ridge_grid.py` (raw) | `matr_ridge_grid/` | 20261002 |

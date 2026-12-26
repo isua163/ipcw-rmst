@@ -402,7 +402,27 @@ def _inference_worker(args):
             g_true = eval_true_cost_rate(S0, ah, r)
             out[f"age_diff_{tag}_r{r}"] = float(ah - a0)
             out[f"regret_pct_{tag}_r{r}"] = 100.0 * (g_true - g0) / g0
+            out[f"age_at_limit_{tag}_r{r}"] = float(ah == H)
+        out[f"age_opt_r{r}"] = float(a0)
     return out
+
+
+def replacement_age_table(df, cost_ratios=(3, 5, 10)):
+    """Optimal age of the population curve, and per scenario, estimator, and cost ratio the mean chosen age,
+    the percentage of runs that choose the upper limit H, and the share of the mean delay that those runs contribute."""
+    rows = []
+    for name, g in df.groupby("scenario", sort=False):
+        for tag in ("naive", "known", "in0", "cf0"):
+            for r in cost_ratios:
+                diff, at = g[f"age_diff_{tag}_r{r}"], g[f"age_at_limit_{tag}_r{r}"]
+                rows.append(dict(
+                    scenario=name, estimator=tag, cost_ratio=r,
+                    optimal_age=int(g[f"age_opt_r{r}"].iloc[0]),
+                    mean_age=round(float((g[f"age_opt_r{r}"] + diff).mean()), 2),
+                    at_limit_pct=round(100.0 * float(at.mean()), 1),
+                    delay_share_at_limit_pct=round(100.0 * float((diff * at).sum() / diff.sum()), 1),
+                ))
+    return pd.DataFrame(rows)
 
 
 def run_inference_and_decision_checks(R=300, B_boot=200, workers=None):
@@ -455,7 +475,7 @@ def run_inference_and_decision_checks(R=300, B_boot=200, workers=None):
                 drow[f"age_bias_r{r}"] = round(float(g[f"age_diff_{tag}_r{r}"].mean()), 2)
                 drow[f"regret_pct_r{r}"] = round(float(g[f"regret_pct_{tag}_r{r}"].mean()), 3)
             dec_rows.append(drow)
-    return pd.DataFrame(inf_rows), pd.DataFrame(dec_rows), mu0
+    return pd.DataFrame(inf_rows), pd.DataFrame(dec_rows), replacement_age_table(df, cost_ratios), mu0
 
 
 def main() -> int:
@@ -478,14 +498,17 @@ def main() -> int:
     print(tv_df.to_string(index=False), f"\n[{time.time() - t0:.1f} s]\n", flush=True)
 
     print(f"=== Parts 2 & 3: Bootstrap 95% CI coverage (R={R}, B={B}) & decision regret ===", flush=True)
-    inf_df, dec_df, mu0 = run_inference_and_decision_checks(R=R, B_boot=B, workers=args.workers)
+    inf_df, dec_df, age_df, mu0 = run_inference_and_decision_checks(R=R, B_boot=B, workers=args.workers)
     inf_df.to_csv(args.out_dir / "sim1_bootstrap_ci_coverage.csv", index=False)
     dec_df.to_csv(args.out_dir / "sim1_decision_regret.csv", index=False)
+    age_df.to_csv(args.out_dir / "sim1_replacement_ages.csv", index=False)
     print(f"Exact population mu_0(H={H}) = {mu0:.4f}")
     print("\n-- Inference & 95% CI coverage --")
     print(inf_df.to_string(index=False))
     print("\n-- Horizon failure-risk bias & age-replacement cost-rate regret --")
     print(dec_df.to_string(index=False))
+    print("\n-- Optimal and chosen replacement ages --")
+    print(age_df.to_string(index=False))
     print(f"\nDone in {time.time() - t0:.1f} s. Wrote outputs to {args.out_dir}", flush=True)
     return 0
 

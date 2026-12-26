@@ -22,9 +22,7 @@ Sources
                  periodic policies: results/inspection_schedule/schedule_summary.csv
   Figure 3C      results/mechanism_checks/sim1_bias_vs_N.csv
   Figure 3D      results/mechanism_checks/matr_cell_replication.csv; one copy: known_probability_precise.csv
-  Figure 4       bias: results/mechanism_checks/sim1_bias_vs_N.csv, sim1_bias_origin.csv,
-                 results/simulation_supplement/sim_bias_approximation.csv;
-                 diagnostics: figure_source_data/Figure_4BC.csv
+  Figure 4       figure_source_data/Figure_4.csv
   Figure 5       results/rule_checks/bias_by_horizon.csv (same draws as Tables 2, 6, and S15)
   Figures S1-S4  figure_source_data/Figure_S1.csv ... Figure_S4.csv
   Figure S5      results/candidates_20000/replicates.csv.gz
@@ -313,29 +311,24 @@ def figure3(root):
 
 @_figure('Figure_4.pdf')
 def figure4(root):
-    by_setting = ['N', 'target', 'beta']
-    s = pd.read_csv(root / 'results/mechanism_checks/sim1_bias_vs_N.csv').set_index(by_setting)
-    o = pd.read_csv(root / 'results/mechanism_checks/sim1_bias_origin.csv').set_index(by_setting)
-    ap = pd.read_csv(root / 'results/simulation_supplement/sim_bias_approximation.csv').set_index(['N', 'target_replacement', 'beta'])
-    z = pd.read_csv(root / 'figure_source_data/Figure_4BC.csv').set_index('scenario')
+    z = pd.read_csv(root / 'figure_source_data/Figure_4.csv').set_index('scenario')
     # settings (N, proportion replaced, beta) from the smallest to the largest bias with known weights, and their archived names
-    settings = {(100, 0.4, 1.0): 'reference_N100_40_b1', (100, 0.8, 1.0): 'N100_80_b1', (100, 0.4, 3.0): 'N100_40_b3', (50, 0.8, 3.0): 'N50_80_b3',
+    settings = {(100, 0.4, 1.0): 'reference_N100_40_b1', (100, 0.4, 3.0): 'N100_40_b3', (100, 0.8, 1.0): 'N100_80_b1', (50, 0.8, 3.0): 'N50_80_b3',
                 (25, 0.8, 3.0): 'N25_80_b3'}
     keys = list(settings.values())
     labs = [rf'$N={n}$, {100 * t:.0f}%, $\beta={b:.0f}$' for n, t, b in settings]
-    known = [s.known[k] if k in s.index else o.known[k] for k in settings]
-    naive = [s.naive[k] if k in s.index else ap.naive[k] for k in settings]
     y = np.arange(5.0)
     fig, axs = plt.subplots(1, 3, figsize=(WIDTH, 3.0), sharey=True, layout='constrained', width_ratios=[1.1, 1, 1])
     a, b, c = axs
-    a.plot(naive, y, 'o', color=C_NAIVE, markersize=4.8, label='Naive Kaplan–Meier')
-    a.plot(known, y, 'D', color=C_KNOWN, markersize=4.8, label='Known weights')
+    a.plot(z.loc[keys, 'err_naive'], y, 'o', color=C_NAIVE, markersize=4.8, label='Naive Kaplan–Meier')
+    a.errorbar(z.loc[keys, 'err_known'], y, xerr=2 * z.loc[keys, 'mcse_known'], fmt='none', ecolor=C_KNOWN, elinewidth=1.0)
+    a.plot(z.loc[keys, 'err_known'], y, 'D', color=C_KNOWN, markersize=4.8, label='Known weights')
     a.axvline(0, **ZERO_LINE_KW)
     for tag, name, m, col, d in (('in0', 'In-sample', 'P', C_IN, -0.16), ('rho0', 'Cross-fitted', '^', C_CF, 0.0), ('rho16', r'Cross-fitted, $\rho=16$', 's', C_RIDGE, 0.16)):
         b.plot(z.loc[keys, f'{tag}_p10ess_med'], y + d, m, color=col, markersize=4.6, label=name)
         c.plot(z.loc[keys, f'{tag}_maxw_med'], y + d, m, color=col, markersize=4.6)
     for ax in axs:
-        for i in (1, 4):
+        for i in (2, 4):
             ax.axhspan(i - 0.42, i + 0.42, color='0.93', lw=0, zorder=0)
         ax.tick_params(axis='y', length=0)
     a.set_yticks(y, labs)
