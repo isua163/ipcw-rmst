@@ -8,8 +8,6 @@ Table, figure, and section numbers refer to `manuscript.pdf` and `supporting_inf
 
 | File or folder | Content |
 | --- | --- |
-| `manuscript.tex`, `manuscript.pdf` | main manuscript |
-| `supporting_information.tex`, `supporting_information.pdf` | Supporting Information, Tables S1-S37 and Figures S1-S5 |
 | `code/` | analysis scripts, `reproduce.py`, shared modules in `code/src/`, tests in `code/tests/` |
 | `results/` | derived trajectories, run-level results, and summaries |
 | `figure_source_data/` | source data of Figures 4 and S1-S4; the other figures are drawn directly from `results/` |
